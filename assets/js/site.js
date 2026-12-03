@@ -46,9 +46,17 @@
   var V = window.Vigencia;
   var hoyCampanas = V ? V.hoyChile() : "";
   function campanaDe(el) {
-    return { meses: (el.getAttribute("data-meses") || "").split(",").filter(Boolean).map(Number), hasta: el.getAttribute("data-hasta") || "" };
+    return {
+      meses: (el.getAttribute("data-meses") || "").split(",").filter(Boolean).map(Number),
+      hasta: el.getAttribute("data-hasta") || "",
+      apagada: el.hasAttribute("data-apagada"),
+    };
   }
-  function campanaVigente(el) { return !V || V.estado(campanaDe(el), hoyCampanas) === "vigente"; }
+  // manuales: láminas encendidas o apagadas desde el portal ({ id: { estado, hasta } }, de /api/sitio-vivo)
+  function campanaVigente(el, manuales) {
+    var manual = manuales && manuales[el.getAttribute("data-id")];
+    return !V || V.estado(campanaDe(el), hoyCampanas, manual) === "vigente";
+  }
   if (V) document.querySelectorAll("[data-con-anio]").forEach(function (el) { el.textContent = V.conAnio(el.getAttribute("data-con-anio"), hoyCampanas); });
   document.querySelectorAll("[data-campanas-minsal]").forEach(function (caja) {
     var VISIBLES = 3;
@@ -84,12 +92,26 @@
     });
   });
 
-  // Banner rotativo de campañas: deja las vigentes hoy, rota cada 8 s, pausa al pasar el mouse o al enfocar
-  document.querySelectorAll("[data-rotativo]").forEach(function (rot) {
+  // Banner rotativo de campañas: deja las vigentes hoy, rota cada 8 s, pausa al pasar el mouse o al enfocar.
+  // Espera lo encendido o apagado desde el portal (sitio-vivo.js avisa con el evento "sitio-vivo"); si no llega
+  // en 3 s, sigue solo con el calendario. Mientras, se ve la primera lámina del HTML.
+  var rotativos = document.querySelectorAll("[data-rotativo]");
+  var rotativoListo = false;
+  function arrancarRotativos(manuales) {
+    if (rotativoListo) return;
+    rotativoListo = true;
+    rotativos.forEach(function (rot) { iniciarRotativo(rot, manuales || {}); });
+  }
+  if (rotativos.length) {
+    document.addEventListener("sitio-vivo", function (e) { arrancarRotativos(e.detail && e.detail.campanas); });
+    setTimeout(function () { arrancarRotativos(null); }, 3000);
+  }
+  function iniciarRotativo(rot, manuales) {
     var laminas = [].slice.call(rot.querySelectorAll(".lamina"));
     var puntos = [].slice.call(rot.querySelectorAll("[data-ir]"));
     laminas.forEach(function (l, i) {
-      if (!campanaVigente(l)) { l.remove(); if (puntos[i]) puntos[i].remove(); l.fuera = true; }
+      if (campanaVigente(l, manuales)) l.hidden = false;
+      else { l.remove(); if (puntos[i]) puntos[i].remove(); l.fuera = true; }
     });
     laminas = laminas.filter(function (l) { return !l.fuera; });
     puntos = puntos.filter(function (p) { return p.isConnected; });
@@ -131,7 +153,7 @@
     rot.addEventListener("focusin", function () { sobre = true; programar(); });
     rot.addEventListener("focusout", function () { sobre = false; programar(); });
     programar();
-  });
+  }
 
   // Enlaces de invitación/recuperación de Netlify Identity (usuarios del CMS):
   // el widget solo se carga cuando la URL trae uno de esos tokens.

@@ -55,3 +55,13 @@ test("Campañas: los datos reales tienen meses y fechas válidas, y ningún año
   // Las alertas que se encienden a mano (marea roja) parten apagadas
   assert.equal(datos.rotativo.find((l) => l.id === "marea-roja").apagada, true);
 });
+
+test("Campañas: lo encendido o apagado desde el portal manda sobre el calendario", () => {
+  const marea = { meses: [3, 4], apagada: true };
+  assert.equal(V.estado(marea, "2026-12-10"), "apagada");
+  assert.equal(V.estado(marea, "2026-12-10", { estado: "encendida", hasta: "" }), "vigente", "encendida aunque esté apagada por defecto y fuera de temporada");
+  assert.equal(V.estado(marea, "2026-12-10", { estado: "encendida", hasta: "2026-12-10" }), "vigente", "hasta es inclusivo");
+  assert.equal(V.estado(marea, "2026-12-11", { estado: "encendida", hasta: "2026-12-10" }), "apagada", "vencida la fecha, vuelve a su calendario");
+  assert.equal(V.estado({ meses: [] }, "2026-12-10", { estado: "apagada" }), "apagada");
+  assert.equal(V.estado({ meses: [12] }, "2026-12-10", null), "vigente");
+});

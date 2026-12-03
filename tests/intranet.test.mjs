@@ -535,3 +535,30 @@ test("Protocolos: lista inicial, subir PDF, reemplazar con versión anterior, pe
   j = await (await proto(req("/api/protocolos", { cookie: cFunc }), { params: {} })).json();
   assert.equal(j.documentos.length, 36);
 });
+
+test("Banner de campañas: encender y apagar láminas desde el portal; sale por /api/sitio-vivo", async () => {
+  const campanas = (await import("../netlify/functions/campanas.mjs")).default;
+  const vivo = (await import("../netlify/functions/sitio-vivo.mjs")).default;
+  const C = await import("../netlify/lib/campanas.mjs");
+  const { cAdmin, cEditor } = await preparar();
+  const fijar = (cookie, id, datos) => campanas(req(`/api/campanas/${id}`, { metodo: "PUT", cookie, datos }), { params: { id } });
+  const enVivo = async () => (await (await vivo(req("/api/sitio-vivo"))).json()).campanas;
+
+  assert.equal((await campanas(req("/api/campanas"), { params: {} })).status, 401);
+  assert.equal((await fijar(cEditor, "marea-roja", { estado: "encendida" })).status, 403, "editor de intranet no maneja el banner");
+  assert.equal((await fijar(cAdmin, "marea-roja", { estado: "prendida" })).status, 400, "estado inválido");
+  assert.equal((await fijar(cAdmin, "Marea Roja!", { estado: "encendida" })).status, 400, "id inválido");
+  assert.equal((await fijar(cAdmin, "marea-roja", { estado: "encendida", hasta: "2000-01-01" })).status, 400, "fecha pasada");
+
+  assert.equal((await fijar(cAdmin, "marea-roja", { estado: "encendida", hasta: "2999-12-31" })).status, 200);
+  assert.equal((await fijar(cAdmin, "hanta", { estado: "apagada", hasta: "2999-12-31" })).status, 200);
+  assert.deepEqual(await enVivo(), { "marea-roja": { estado: "encendida", hasta: "2999-12-31" }, hanta: { estado: "apagada", hasta: "" } }, "apagada no lleva fecha");
+  const { estados } = await (await campanas(req("/api/campanas", { cookie: cAdmin }), { params: {} })).json();
+  assert.equal(estados["marea-roja"].autor, "Admin");
+
+  // Volver a automática borra el cambio manual
+  assert.equal((await fijar(cAdmin, "hanta", { estado: "automatica" })).status, 200);
+  assert.deepEqual(Object.keys(await enVivo()), ["marea-roja"]);
+  // Pasada su fecha, una lámina encendida vuelve sola a automática
+  assert.deepEqual(await C.vigentes("3000-01-01"), {});
+});

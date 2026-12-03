@@ -7,6 +7,8 @@
 //   hasta   "AAAA-MM-DD"  último día en que se muestra; después se apaga sola y el portal avisa
 //   apagada true          no se muestra nunca (p. ej. una alerta que se enciende a mano)
 // y en sus textos "{año}" se reemplaza por el año en curso.
+// Las láminas del banner además se pueden encender o apagar a mano desde el portal (netlify/lib/campanas.mjs):
+// ese estado manual, { estado: "encendida" | "apagada", hasta }, manda sobre el calendario.
 (function (raiz, fabrica) {
   if (typeof module === "object" && module.exports) module.exports = fabrica();
   else raiz.Vigencia = fabrica();
@@ -16,9 +18,13 @@
     return (d || new Date()).toLocaleDateString("en-CA", { timeZone: "America/Santiago" });
   }
 
-  /** "vigente" | "fuera" (no es su temporada) | "vencida" (pasó su fecha) | "apagada". */
-  function estado(c, hoy) {
+  /** "vigente" | "fuera" (no es su temporada) | "vencida" (pasó su fecha) | "apagada".
+   *  `manual` (opcional): lo fijado en el portal. "encendida" se muestra aunque no sea su temporada,
+   *  hasta su propia fecha si tiene; "apagada" no se muestra. */
+  function estado(c, hoy, manual) {
     hoy = hoy || hoyChile();
+    if (manual && manual.estado === "apagada") return "apagada";
+    if (c && manual && manual.estado === "encendida" && (!manual.hasta || hoy <= manual.hasta)) return "vigente";
     if (!c || c.apagada) return "apagada";
     if (c.hasta && hoy > c.hasta) return "vencida";
     var mes = Number(hoy.slice(5, 7));

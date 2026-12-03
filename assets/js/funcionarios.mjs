@@ -1431,6 +1431,99 @@ const paginas = {
     } catch {}
   },
 
+  // Banner de campañas: encender o apagar láminas a mano (lo demás se edita en el CMS)
+  async campanas() {
+    const u = await usuarioActual();
+    if (u.debeCambiarClave) return (location.href = "/funcionarios/cambiar-clave.html");
+    const lista = $("#lista-campanas");
+    const msg = $("#campanas-msg");
+    if (!PUBLICA_SITIO.includes(u.rol)) {
+      lista.replaceChildren(el("p", "p-6 text-sm text-gray-600", "Solo Comunicaciones o un administrador puede encender o apagar campañas."));
+      return;
+    }
+    const laminas = JSON.parse($("#laminas-campanas").textContent);
+    const MES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+    const dia = (iso) => new Date(iso + "T12:00:00Z").toLocaleDateString("es-CL", { day: "numeric", month: "short", year: "numeric", ...TZ });
+    const OPCIONES = [
+      ["automatica", "Automática", "Según su calendario"],
+      ["encendida", "Encendida", "Se muestra aunque no sea su temporada"],
+      ["apagada", "Apagada", "No se muestra"],
+    ];
+
+    const cargar = async () => {
+      const { estados, hoy } = await api("/api/campanas");
+      lista.replaceChildren();
+      for (const l of laminas) {
+        const manual = estados[l.id] || null;
+        // Un "encendida" con fecha vencida ya volvió a automática
+        const vigenteManual = manual && (manual.estado === "apagada" || !manual.hasta || manual.hasta >= hoy) ? manual : null;
+        const seVe = window.Vigencia ? window.Vigencia.estado(l, hoy, vigenteManual) === "vigente" : null;
+
+        const fila = el("form", "px-5 py-4 flex flex-col gap-3");
+        fila.noValidate = true;
+        const cab = el("div", "flex items-start gap-3");
+        const info = el("div", "flex-1 min-w-0");
+        info.append(el("p", "text-sm font-bold text-gray-800", l.titulo), el("p", "text-xs text-gray-500", l.temporada));
+        const cal = [l.meses.length ? "Meses: " + l.meses.map((m) => MES[m - 1]).join(", ") : "Todo el año"];
+        if (l.hasta) cal.push("vigente hasta " + dia(l.hasta));
+        if (l.apagada) cal.push("apagada por defecto");
+        info.append(el("p", "text-xs text-gray-500 mt-0.5", cal.join(" · ")));
+        if (vigenteManual) info.append(el("p", "text-xs text-gray-500 mt-0.5", `Cambiada a mano por ${manual.autor}, ${fechaCorta(manual.editado)}` + (vigenteManual.hasta ? ` · encendida hasta el ${dia(vigenteManual.hasta)}` : "")));
+        const chip = el("span", "flex-shrink-0 text-xs font-bold px-2 py-0.5 rounded-full " + (seVe ? "bg-green-50 text-green-700 border border-green-200" : "bg-gray-100 text-gray-500 border border-gray-200"), seVe ? "Hoy se muestra" : "Hoy no se muestra");
+        cab.append(info, chip);
+
+        const actual = vigenteManual ? vigenteManual.estado : "automatica";
+        const grupo = el("div", "grid sm:grid-cols-3 gap-2");
+        grupo.setAttribute("role", "radiogroup");
+        grupo.setAttribute("aria-label", "Estado de " + l.titulo);
+        for (const [valor, nombre, ayuda] of OPCIONES) {
+          const lab = el("label", "flex items-start gap-2.5 border border-gray-200 rounded-custom px-3 py-2 cursor-pointer has-[:checked]:border-primary has-[:checked]:bg-primary-bg");
+          const radio = el("input", "mt-0.5 text-primary focus:ring-primary");
+          Object.assign(radio, { type: "radio", name: "estado", value: valor, checked: valor === actual });
+          const t = el("span", "text-sm");
+          t.append(el("strong", "block text-gray-800", nombre), el("span", "text-xs text-gray-500", ayuda));
+          lab.append(radio, t);
+          grupo.append(lab);
+        }
+        const pie = el("div", "flex flex-wrap items-end gap-3");
+        const caja = el("div", "hidden");
+        const idHasta = "hasta-" + l.id;
+        const lab = el("label", "block text-xs font-bold text-gray-600 mb-1", "Encendida hasta (opcional)");
+        lab.htmlFor = idHasta;
+        const hasta = el("input", "rounded-custom border-gray-300 text-sm focus:border-primary focus:ring-primary");
+        Object.assign(hasta, { type: "date", id: idHasta, name: "hasta", min: hoy, value: actual === "encendida" ? vigenteManual.hasta || "" : "" });
+        caja.append(lab, hasta);
+        const guardar = el("button", "bg-primary hover:bg-primary-dark disabled:opacity-60 text-white font-bold text-sm px-4 py-2 rounded-custom shadow", "Guardar");
+        guardar.type = "submit";
+        pie.append(caja, guardar);
+        const mostrarFecha = () => caja.classList.toggle("hidden", fila.estado.value !== "encendida");
+        grupo.addEventListener("change", mostrarFecha);
+
+        fila.append(cab, grupo, pie);
+        fila.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          guardar.disabled = true;
+          try {
+            await api(`/api/campanas/${l.id}`, { metodo: "PUT", datos: { estado: fila.estado.value, hasta: hasta.value } });
+            const nombre = OPCIONES.find((o) => o[0] === fila.estado.value)[1].toLowerCase();
+            mensaje(msg, `«${l.titulo}» quedó ${nombre}. Ya se ve así en la portada.`, "ok");
+            await cargar();
+          } catch (err) {
+            mensaje(msg, err.message);
+            guardar.disabled = false;
+          }
+        });
+        lista.append(fila);
+        mostrarFecha();
+      }
+    };
+    try {
+      await cargar();
+    } catch (err) {
+      lista.replaceChildren(el("p", "p-6 text-sm text-red-700", err.message));
+    }
+  },
+
   async avisos() {
     const u = await usuarioActual();
     if (u.debeCambiarClave) return (location.href = "/funcionarios/cambiar-clave.html");

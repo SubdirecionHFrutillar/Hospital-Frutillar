@@ -5,16 +5,18 @@
 #}
 {% from "campana-arte.njk" import arte %}
 {#- Van en el HTML las de todo el año (el sitio ya casi no se regenera) y el navegador deja solo las vigentes hoy.
-    Las vigentes a la fecha del build van primero, para que sin JavaScript se vea una. Las vencidas o apagadas no van. #}
+    Las vigentes a la fecha del build van primero, para que sin JavaScript se vea una. #}
 {%- set laminas = [] %}
 {%- for l in campanas.rotativo %}{% if (l | estadoCampana) == "vigente" %}{% set laminas = (laminas.push(l), laminas) %}{% endif %}{% endfor %}
 {%- for l in campanas.rotativo %}{% if (l | estadoCampana) == "fuera" %}{% set laminas = (laminas.push(l), laminas) %}{% endif %}{% endfor %}
+{#- Las vencidas o apagadas también van (ocultas): desde el portal se pueden encender sin regenerar el sitio -#}
+{%- for l in campanas.rotativo %}{% if (l | estadoCampana) in ["vencida", "apagada"] %}{% set laminas = (laminas.push(l), laminas) %}{% endif %}{% endfor %}
 {% if laminas.length %}
 <section class="rotativo" aria-roledescription="carrusel" aria-label="Campañas y avisos de salud" data-rotativo>
   <div class="rotativo__pista">
     {% for l in laminas %}
     {%- set externo = l.url.startsWith("http") %}
-    <article class="lamina lamina--{{ l.estilo }}{% if loop.first %} activa{% endif %}" data-meses="{{ l.meses | join(',') }}" data-hasta="{{ l.hasta or '' }}" aria-roledescription="lámina" aria-label="{{ loop.index }} de {{ laminas.length }}: {{ l.titulo | conAnio }}"{% if not loop.first %} aria-hidden="true" inert{% endif %}>
+    <article class="lamina lamina--{{ l.estilo }}{% if loop.first %} activa{% endif %}" data-meses="{{ l.meses | join(',') }}" data-hasta="{{ l.hasta or '' }}" data-id="{{ l.id }}"{% if l.apagada %} data-apagada{% endif %}{% if (l | estadoCampana) in ["vencida", "apagada"] %} hidden{% endif %} aria-roledescription="lámina" aria-label="{{ loop.index }} de {{ laminas.length }}: {{ l.titulo | conAnio }}"{% if not loop.first %} aria-hidden="true" inert{% endif %}>
       <div class="lamina__cuerpo">
         <div class="lamina__arte" aria-hidden="true">{{ arte(l.arte) }}</div>
         <p class="lamina__temporada">{{ l.temporada }}</p>

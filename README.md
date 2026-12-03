@@ -189,10 +189,20 @@ Ministerio de Salud"). También se editan en `/admin` → Campañas de salud. Se
 En los textos, `{año}` se reemplaza por el año en curso (p. ej. "Campaña de Vacunación {año}").
 La regla está en un solo lugar, `assets/js/vigencia.js` (la usan el build, la portada y el portal).
 
-**Marea roja:** la lámina está apagada, porque las alertas las declara la Seremi y no siguen los meses.
-Cuando haya una alerta en la zona, publique un **aviso** desde el portal (Avisos → destino sitio web, con
-fecha de término): se ve al instante y sin costo. Si además quiere la lámina, desmarque "Apagada" en `/admin`
-(eso regenera el sitio).
+**Encender o apagar láminas del banner (sin publicar el sitio):** Portal → *Campañas*
+(`/funcionarios/campanas.html`, Comunicaciones o Administración). Cada lámina puede estar:
+
+- **Automática** (por defecto): sigue su calendario de arriba.
+- **Encendida**: se muestra aunque no sea su temporada o esté apagada por defecto. Con fecha opcional; después
+  de ese día vuelve sola a automática.
+- **Apagada**: no se muestra.
+
+Se guarda en Netlify Blobs (almacén `campanas`, `netlify/lib/campanas.mjs`), sale por `/api/sitio-vivo` y la
+portada lo aplica al instante. Todas las láminas van en el HTML (las que no corresponden, ocultas) para poder
+encenderlas sin regenerar. El texto, el enlace y los meses se siguen cambiando en `/admin`.
+
+**Marea roja:** la lámina parte apagada, porque las alertas las declara la Seremi y no siguen los meses.
+Cuando haya una alerta en la zona, enciéndala en Portal → *Campañas* (idealmente con fecha de término).
 
 Colores (`estilo`): amarillo, naranjo, azul, institucional, rojo, verde, lago, gris, cafe.
 Dibujos (`arte`): ver `_includes/campana-arte.njk`.
