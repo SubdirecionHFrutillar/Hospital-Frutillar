@@ -153,12 +153,12 @@
       var nuevo;
       if (v) {
         nuevo = document.createElement("img");
-        nuevo.src = cdn(v, 400);
+        nuevo.src = cdn(v, Number(el.getAttribute("data-c-ancho")) || 400);
         nuevo.setAttribute("data-original", v);
         nuevo.onerror = function () { this.onerror = null; this.src = v; };
         nuevo.alt = el.getAttribute("data-c-alt") || "";
         nuevo.className = el.getAttribute("data-c-img") || "";
-        nuevo.loading = "lazy";
+        if (!el.hasAttribute("data-c-ancho")) nuevo.loading = "lazy"; // la foto de portada se carga de inmediato
       } else if (plantilla) {
         nuevo = plantilla.content.cloneNode(true);
       }
@@ -199,28 +199,36 @@
   }
 
   function principal(n) {
+    // Sin foto no se dibuja un recuadro vacío: categoría y fecha van sobre el título
+    var cab = n.imagen
+      ? '<div class="bg-noticia relative h-52 md:h-60 overflow-hidden">' + imagen(n, 1000, "w-full h-full object-cover", 'decoding="async"') +
+        '<div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>' +
+        '<span class="absolute top-3 left-3 px-2.5 py-1 bg-primary text-white text-[10px] font-bold uppercase tracking-wider rounded shadow-md">' + esc(n.categoria) + "</span>" +
+        '<div class="absolute bottom-3 left-4 text-white/85 text-xs">' + fecha(n) + "</div></div>"
+      : "";
+    var meta = n.imagen ? "" :
+      '<div class="flex items-center gap-3 mb-2"><span class="px-2 py-0.5 bg-primary-bg text-primary text-[10px] font-bold uppercase tracking-wide rounded">' + esc(n.categoria) + "</span>" + fecha(n, "text-xs text-gray-500") + "</div>";
     return (
-      '<article class="news-card bg-white rounded-custom shadow-md overflow-hidden"><div class="bg-noticia relative h-52 md:h-60 overflow-hidden">' +
-      (n.imagen ? imagen(n, 1000, "w-full h-full object-cover", 'decoding="async"') : SIN_FOTO(160)) +
-      '<div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>' +
-      '<span class="absolute top-3 left-3 px-2.5 py-1 bg-primary text-white text-[10px] font-bold uppercase tracking-wider rounded shadow-md">' + esc(n.categoria) + "</span>" +
-      '<div class="absolute bottom-3 left-4 flex items-center gap-1.5 text-white/80 text-xs"><span aria-hidden="true" class="material-symbols-outlined text-sm">calendar_today</span>' + fecha(n) + "</div></div>" +
-      '<div class="p-5"><h3 class="text-xl md:text-2xl font-bold text-gray-900 leading-snug mb-2">' + esc(n.titulo) + "</h3>" +
+      '<article class="news-card bg-white rounded-custom shadow-md overflow-hidden' + (n.imagen ? "" : " border-l-4 border-primary") + '">' + cab +
+      '<div class="p-5">' + meta + '<h3 class="text-xl md:text-2xl font-bold text-gray-900 leading-snug mb-2">' + esc(n.titulo) + "</h3>" +
       '<p class="text-sm text-gray-500 leading-relaxed mb-4">' + esc(n.resumen) + "</p>" +
       '<a href="' + esc(n.url) + '" class="inline-flex items-center gap-2 bg-primary hover:bg-primary-dark text-white text-sm font-bold px-4 py-2 rounded-custom transition-colors">Leer noticia <span aria-hidden="true" class="material-symbols-outlined text-base">arrow_forward</span></a></div></article>'
     );
   }
 
   function secundaria(n) {
+    // Con foto, una miniatura; sin foto, solo texto (sin ícono de relleno)
     return (
-      '<article class="news-card bg-white rounded-custom shadow-sm p-4 flex gap-4"><div class="w-11 h-11 rounded-custom bg-primary-bg flex items-center justify-center flex-shrink-0">' +
-      '<span aria-hidden="true" class="material-symbols-outlined text-primary text-2xl">article</span></div><div class="flex flex-col justify-center gap-1">' +
+      '<article class="news-card bg-white rounded-custom shadow-sm p-4 flex gap-4">' +
+      (n.imagen ? '<div class="w-16 h-16 rounded-custom overflow-hidden flex-shrink-0 bg-gray-100">' + imagen(n, 160, "w-full h-full object-cover", 'loading="lazy" decoding="async"') + "</div>" : "") +
+      '<div class="flex flex-col justify-center gap-1">' +
       '<span class="px-2 py-0.5 bg-primary-bg text-primary text-[10px] font-bold uppercase tracking-wide rounded w-fit">' + esc(n.categoria) + "</span>" +
       '<h3 class="font-bold text-gray-800 text-sm leading-snug">' + esc(n.titulo) + "</h3>" +
       '<div class="flex items-center gap-3">' + fecha(n, "text-xs text-gray-500") +
       '<a href="' + esc(n.url) + '" class="text-xs font-bold text-primary hover:underline">Leer más<span class="sr-only">: ' + esc(n.titulo) + "</span> →</a></div></div></article>"
     );
   }
+
 
   // Una noticia "destacada" va primero solo durante 30 días; después se ordena por fecha como las demás.
   var DESTACADA_MS = 30 * 86400000;

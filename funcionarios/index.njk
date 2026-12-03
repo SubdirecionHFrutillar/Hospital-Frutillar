@@ -3,8 +3,37 @@ title: Portal Funcionarios
 permalink: funcionarios/index.html
 ---
 {% import "componentes.njk" as ui with context %}
+{%- set areas = [
+  { url: "/funcionarios/calidad.html", icono: "verified", titulo: "Calidad y Seguridad del Paciente", corto: "Calidad", texto: "Acreditación, IAAS e indicadores" },
+  { url: "/funcionarios/protocolos.html", icono: "clinical_notes", titulo: "Protocolos clínicos", corto: "Protocolos", texto: "Vigentes por área, con buscador" },
+  { url: "/funcionarios/documentos.html", icono: "badge", titulo: "Trámites y documentos", corto: "Trámites", texto: "Formularios de RR.HH." },
+  { url: "/funcionarios/directorio.html", icono: "call", titulo: "Directorio", corto: "Directorio", texto: "Anexos y correos por unidad" }
+] %}
+{%- set sistemas = [
+  { url: portal.siconges, icono: "monitoring", titulo: "SICONGES", corto: "SICONGES", texto: "Servicio de Salud Reloncaví" },
+  { url: portal.autoconsulta, icono: "desktop_windows", titulo: "Módulo de autoconsulta", texto: "Solo funciona conectado a la red del hospital" }
+] %}
+{%- macro filaExterna(url, icono, titulo, texto) -%}
+<a href="{{ url }}" target="_blank" rel="noopener" class="acceso-item group flex items-center gap-3 px-4 py-2.5">
+  <span aria-hidden="true" class="material-symbols-outlined text-primary text-xl w-9 h-9 shrink-0 rounded-full bg-primary-bg inline-flex items-center justify-center">{{ icono }}</span>
+  <span class="min-w-0 flex-1">
+    <strong class="block text-sm text-primary-deep leading-tight group-hover:underline">{{ titulo }}</strong>
+    <span class="block text-xs text-gray-500 leading-snug">{{ texto }}</span>
+  </span>
+  <span aria-hidden="true" class="material-symbols-outlined text-sm text-gray-400">open_in_new</span><span class="sr-only">(se abre en otra pestaña)</span>
+</a>
+{%- endmacro %}
 <div class="container mx-auto px-4 py-8" data-pagina="portal">
   <div class="grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-7 items-start">
+    <!-- ACCESOS RÁPIDOS (celular y tablet): lo que se busca en turno, antes del muro -->
+    <nav aria-label="Accesos rápidos" class="lg:hidden -mx-4 px-4 overflow-x-auto">
+      <ul class="flex gap-2 pb-1">
+        {%- for a in [areas[1], areas[3], sistemas[0], areas[2], areas[0]] %}
+        <li class="shrink-0"><a href="{{ a.url }}"{% if a.url.startsWith("http") %} target="_blank" rel="noopener"{% endif %} class="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-custom bg-white border border-gray-200 shadow-sm text-sm font-semibold text-primary-deep">
+          <span aria-hidden="true" class="material-symbols-outlined text-lg text-primary">{{ a.icono }}</span>{{ a.corto }}</a></li>
+        {%- endfor %}
+      </ul>
+    </nav>
     <!-- MURO DE PUBLICACIONES -->
     <section aria-labelledby="titulo-muro" class="min-w-0">
       <div class="flex items-center gap-3 mb-4">
@@ -27,15 +56,11 @@ permalink: funcionarios/index.html
         <p class="text-xs mt-2">Al vencer dejan de mostrarse solas. Para volver a mostrarlas, actualice el enlace y la fecha «Vigente hasta» en el <a href="/admin/" class="underline font-semibold">CMS → Campañas de salud</a>.</p>
       </section>
       <script type="application/json" id="campanas-vigencia">{{ campanasRevision | dump | safe }}</script>
-      <!-- Áreas del portal: una sola lista compacta (antes, cuatro tarjetas grandes) -->
-      {%- set areas = [
-        { url: "/funcionarios/calidad.html", icono: "verified", titulo: "Calidad y Seguridad del Paciente", texto: "Acreditación, IAAS e indicadores" },
-        { url: "/funcionarios/protocolos.html", icono: "clinical_notes", titulo: "Protocolos clínicos", texto: "Vigentes por área, con buscador" },
-        { url: "/funcionarios/documentos.html", icono: "badge", titulo: "Trámites y documentos", texto: "Formularios de RR.HH." },
-        { url: "/funcionarios/directorio.html", icono: "call", titulo: "Directorio", texto: "Anexos y correos por unidad" }
-      ] %}
-      <nav aria-label="Áreas del portal" class="gob-stripe bg-white border border-gray-200 rounded-custom shadow-sm overflow-hidden">
-        <ul class="flex flex-col divide-y divide-gray-100">
+      {#- Barra de accesos en un solo panel, con tres secciones del mismo estilo (diciembre 2026).
+          "areas" y "sistemas" también arman la fila de accesos rápidos del celular, arriba del muro. -#}
+      <nav aria-label="Accesos del portal" class="gob-stripe bg-white border border-gray-200 rounded-custom shadow-sm overflow-hidden">
+        <h2 class="px-4 pt-3 pb-1 text-[11px] font-bold uppercase tracking-widest text-gray-500">En el portal</h2>
+        <ul class="flex flex-col divide-y divide-gray-100 border-b border-gray-100">
           {%- for a in areas %}
           <li><a href="{{ a.url }}" class="acceso-item group flex items-center gap-3 px-4 py-2.5">
             <span aria-hidden="true" class="material-symbols-outlined text-primary text-xl w-9 h-9 shrink-0 rounded-full bg-primary-bg inline-flex items-center justify-center">{{ a.icono }}</span>
@@ -46,38 +71,19 @@ permalink: funcionarios/index.html
           </a></li>
           {%- endfor %}
         </ul>
+        <h2 class="px-4 pt-3 pb-1 text-[11px] font-bold uppercase tracking-widest text-gray-500">Sistemas</h2>
+        <ul class="flex flex-col divide-y divide-gray-100 border-b border-gray-100">
+          {%- for a in sistemas %}
+          <li>{{ filaExterna(a.url, a.icono, a.titulo, a.texto) }}</li>
+          {%- endfor %}
+        </ul>
+        <h2 class="px-4 pt-3 pb-1 text-[11px] font-bold uppercase tracking-widest text-gray-500">Carpetas y sitios</h2>
+        <ul class="flex flex-col divide-y divide-gray-100">
+          {%- for t in portal.accesos %}
+          <li{% if t.soloAdmin %} data-solo-admin class="hidden"{% endif %}>{{ filaExterna(t.url, t.icono, t.titulo, t.descripcion) }}</li>
+          {%- endfor %}
+        </ul>
       </nav>
-      <!-- Sistemas del Servicio de Salud -->
-      <a href="{{ portal.siconges }}" target="_blank" rel="noopener" class="sistema-ssr group" title="Se abre en otra pestaña">
-        <span class="sistema-ssr__franja" aria-hidden="true"></span>
-        <span class="flex-1 min-w-0 px-4 py-2">
-          <span class="block text-[10px] font-bold uppercase tracking-widest text-primary-light">Servicio de Salud Reloncaví</span>
-          <span class="block font-cartel font-extrabold text-xl leading-tight tracking-wide text-white">SICONGES</span>
-        </span>
-        <span class="sistema-ssr__icono" aria-hidden="true"><span class="material-symbols-outlined text-2xl">monitoring</span></span>
-      </a>
-      <a href="{{ portal.autoconsulta }}" target="_blank" rel="noopener" class="group flex items-center gap-3 rounded-custom border border-gray-200 border-l-4 border-l-primary bg-white px-4 py-2 shadow-sm hover:shadow-md transition-shadow">
-        <span class="flex-1 min-w-0">
-          <strong class="block text-sm text-primary-deep group-hover:underline">Módulo de autoconsulta</strong>
-          <span class="block text-xs text-gray-500 leading-snug">Solo funciona conectado a la red del hospital.</span>
-        </span>
-        <span aria-hidden="true" class="material-symbols-outlined text-base text-gray-400">open_in_new</span>
-      </a>
-      <div class="bg-white border border-gray-200 rounded-custom shadow-sm overflow-hidden">
-        <div class="bg-primary-dark text-white text-xs font-bold uppercase tracking-widest px-4 py-2.5">Accesos</div>
-        <div class="flex flex-col divide-y divide-gray-100">
-          {% for t in portal.accesos %}
-          {% set externo = t.url.startsWith("http") %}
-          <a href="{{ t.url }}"{% if externo %} target="_blank" rel="noopener"{% endif %}{% if t.soloAdmin %} data-solo-admin{% endif %} class="{{ 'hidden ' if t.soloAdmin }}acceso-item flex items-start gap-3 px-4 py-2.5">
-            <span aria-hidden="true" class="material-symbols-outlined text-primary text-xl mt-0.5">{{ t.icono }}</span>
-            <span>
-              <strong class="text-sm text-primary block">{{ t.titulo }}{% if externo %} <span aria-hidden="true" class="material-symbols-outlined text-xs text-gray-400 align-middle">open_in_new</span>{% endif %}</strong>
-              <span class="block text-xs text-gray-500 leading-snug mt-0.5">{{ t.descripcion }}</span>
-            </span>
-          </a>
-          {% endfor %}
-        </div>
-      </div>
     </aside>
   </div>
 </div>

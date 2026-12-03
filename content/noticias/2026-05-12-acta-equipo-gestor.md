@@ -1,4 +1,5 @@
 ---
+eleventyExcludeFromCollections: true  # documento interno: no va en la portada ni en el listado público
 title: "Acta Equipo Gestor 19.05.2026 — resumen ejecutivo disponible"
 date: 2026-05-12
 categoria: Gestión

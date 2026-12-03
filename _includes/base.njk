@@ -23,8 +23,7 @@
 <link rel="icon" href="/img/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
 {% if portada %}<link rel="preload" as="image" href="/img/hero-hospital.webp" media="(min-width: 1025px)" type="image/webp" fetchpriority="high">
-<link rel="preload" as="image" href="/img/hero-hospital-1024.webp" media="(min-width: 641px) and (max-width: 1024px)" type="image/webp" fetchpriority="high">
-<link rel="preload" as="image" href="/img/hero-hospital-movil.webp" media="(max-width: 640px)" type="image/webp" fetchpriority="high">
+<link rel="preload" as="image" href="/img/hero-hospital-1024.webp" media="(max-width: 1024px)" type="image/webp" fetchpriority="high">
 {%- set telefonoE164 = site.telefonoCentralHref | replace("tel:", "") %}
 <script type="application/ld+json">{{ {
   "@context": "https://schema.org",
@@ -41,7 +40,7 @@
 } | dump | safe }}</script>{% endif %}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" href="/assets/fonts/public-sans-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/gobcl-400.woff2" as="font" type="font/woff2" crossorigin>
 {#- Íconos: solo los que usa el sitio (_data/iconos.js) y display=block, para que no se vea el nombre del ícono mientras carga -#}
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,1,0&icon_names={{ iconos.parametro }}&display=block">
 <link rel="stylesheet" href="/assets/css/site.css?v={{ build.version }}">
@@ -214,7 +213,8 @@
   </div>
 </section>
 
-<!-- BANNER CONTACTO -->
+<!-- BANNER CONTACTO (no va en la portada: ahí está "Cómo llegar") -->
+{% if not portada %}
 <section class="bg-hospital-deep text-white py-10" aria-label="Información de contacto">
   <div class="container mx-auto px-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
     <div class="flex flex-col gap-2">
@@ -264,6 +264,7 @@
   </div>
 </section>
 {% endif %}
+{% endif %}
 
 <!-- PIE DE PÁGINA -->
 <footer class="bg-footer text-gray-300 py-10">
@@ -298,7 +299,7 @@
         </ul>
       </div>
     </div>
-    <div class="border-t border-white/10 pt-6 text-xs text-gray-500 text-center md:text-left">
+    <div class="border-t border-white/10 pt-6 text-xs text-gray-400 text-center md:text-left">
       © {{ build.year }} {{ site.name }} &nbsp;·&nbsp; {{ site.servicio }} &nbsp;·&nbsp; Gobierno de Chile
     </div>
   </div>

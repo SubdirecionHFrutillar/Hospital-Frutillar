@@ -389,6 +389,7 @@ const paginas = {
 
     const puedeGuardarVistas = usuarioActual().then((u) => PUBLICA_INTRANET.includes(u.rol)).catch(() => false);
     // Zona de imagen del mismo alto en todas las tarjetas: foto, primera página del PDF o el logo del hospital.
+    const DOS_COLUMNAS = matchMedia("(min-width: 768px)"); // mismo corte que la grilla del muro (md)
     const sinImagen = () => {
       const d = el("div", "h-full w-full flex items-center justify-center bg-primary-bg");
       const logo = el("img", "h-14 w-auto opacity-30");
@@ -400,7 +401,9 @@ const paginas = {
     const tarjeta = (p) => {
       const a = el("a", "news-card bg-white rounded-custom shadow-sm overflow-hidden flex flex-col hover:shadow-md transition-shadow");
       a.href = `/funcionarios/publicacion.html?id=${p.id}`;
-      const media = el("div", "relative h-48 overflow-hidden bg-gray-100 border-b border-gray-100");
+      // En celular (1 columna) la tarjeta va sin zona de imagen: se lee más rápido al bajar.
+      // En computador (2 columnas) se mantiene el recuadro parejo con foto, vista previa del PDF o logo.
+      const media = el("div", "relative h-48 overflow-hidden bg-gray-100 border-b border-gray-100 hidden md:block");
       if (p.imagen || p.pdf) {
         // Vista previa: todo el ancho, alto fijo, mostrando la parte de arriba (afiches, boletines, documentos)
         const img = el("img", "block w-full h-full object-cover object-top");
@@ -411,7 +414,10 @@ const paginas = {
         if (p.imagen) img.src = `/api/intranet/archivos/${p.imagen}?tam=min`;
         else {
           media.append(el("span", "absolute top-2 left-2 bg-white/95 border border-gray-200 text-[10px] font-bold text-gray-700 px-1.5 py-0.5 rounded", "PDF"));
-          vistaPdf(img, p.pdf, puedeGuardarVistas).catch(() => img.replaceWith(sinImagen()));
+          // La vista previa del PDF se dibuja solo cuando la zona se ve (no gasta datos en el celular)
+          const dibujar = () => vistaPdf(img, p.pdf, puedeGuardarVistas).catch(() => img.replaceWith(sinImagen()));
+          if (DOS_COLUMNAS.matches) dibujar();
+          else DOS_COLUMNAS.addEventListener("change", function una(e) { if (e.matches) { DOS_COLUMNAS.removeEventListener("change", una); dibujar(); } });
         }
       } else media.append(sinImagen());
       a.append(media);
@@ -419,6 +425,8 @@ const paginas = {
       const meta = el("div", "flex flex-wrap items-center gap-2 text-[11px]");
       meta.append(el("span", "px-2 py-0.5 bg-primary-bg text-primary font-bold uppercase tracking-wide rounded", p.categoria));
       meta.append(el("span", "text-gray-500", fechaCorta(p.fecha)));
+      // En celular, sin imagen, una etiqueta avisa que la publicación trae PDF o foto
+      if (p.pdf || p.imagen) meta.append(el("span", "md:hidden px-1.5 py-0.5 border border-gray-300 text-gray-700 font-bold rounded", p.pdf ? "PDF" : "Foto"));
       cuerpo.append(meta, el("h3", "font-bold text-primary-deep text-[15px] leading-snug", p.titulo));
       if (p.extracto) cuerpo.append(el("p", "text-[13px] text-gray-600 leading-relaxed line-clamp-3", p.extracto));
       const pie = el("div", "mt-auto pt-2 flex items-center justify-between text-xs text-gray-500");

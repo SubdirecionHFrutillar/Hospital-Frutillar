@@ -5,30 +5,38 @@ title: Inicio
 portada: true
 accesosUsuarios:
   - { titulo: "Urgencias 24 horas", texto: "Abierta las 24 h. Emergencia vital: llame al 131", url: "/donde-consultar.html", icono: "emergency", urgente: true }
-  - { titulo: "¿Cómo pido hora?", texto: "Especialidades, exámenes y controles", url: "/faq.html#solicito-hora-atencion", icono: "event_available" }
+  - { titulo: "¿Cómo pido hora?", texto: "En persona, en Admisión (SOME)", url: "/faq.html#solicito-hora-atencion", icono: "event_available", hora: true }
   - { titulo: "Horarios", texto: "Admisión (SOME), Farmacia, Laboratorio y más", url: "/horarios.html", icono: "schedule" }
   - { titulo: "Visitas a hospitalizados", texto: "Todos los días, 10:00 a 19:00 hrs", url: "/visitas.html", icono: "groups" }
   - { titulo: "Imágenes de exámenes", texto: "Radiografías y ecografías en línea", url: "https://examenes.ssdr.gob.cl/login", externo: true, icono: "radiology" }
-  - { titulo: "OIRS: reclamos y sugerencias", texto: "Haga llegar su consulta, reclamo o felicitación", url: "/contacto.html", icono: "campaign" }
-  - { titulo: "Actualiza tus datos", texto: "Cambio de dirección, teléfono o previsión", url: "/actualiza-tus-datos.html", icono: "person_edit" }
+  - { titulo: "Reclamos y sugerencias", texto: "Oficina de Información (OIRS): consultas, reclamos o felicitaciones", url: "/contacto.html", icono: "campaign" }
+  - { titulo: "Actualiza tus datos", texto: "Cambio de dirección, teléfono o Fonasa/Isapre", url: "/actualiza-tus-datos.html", icono: "person_edit" }
   - { titulo: "Llamar al hospital", tel: true, icono: "call" }
 ---
 {% import "componentes.njk" as ui with context %}
 {% from "campana-arte.njk" import arte %}
 
 <!-- ATENCIÓN DE USUARIOS -->
-<section class="bg-white border-b border-gray-200 py-10" aria-labelledby="titulo-atencion">
-  <div class="container mx-auto px-4">
-    <div class="flex items-center gap-3 mb-7">
-      <span aria-hidden="true" class="material-symbols-outlined text-primary-light text-2xl">support_agent</span>
-      <h2 id="titulo-atencion" class="text-2xl font-bold text-primary">Atención de Usuarios</h2>
-      <div class="h-px bg-gray-200 flex-1"></div>
-    </div>
+<section class="bg-white border-b border-gray-200 pb-10" aria-labelledby="titulo-atencion">
+  {#- El panel sube y monta sobre el borde inferior de la foto: profundidad sin otra franja de color -#}
+  <div class="container mx-auto px-4 relative z-10 -mt-7 sm:-mt-8">
+    <div class="bg-white rounded-custom shadow-xl ring-1 ring-black/5 px-3 pt-4 pb-3 sm:p-6">
+    <h2 id="titulo-atencion" class="text-xl sm:text-2xl font-bold text-primary mb-4 px-1 sm:px-0">¿Qué necesita?</h2>
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
       {% for a in accesosUsuarios %}
       {%- set url = site.telefonoCentralHref if a.tel else a.url %}
       {%- set texto = site.telefonoCentral if a.tel else a.texto %}
       {#- Un solo estilo para todos los accesos (azul institucional); el rojo queda reservado para Urgencias -#}
+      {%- if a.urgente %}
+      <div class="group relative bg-red-50/60 border-2 border-red-300 hover:border-red-500 rounded-custom p-3 sm:p-4 flex flex-col transition-all">
+        <h3 class="flex items-start gap-1.5 font-bold text-red-800 text-sm leading-tight">
+          <span aria-hidden="true" class="material-symbols-outlined text-red-700 text-lg leading-none -mt-px flex-shrink-0">{{ a.icono }}</span>
+          <a href="{{ url }}" class="group-hover:underline after:absolute after:inset-0">{{ a.titulo }}</a>
+        </h3>
+        <p class="text-xs text-gray-700 leading-snug mt-1 pl-6">Emergencia vital: <a href="tel:131" class="relative z-10 font-black text-red-700 text-base hover:underline">131</a></p>
+        <p class="text-xs mt-1.5 pl-6"><a href="{{ site.mapsUrl }}" target="_blank" rel="noopener" class="relative z-10 font-semibold text-primary hover:underline">Cómo llegar<span class="sr-only"> (abre en una pestaña nueva)</span></a></p>
+      </div>
+      {%- else %}
       <a href="{{ url }}"{% if a.externo %} target="_blank" rel="noopener"{% endif %} class="group bg-white border {{ 'border-red-200 hover:border-red-400' if a.urgente else 'border-gray-200 hover:border-primary-light' }} rounded-custom p-3 sm:p-4 flex flex-col hover:shadow-md transition-all">
         {#- Ícono pequeño en la misma línea del título, sin círculo -#}
         <h3 class="flex items-start gap-1.5 font-bold text-gray-900 text-sm leading-tight group-hover:underline">
@@ -36,9 +44,15 @@ accesosUsuarios:
           <span>{{ a.titulo }}</span>
         </h3>
         <p class="text-xs text-gray-600 leading-snug mt-1 pl-6{% if a.tel %} font-bold text-primary-dark{% elif a.urgente %} font-semibold text-red-800{% endif %}">{{ texto }}</p>
+        {%- if a.hora %}
+        {%- set some = horarios.servicios | buscar("id", "some") %}
+        <p class="text-xs text-gray-500 leading-snug mt-1 pl-6">{% for h in some.horarios %}{{ h.dias }} {{ h.horario | replace(" hrs", "") }}{% if not loop.last %} · {% endif %}{% endfor %}</p>
+        {%- endif %}
         {%- if a.externo %}<span class="sr-only"> (abre en una pestaña nueva)</span>{% endif %}
       </a>
+      {%- endif %}
       {% endfor %}
+    </div>
     </div>
   </div>
 </section>
@@ -60,23 +74,19 @@ accesosUsuarios:
       <div class="flex flex-col gap-3" data-noticias-portada aria-live="polite">
         {% for n in collections.noticiasPortada %}
           {% if loop.first %}
-          <article class="news-card bg-white rounded-custom shadow-md overflow-hidden">
+          <article class="news-card bg-white rounded-custom shadow-md overflow-hidden{% if not n.data.imagen %} border-l-4 border-primary{% endif %}">
+            {% if n.data.imagen %}
             <div class="bg-noticia relative h-52 md:h-60 overflow-hidden">
-              {% if n.data.imagen %}
-                <img src="{{ n.data.imagen | imagenCdn(1000) }}" onerror="this.onerror=null;this.src='{{ n.data.imagen }}'" alt="" decoding="async" class="w-full h-full object-cover">
-              {% else %}
-                <div class="absolute inset-0 flex items-center justify-center" aria-hidden="true">
-                  <span class="material-symbols-outlined text-white/10 text-[160px] leading-none">article</span>
-                </div>
-              {% endif %}
+              <img src="{{ n.data.imagen | imagenCdn(1000) }}" onerror="this.onerror=null;this.src='{{ n.data.imagen }}'" alt="" decoding="async" class="w-full h-full object-cover">
               <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>
               <span class="absolute top-3 left-3 px-2.5 py-1 bg-primary text-white text-[10px] font-bold uppercase tracking-wider rounded shadow-md">{{ n.data.categoria }}</span>
-              <div class="absolute bottom-3 left-4 flex items-center gap-1.5 text-white/80 text-xs">
-                <span aria-hidden="true" class="material-symbols-outlined text-sm">calendar_today</span>
-                <time datetime="{{ n.date | fechaISO }}">{{ n.date | fechaES }}</time>
-              </div>
+              <time datetime="{{ n.date | fechaISO }}" class="absolute bottom-3 left-4 text-white/85 text-xs">{{ n.date | fechaES }}</time>
             </div>
+            {% endif %}
             <div class="p-5">
+              {% if not n.data.imagen %}
+              <div class="flex items-center gap-3 mb-2"><span class="px-2 py-0.5 bg-primary-bg text-primary text-[10px] font-bold uppercase tracking-wide rounded">{{ n.data.categoria }}</span><time datetime="{{ n.date | fechaISO }}" class="text-xs text-gray-500">{{ n.date | fechaES }}</time></div>
+              {% endif %}
               <h3 class="text-xl md:text-2xl font-bold text-gray-900 leading-snug mb-2">{{ n.data.title }}</h3>
               <p class="text-sm text-gray-500 leading-relaxed mb-4">{{ n.data.resumen }}</p>
               <a href="{{ n.url }}" class="inline-flex items-center gap-2 bg-primary hover:bg-primary-dark text-white text-sm font-bold px-4 py-2 rounded-custom transition-colors">
@@ -86,9 +96,11 @@ accesosUsuarios:
           </article>
           {% else %}
           <article class="news-card bg-white rounded-custom shadow-sm p-4 flex gap-4">
-            <div class="w-11 h-11 rounded-custom bg-primary-bg flex items-center justify-center flex-shrink-0">
-              <span aria-hidden="true" class="material-symbols-outlined text-primary text-2xl">article</span>
+            {% if n.data.imagen %}
+            <div class="w-16 h-16 rounded-custom overflow-hidden flex-shrink-0 bg-gray-100">
+              <img src="{{ n.data.imagen | imagenCdn(160) }}" onerror="this.onerror=null;this.src='{{ n.data.imagen }}'" alt="" loading="lazy" decoding="async" class="w-full h-full object-cover">
             </div>
+            {% endif %}
             <div class="flex flex-col justify-center gap-1">
               <span class="px-2 py-0.5 bg-primary-bg text-primary text-[10px] font-bold uppercase tracking-wide rounded w-fit">{{ n.data.categoria }}</span>
               <h3 class="font-bold text-gray-800 text-sm leading-snug">{{ n.data.title }}</h3>
@@ -114,8 +126,7 @@ accesosUsuarios:
   <aside class="flex flex-col gap-5">
     <div class="flex flex-col gap-2">
       <h2 class="text-sm font-bold text-gray-600">Campañas del Ministerio de Salud</h2>
-      {#- En celular se muestran 3 campañas y el resto con "Ver más" (en escritorio, todas) -#}
-      {% set VISIBLES = 3 %}
+      {#- Se muestran todas las campañas, sin desplegable (pedido del hospital) -#}
       {#- Vigentes primero; las que no son de temporada van al final y el navegador las saca (assets/js/vigencia.js).
           Las vencidas o apagadas no van. -#}
       {%- set listaCampanas = [] %}
@@ -123,7 +134,6 @@ accesosUsuarios:
       {%- for c in campanas.campanas %}{% if (c | estadoCampana) == "fuera" %}{% set listaCampanas = (listaCampanas.push(c), listaCampanas) %}{% endif %}{% endfor %}
       <div class="flex flex-col gap-2" data-campanas-minsal>
       {% for c in listaCampanas %}
-      {% if loop.index0 == VISIBLES %}<div id="mas-campanas" class="hidden lg:flex flex-col gap-2">{% endif %}
       <a href="{{ c.url }}" target="_blank" rel="noopener" class="campana group{% if c.destacada %} campana--destacada{% endif %}" data-meses="{{ (c.meses or []) | join(',') }}" data-hasta="{{ c.hasta or '' }}" style="--campana: {{ c.color }}; color: {{ c.color }};">
         {% if c.imagen %}
           <img src="{{ c.imagen }}" alt="{{ c.titular | conAnio }}" loading="lazy" class="w-full h-auto block">
@@ -137,11 +147,6 @@ accesosUsuarios:
         {% endif %}
         <span class="sr-only">(se abre en el sitio del Ministerio de Salud)</span>
       </a>
-      {% if loop.last and loop.length > VISIBLES %}</div>
-      <button type="button" class="flex lg:hidden items-center justify-center gap-1.5 text-sm font-bold text-primary bg-white border border-gray-200 rounded-custom py-2.5 hover:bg-primary-bg" data-ver-mas="mas-campanas" aria-expanded="false" aria-controls="mas-campanas">
-        <span aria-hidden="true" class="material-symbols-outlined text-lg">keyboard_arrow_down</span><span data-ver-mas-texto>Ver {{ loop.length - VISIBLES }} campañas más</span>
-      </button>
-      {% endif %}
       {% endfor %}
       </div>
       {{ ui.saludResponde() }}
@@ -152,8 +157,10 @@ accesosUsuarios:
 <!-- CÓMO LLEGAR -->
 <section class="bg-white border-t border-gray-200 py-10" aria-labelledby="titulo-llegar">
   <div class="container mx-auto px-4 grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-6 items-stretch">
-    <div class="rounded-custom overflow-hidden border border-gray-200 shadow-sm min-h-[300px] bg-gray-100">
-      <iframe src="{{ site.mapsEmbed }}" title="Mapa de ubicación del {{ site.name }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" class="w-full h-full min-h-[300px] border-0"></iframe>
+    <div class="relative rounded-custom overflow-hidden border border-gray-200 shadow-sm min-h-[300px] bg-gray-100">
+      {#- Queda detrás del mapa: solo se ve si Google Maps no carga -#}
+      <a href="{{ site.mapsUrl }}" target="_blank" rel="noopener" class="absolute inset-0 flex flex-col items-center justify-center gap-1 text-center text-sm text-gray-600 p-6"><strong class="text-primary">{{ site.direccion }}</strong>Abrir el mapa en Google Maps<span class="sr-only"> (abre en una pestaña nueva)</span></a>
+      <iframe src="{{ site.mapsEmbed }}" title="Mapa de ubicación del {{ site.name }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" class="relative w-full h-full min-h-[300px] border-0"></iframe>
     </div>
     <div class="flex flex-col gap-4">
       <div>
