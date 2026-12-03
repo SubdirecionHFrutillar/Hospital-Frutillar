@@ -21,9 +21,10 @@
     </picture>
       {%- endif %}
     </div>
-    {#- Video de dron (solo computador), alojado en Cloudflare R2 para no gastar ancho de banda de Netlify. Se descarga recién al cargar la página, y solo si la pantalla es ancha,
+    {#- Video de dron (solo computador), alojado en Cloudflare R2 para no gastar ancho de banda de Netlify.
+        Se acerca desde el lago hasta el letrero y se queda ahí (se reproduce una vez, sin loop). Se descarga recién al cargar la página, y solo si la pantalla es ancha,
         sin "ahorro de datos" ni "reducir movimiento"; mientras tanto (y en celular) se ve la foto. Ver site.js. -#}
-    <video class="hero-video absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-1000" data-src="https://pub-2d7b8b88adf4426f9a0e748f555be249.r2.dev/portada.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+    <video class="hero-video absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-1000" data-src="https://pub-2d7b8b88adf4426f9a0e748f555be249.r2.dev/portada-llegada.mp4" muted playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
     <button type="button" class="hero-pausa absolute top-3 right-3 z-10 w-9 h-9 rounded-full bg-black/45 hover:bg-black/65 text-white inline-flex items-center justify-center" aria-label="Pausar el video de fondo" hidden>
       <span aria-hidden="true" class="material-symbols-outlined text-xl">pause</span>
     </button>
