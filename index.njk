@@ -126,7 +126,7 @@ accesosUsuarios:
   <aside class="flex flex-col gap-5">
     <div class="flex flex-col gap-2">
       <h2 class="text-sm font-bold text-gray-600">Campañas del Ministerio de Salud</h2>
-      {#- Se muestran 3 campañas y el resto con "Ver más" (en celular y en computador) -#}
+      {#- En celular se muestran 3 campañas y el resto con "Ver más" (en escritorio, todas, sin desplegable) -#}
       {% set VISIBLES = 3 %}
       {#- Vigentes primero; las que no son de temporada van al final y el navegador las saca (assets/js/vigencia.js).
           Las vencidas o apagadas no van. -#}
@@ -135,7 +135,7 @@ accesosUsuarios:
       {%- for c in campanas.campanas %}{% if (c | estadoCampana) == "fuera" %}{% set listaCampanas = (listaCampanas.push(c), listaCampanas) %}{% endif %}{% endfor %}
       <div class="flex flex-col gap-2" data-campanas-minsal>
       {% for c in listaCampanas %}
-      {% if loop.index0 == VISIBLES %}<div id="mas-campanas" class="hidden flex-col gap-2">{% endif %}
+      {% if loop.index0 == VISIBLES %}<div id="mas-campanas" class="hidden lg:flex flex-col gap-2">{% endif %}
       <a href="{{ c.url }}" target="_blank" rel="noopener" class="campana group{% if c.destacada %} campana--destacada{% endif %}" data-meses="{{ (c.meses or []) | join(',') }}" data-hasta="{{ c.hasta or '' }}" style="--campana: {{ c.color }}; color: {{ c.color }};">
         {% if c.imagen %}
           <img src="{{ c.imagen }}" alt="{{ c.titular | conAnio }}" loading="lazy" class="w-full h-auto block">
@@ -150,7 +150,7 @@ accesosUsuarios:
         <span class="sr-only">(se abre en el sitio del Ministerio de Salud)</span>
       </a>
       {% if loop.last and loop.length > VISIBLES %}</div>
-      <button type="button" class="flex items-center justify-center gap-1.5 text-sm font-bold text-primary bg-white border border-gray-200 rounded-custom py-2.5 hover:bg-primary-bg" data-ver-mas="mas-campanas" aria-expanded="false" aria-controls="mas-campanas">
+      <button type="button" class="flex lg:hidden items-center justify-center gap-1.5 text-sm font-bold text-primary bg-white border border-gray-200 rounded-custom py-2.5 hover:bg-primary-bg" data-ver-mas="mas-campanas" aria-expanded="false" aria-controls="mas-campanas">
         <span aria-hidden="true" class="material-symbols-outlined text-lg">keyboard_arrow_down</span><span data-ver-mas-texto>Ver {{ loop.length - VISIBLES }} campañas más</span>
       </button>
       {% endif %}
