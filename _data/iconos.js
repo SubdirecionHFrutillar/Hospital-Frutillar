@@ -28,7 +28,7 @@ function archivos() {
 }
 
 module.exports = function () {
-  const validos = new Set(fs.readFileSync(path.join(RAIZ, "scripts/material-symbols-nombres.txt"), "utf8").split("\n").filter(Boolean));
+  const validos = new Set(fs.readFileSync(path.join(RAIZ, "scripts/material-symbols-nombres.txt"), "utf8").split(/\r?\n/).filter(Boolean));
   const usados = new Set();
   const candidato = /["'`>]\s*([a-z0-9][a-z0-9_]{1,40})\s*["'`<]/g;
   for (const f of archivos()) {

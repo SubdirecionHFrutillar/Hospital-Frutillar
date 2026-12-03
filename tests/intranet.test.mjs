@@ -452,7 +452,7 @@ test("Íconos: los que arma el JavaScript existen en Material Symbols y quedan e
   const { createRequire } = await import("node:module");
   const { lista } = createRequire(import.meta.url)("../_data/iconos.js")();
   const pedidos = new Set(lista);
-  const validos = new Set(fs.readFileSync(new URL("../scripts/material-symbols-nombres.txt", import.meta.url), "utf8").split("\n"));
+  const validos = new Set(fs.readFileSync(new URL("../scripts/material-symbols-nombres.txt", import.meta.url), "utf8").split(/\r?\n/));
   const usados = new Set();
   for (const f of ["funcionarios.mjs", "sitio-vivo.js", "site.js"]) {
     const js = fs.readFileSync(new URL(`../assets/js/${f}`, import.meta.url), "utf8");
