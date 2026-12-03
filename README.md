@@ -173,12 +173,28 @@ No es necesario activar además la notificación por correo de Netlify (llegarí
 
 Los envíos también quedan en Netlify → *Forms*. Contienen datos personales: limitar quién tiene acceso al equipo de Netlify.
 
-## Banners de campañas estacionales
+## Campañas de la portada (banner rotativo y campañas del Minsal)
 
-Las láminas del banner rotativo de la portada están en `_data/campanas.json` → `rotativo`
-(también editables en `/admin` → Campañas de salud). Cada una tiene `meses` (1–12; vacío = todo el año):
-todas van en el HTML y el navegador muestra solo las del mes en curso, así no hace falta regenerar el sitio
-cuando cambia el mes. Colores (`estilo`): amarillo, naranjo, azul, institucional, rojo, verde, lago, gris, cafe.
+Están en `_data/campanas.json`: `rotativo` (láminas del banner) y `campanas` (columna "Campañas del
+Ministerio de Salud"). También se editan en `/admin` → Campañas de salud. Se mantienen solas con tres campos:
+
+- `meses` (1–12; vacío = todo el año): todas van en el HTML y el navegador muestra solo las del mes en curso,
+  así no hace falta regenerar el sitio cuando cambia el mes.
+- `hasta` (AAAA-MM-DD): último día en que se muestra. Después se apaga sola (también sin regenerar).
+  Desde 30 días antes, el Portal Funcionarios muestra a Comunicaciones y Administración el recuadro
+  **"Campañas de la portada por revisar"**: hay que actualizar el enlace (las páginas del Minsal cambian de
+  dirección cada año) y mover la fecha.
+- `apagada: true`: no se muestra nunca. Es para alertas que no siguen un calendario.
+
+En los textos, `{año}` se reemplaza por el año en curso (p. ej. "Campaña de Vacunación {año}").
+La regla está en un solo lugar, `assets/js/vigencia.js` (la usan el build, la portada y el portal).
+
+**Marea roja:** la lámina está apagada, porque las alertas las declara la Seremi y no siguen los meses.
+Cuando haya una alerta en la zona, publique un **aviso** desde el portal (Avisos → destino sitio web, con
+fecha de término): se ve al instante y sin costo. Si además quiere la lámina, desmarque "Apagada" en `/admin`
+(eso regenera el sitio).
+
+Colores (`estilo`): amarillo, naranjo, azul, institucional, rojo, verde, lago, gris, cafe.
 Dibujos (`arte`): ver `_includes/campana-arte.njk`.
 
 ## Protocolos clínicos (intranet)

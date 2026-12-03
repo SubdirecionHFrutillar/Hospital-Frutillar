@@ -304,6 +304,7 @@
   </div>
 </footer>
 
+<script src="/assets/js/vigencia.js?v={{ build.version }}" defer></script>
 <script src="/assets/js/site.js?v={{ build.version }}" defer></script>
 {% if not esPortal %}<script src="/assets/js/sitio-vivo.js?v={{ build.version }}" defer></script>{% endif %}
 {% for s in scripts or [] %}<script src="{{ s }}?v={{ build.version }}"{% if s.endsWith(".mjs") %} type="module"{% else %} defer{% endif %}></script>{% endfor %}

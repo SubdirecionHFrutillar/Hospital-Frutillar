@@ -116,17 +116,23 @@ accesosUsuarios:
       <h2 class="text-sm font-bold text-gray-600">Campañas del Ministerio de Salud</h2>
       {#- En celular se muestran 3 campañas y el resto con "Ver más" (en escritorio, todas) -#}
       {% set VISIBLES = 3 %}
-      {% for c in campanas.campanas %}
+      {#- Vigentes primero; las que no son de temporada van al final y el navegador las saca (assets/js/vigencia.js).
+          Las vencidas o apagadas no van. -#}
+      {%- set listaCampanas = [] %}
+      {%- for c in campanas.campanas %}{% if (c | estadoCampana) == "vigente" %}{% set listaCampanas = (listaCampanas.push(c), listaCampanas) %}{% endif %}{% endfor %}
+      {%- for c in campanas.campanas %}{% if (c | estadoCampana) == "fuera" %}{% set listaCampanas = (listaCampanas.push(c), listaCampanas) %}{% endif %}{% endfor %}
+      <div class="flex flex-col gap-2" data-campanas-minsal>
+      {% for c in listaCampanas %}
       {% if loop.index0 == VISIBLES %}<div id="mas-campanas" class="hidden lg:flex flex-col gap-2">{% endif %}
-      <a href="{{ c.url }}" target="_blank" rel="noopener" class="campana group{% if c.destacada %} campana--destacada{% endif %}" style="--campana: {{ c.color }}; color: {{ c.color }};">
+      <a href="{{ c.url }}" target="_blank" rel="noopener" class="campana group{% if c.destacada %} campana--destacada{% endif %}" data-meses="{{ (c.meses or []) | join(',') }}" data-hasta="{{ c.hasta or '' }}" style="--campana: {{ c.color }}; color: {{ c.color }};">
         {% if c.imagen %}
-          <img src="{{ c.imagen }}" alt="{{ c.titular }}" loading="lazy" class="w-full h-auto block">
+          <img src="{{ c.imagen }}" alt="{{ c.titular | conAnio }}" loading="lazy" class="w-full h-auto block">
         {% else %}
         <span class="campana__arte">{{ arte(c.arte) }}</span>
         <span class="campana__texto">
           {% if c.dato %}<span class="campana__dato">{{ c.dato }}</span>{% endif %}
-          <span class="campana__titular">{{ c.titular }}</span>
-          <span class="campana__bajada">{{ c.texto }}</span>
+          <span class="campana__titular"{% if "{año}" in c.titular %} data-con-anio="{{ c.titular }}"{% endif %}>{{ c.titular | conAnio }}</span>
+          <span class="campana__bajada"{% if "{año}" in c.texto %} data-con-anio="{{ c.texto }}"{% endif %}>{{ c.texto | conAnio }}</span>
         </span>
         {% endif %}
         <span class="sr-only">(se abre en el sitio del Ministerio de Salud)</span>
@@ -137,6 +143,7 @@ accesosUsuarios:
       </button>
       {% endif %}
       {% endfor %}
+      </div>
       {{ ui.saludResponde() }}
     </div>
   </aside>

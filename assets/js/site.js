@@ -41,6 +41,34 @@
     });
   });
 
+  // Campañas de la portada: "{año}" al año en curso y fuera las que no están vigentes hoy (assets/js/vigencia.js).
+  // Va antes de "Ver más" para que el botón cuente solo las campañas que quedan.
+  var V = window.Vigencia;
+  var hoyCampanas = V ? V.hoyChile() : "";
+  function campanaDe(el) {
+    return { meses: (el.getAttribute("data-meses") || "").split(",").filter(Boolean).map(Number), hasta: el.getAttribute("data-hasta") || "" };
+  }
+  function campanaVigente(el) { return !V || V.estado(campanaDe(el), hoyCampanas) === "vigente"; }
+  if (V) document.querySelectorAll("[data-con-anio]").forEach(function (el) { el.textContent = V.conAnio(el.getAttribute("data-con-anio"), hoyCampanas); });
+  document.querySelectorAll("[data-campanas-minsal]").forEach(function (caja) {
+    var VISIBLES = 3;
+    var quedan = [].slice.call(caja.querySelectorAll(".campana")).filter(function (el) {
+      if (campanaVigente(el)) return true;
+      el.remove();
+      return false;
+    });
+    var mas = caja.querySelector("#mas-campanas");
+    var boton = caja.querySelector("[data-ver-mas]");
+    if (mas) {
+      // Las 3 primeras que quedan, siempre a la vista; el resto, en "Ver más"
+      quedan.forEach(function (el, i) { if (i < VISIBLES) caja.insertBefore(el, mas); else mas.appendChild(el); });
+      var extra = quedan.length - VISIBLES;
+      if (extra <= 0) { mas.remove(); if (boton) boton.remove(); }
+      else if (boton) boton.querySelector("[data-ver-mas-texto]").textContent = "Ver " + extra + (extra === 1 ? " campaña más" : " campañas más");
+    }
+    if (!quedan.length) caja.remove();
+  });
+
   // "Ver más" (p. ej. las campañas del Minsal en celular): muestra u oculta el bloque indicado
   document.querySelectorAll("[data-ver-mas]").forEach(function (b) {
     var bloque = document.getElementById(b.getAttribute("data-ver-mas"));
@@ -56,14 +84,12 @@
     });
   });
 
-  // Banner rotativo de campañas: filtra por mes, rota cada 8 s, pausa al pasar el mouse o al enfocar
+  // Banner rotativo de campañas: deja las vigentes hoy, rota cada 8 s, pausa al pasar el mouse o al enfocar
   document.querySelectorAll("[data-rotativo]").forEach(function (rot) {
-    var mes = Number(new Date().toLocaleDateString("en-CA", { timeZone: "America/Santiago" }).slice(5, 7));
     var laminas = [].slice.call(rot.querySelectorAll(".lamina"));
     var puntos = [].slice.call(rot.querySelectorAll("[data-ir]"));
     laminas.forEach(function (l, i) {
-      var meses = (l.getAttribute("data-meses") || "").split(",").filter(Boolean).map(Number);
-      if (meses.length && meses.indexOf(mes) < 0) { l.remove(); if (puntos[i]) puntos[i].remove(); l.fuera = true; }
+      if (!campanaVigente(l)) { l.remove(); if (puntos[i]) puntos[i].remove(); l.fuera = true; }
     });
     laminas = laminas.filter(function (l) { return !l.fuera; });
     puntos = puntos.filter(function (p) { return p.isConnected; });

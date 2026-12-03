@@ -20,6 +20,13 @@ permalink: funcionarios/index.html
 
     <!-- ACCESOS -->
     <aside class="flex flex-col gap-5">
+      <!-- Campañas de la portada vencidas o por vencer: solo Comunicaciones y Administración (assets/js/vigencia.js) -->
+      <section data-campanas-revisar hidden class="bg-amber-50 border border-amber-300 rounded-custom px-4 py-3 text-sm text-amber-900" aria-labelledby="titulo-campanas-revisar">
+        <h2 id="titulo-campanas-revisar" class="flex items-center gap-1.5 font-bold"><span aria-hidden="true" class="material-symbols-outlined text-base">campaign</span>Campañas de la portada por revisar</h2>
+        <ul class="list-disc pl-5 mt-2 space-y-1 text-xs"></ul>
+        <p class="text-xs mt-2">Al vencer dejan de mostrarse solas. Para volver a mostrarlas, actualice el enlace y la fecha «Vigente hasta» en el <a href="/admin/" class="underline font-semibold">CMS → Campañas de salud</a>.</p>
+      </section>
+      <script type="application/json" id="campanas-vigencia">{{ campanasRevision | dump | safe }}</script>
       <!-- Calidad y Protocolos: tarjetas claras con la paleta institucional (como las campañas del sitio) -->
       <a href="/funcionarios/calidad.html" class="gob-stripe group block rounded-custom overflow-hidden bg-primary-bg border border-primary-pale hover:shadow-md transition-shadow">
         <div class="px-5 py-4 flex flex-col gap-2">

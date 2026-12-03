@@ -10,6 +10,7 @@
         2,
         3
       ],
+      "hasta": "2027-12-31",
       "estilo": "amarillo",
       "temporada": "Primavera y verano · Ministerio de Salud",
       "titulo": "Prevengamos el virus Hanta",
@@ -40,6 +41,7 @@
         2,
         3
       ],
+      "hasta": "2027-12-31",
       "estilo": "naranjo",
       "temporada": "Verano · Ministerio de Salud",
       "titulo": "Protégete del calor y del sol",
@@ -72,6 +74,7 @@
         8,
         9
       ],
+      "hasta": "2027-03-31",
       "estilo": "azul",
       "temporada": "Otoño e invierno · Ministerio de Salud",
       "titulo": "Campaña de Invierno",
@@ -104,6 +107,8 @@
         10,
         11
       ],
+      "hasta": "2027-12-31",
+      "apagada": true,
       "estilo": "rojo",
       "temporada": "Alerta sanitaria · Región de Los Lagos",
       "titulo": "Marea roja: cuidado con los mariscos",
@@ -134,6 +139,7 @@
         2,
         3
       ],
+      "hasta": "2027-12-31",
       "estilo": "azul",
       "temporada": "Verano · Ministerio de Salud",
       "titulo": "Mariscos, siempre cocidos",
@@ -163,6 +169,7 @@
         1,
         2
       ],
+      "hasta": "2027-12-31",
       "estilo": "lago",
       "temporada": "Verano · Hospital de Frutillar",
       "titulo": "Disfrute el lago con seguridad",
@@ -193,6 +200,7 @@
         2,
         3
       ],
+      "hasta": "2027-12-31",
       "estilo": "verde",
       "temporada": "Verano · Región de Los Lagos",
       "titulo": "Tifus de los matorrales",
@@ -224,6 +232,7 @@
         8,
         9
       ],
+      "hasta": "2027-12-31",
       "estilo": "gris",
       "temporada": "Otoño e invierno · Hospital de Frutillar",
       "titulo": "Calefacción segura en casa",
@@ -255,6 +264,7 @@
         8,
         9
       ],
+      "hasta": "2027-04-30",
       "estilo": "cafe",
       "temporada": "Otoño e invierno · Región de Los Lagos",
       "titulo": "Carne de cerdo, solo con certificación",
@@ -280,6 +290,7 @@
     {
       "id": "hodom",
       "meses": [],
+      "hasta": "2027-12-31",
       "estilo": "institucional",
       "temporada": "Hospital de Frutillar",
       "titulo": "Hospitalización Domiciliaria (HODOM)",
@@ -292,7 +303,17 @@
   ],
   "campanas": [
     {
-      "titular": "Campaña de Vacunación 2026",
+      "meses": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "hasta": "2027-02-28",
+      "titular": "Campaña de Vacunación {año}",
       "texto": "Influenza, VRS, Covid-19, coqueluche y neumococo. Gratis para grupos de riesgo, embarazadas y niños.",
       "url": "https://www.minsal.cl/campana-vacunacion-2026/",
       "color": "#1D5DB4",
@@ -300,6 +321,8 @@
       "destacada": true
     },
     {
+      "meses": [],
+      "hasta": "2027-12-31",
       "titular": "Sarampión: dos dosis protegen",
       "texto": "Vacuna a los 12 y 36 meses.",
       "url": "https://www.minsal.cl/sarampion",
@@ -307,6 +330,8 @@
       "arte": "sarampion"
     },
     {
+      "meses": [],
+      "hasta": "2027-12-31",
       "titular": "Alerta Oncológica",
       "texto": "Diagnóstico y tratamiento del cáncer más oportunos.",
       "url": "https://www.minsal.cl/plan-alerta-oncologica/",
@@ -314,6 +339,8 @@
       "arte": "oncologia"
     },
     {
+      "meses": [],
+      "hasta": "2027-12-31",
       "titular": "Abramos la conversación",
       "dato": "*4141",
       "texto": "Línea de prevención del suicidio, gratuita y confidencial.",
@@ -322,6 +349,8 @@
       "arte": "conversacion"
     },
     {
+      "meses": [],
+      "hasta": "2026-12-31",
       "titular": "Hazte el test de VIH",
       "texto": "Es gratis y confidencial.",
       "url": "https://www.minsal.cl/campana-nacional-de-prevencion-del-vih-e-its-2025-2026/",
@@ -329,6 +358,8 @@
       "arte": "lazo"
     },
     {
+      "meses": [],
+      "hasta": "2027-12-31",
       "titular": "Chile País Donante",
       "texto": "Conversa en familia sobre donar órganos.",
       "url": "https://chilepaisdonante.minsal.cl/",
@@ -336,6 +367,8 @@
       "arte": "donacion"
     },
     {
+      "meses": [],
+      "hasta": "2027-12-31",
       "titular": "Elige no fumar",
       "texto": "Apoyo gratuito para dejar el cigarrillo.",
       "url": "https://eligenofumar.cl/",

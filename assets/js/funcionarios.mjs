@@ -43,6 +43,22 @@ function pintarCabecera(u) {
   if (PUBLICA_SITIO.includes(u.rol)) $$("[data-solo-comunicaciones]").forEach((x) => x.classList.remove("hidden"));
 }
 
+// Campañas de la portada que vencieron o vencen en 30 días (assets/js/vigencia.js): aviso para quienes
+// publican en el sitio, para que actualicen el enlace antes de que la campaña se apague sola.
+function avisarCampanas(u) {
+  const caja = $("[data-campanas-revisar]");
+  const datos = $("#campanas-vigencia");
+  if (!caja || !datos || !window.Vigencia || !PUBLICA_SITIO.includes(u.rol)) return;
+  const lista = window.Vigencia.porRevisar(JSON.parse(datos.textContent));
+  if (!lista.length) return;
+  $("ul", caja).replaceChildren(...lista.map((c) => {
+    const li = el("li", "", c.nombre + ": ");
+    li.append(el("strong", c.vencida ? "text-red-700" : "", (c.vencida ? "venció el " : "vence el ") + fechaCorta(c.hasta + "T12:00:00Z") + (c.vencida ? " (ya no se muestra)" : "")));
+    return li;
+  }));
+  caja.hidden = false;
+}
+
 // Franja de avisos de la intranet (bajo el encabezado del portal). El texto va siempre como texto.
 async function pintarAvisosIntranet() {
   const caja = $("[data-avisos-intranet]");
@@ -359,6 +375,7 @@ const paginas = {
     // La sesión y el listado se piden en paralelo (el listado también exige sesión)
     const sesion = usuarioActual().then((u) => {
       if (u.debeCambiarClave) location.href = "/funcionarios/cambiar-clave.html";
+      else avisarCampanas(u);
     });
 
     // Muro de publicaciones (paginado: POR_PAGINA por página, con la página en la URL)
