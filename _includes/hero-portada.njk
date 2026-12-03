@@ -1,6 +1,6 @@
 <!-- HERO DE PORTADA: la fachada a la vista; las tarjetas de "¿Qué necesita?" montan sobre su borde inferior -->
 <section id="hero-section" aria-label="Bienvenida al {{ site.name }}">
-  <div class="relative h-[250px] sm:h-[300px] lg:h-[470px] overflow-hidden bg-primary-dark">
+  <div class="relative h-[250px] sm:h-[300px] lg:h-[clamp(250px,calc(100vh_-_420px),560px)] overflow-hidden bg-primary-dark">
     {#- Foto editable desde Portal → Contenido del sitio → Portada. Sin foto subida, se usa la del sitio (template). -#}
     {%- set fotoPortada = inicio.foto | cv("inicio:foto") %}
     <div class="absolute inset-0" data-c-foto="inicio:foto" data-c-ancho="1600" data-c-alt="Fachada del Hospital de Frutillar, con el letrero de entrada" data-c-img="hero-fachada absolute inset-0 w-full h-full object-cover"{% if fotoPortada != (inicio.foto or "") %} data-c-base="{{ inicio.foto or '' }}"{% endif %}>
