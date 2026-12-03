@@ -44,8 +44,7 @@
     "items": [
       { "label": "Transparencia Activa", "url": "/transparencia.html#activa" },
       { "label": "Solicitud de Información", "url": "/transparencia.html#solicitud" },
-      { "label": "Ley del Lobby", "url": "/transparencia.html#ley-lobby" },
-      { "label": "Cuentas Públicas", "url": "/transparencia.html#cuentas-publicas" }
+      { "label": "Ley del Lobby", "url": "/transparencia.html#ley-lobby" }
     ]
   },
   { "label": "Trabaja con Nosotros", "url": "/trabaja-con-nosotros.html" },

@@ -20,6 +20,7 @@ permalink: trabaja-con-nosotros.html
       <div class="prose max-w-none text-sm text-gray-700 leading-relaxed">{{ trabaja.body | markdown | safe }}</div>
     {% endcall %}
 
+    {% if trabaja.contacto_rrhh %}
     <div class="bg-primary-bg border border-primary-pale rounded-custom p-5 flex items-start gap-3">
       <span aria-hidden="true" class="material-symbols-outlined text-primary mt-0.5 flex-shrink-0">contact_mail</span>
       <div>
@@ -27,6 +28,7 @@ permalink: trabaja-con-nosotros.html
         <p class="text-sm text-gray-700">{{ trabaja.contacto_rrhh }}</p>
       </div>
     </div>
+    {% endif %}
   </div>
 
   <aside class="flex flex-col gap-5">
