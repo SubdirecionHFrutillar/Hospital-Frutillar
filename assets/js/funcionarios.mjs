@@ -1369,7 +1369,7 @@ const paginas = {
         dlgImp.close();
         await cargar();
         const n = r.errores?.length;
-        mensaje(msg, `Directorio actualizado: ${r.guardadas} fila(s) guardada(s)${n ? `, ${n} con error omitida(s)` : ""}.`, n ? "error" : "ok");
+        mensaje(msg, `Directorio actualizado: ${r.guardadas} fila(s) guardada(s)${n ? `, ${n} con error omitida(s)` : ""}.`, "ok");
       } catch (err) {
         mensaje(impMsg, err.message);
         btnGuardarImp.disabled = false;
