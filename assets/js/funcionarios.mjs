@@ -1174,6 +1174,211 @@ const paginas = {
 
   protocolos: () => paginas.biblioteca({ api: "/api/protocolos", apiArchivos: "/api/protocolos-archivos", nombre: "protocolo", plural: "protocolos", areaVacia: "Aún no hay protocolos en esta área.", botonSubir: "Subir protocolo" }),
   documentos: () => paginas.biblioteca({ api: "/api/documentos", apiArchivos: "/api/documentos-archivos", nombre: "documento", plural: "documentos", areaVacia: "Aún no hay formularios publicados. Consulte en la oficina de RR.HH.", botonSubir: "Subir formulario" }),
+  async directorio() {
+    const u = await usuarioActual();
+    if (u.debeCambiarClave) return (location.href = "/funcionarios/cambiar-clave.html");
+    const sinTildes = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    const campo = $("#buscar-dir");
+    const lista = $("#dir-lista");
+    const cuenta = $("#dir-cuenta");
+    const msg = $("#dir-msg");
+    const vacio = $("#dir-vacio");
+    const dlg = $("#dlg-dir");
+    const form = $("#form-dir");
+    const msgDlg = $("[data-msg-dlg]", dlg);
+    const dlgImp = $("#dlg-imp");
+    const impMsg = $("#imp-msg");
+    const impResumen = $("#imp-resumen");
+    const btnGuardarImp = $("#imp-guardar");
+    let datos = { filas: [], puedeEditar: false };
+    let editando = null;
+
+    const celdaTexto = (tag, clase, texto) => el(tag, clase, texto || "");
+    const pintar = () => {
+      const q = sinTildes(campo.value.trim());
+      lista.replaceChildren();
+      lista.removeAttribute("aria-busy");
+      const total = datos.filas.length;
+      const filas = datos.filas.filter((f) => !q || sinTildes(`${f.unidad} ${f.cargo} ${f.nombre} ${f.anexo}`).includes(q));
+      const grupos = new Map();
+      for (const f of filas) {
+        if (!grupos.has(f.unidad)) grupos.set(f.unidad, []);
+        grupos.get(f.unidad).push(f);
+      }
+      for (const unidad of [...grupos.keys()].sort((a, b) => a.localeCompare(b, "es"))) {
+        const art = el("article", "bg-white border border-gray-200 rounded-custom overflow-hidden");
+        art.append(el("h2", "px-4 py-2.5 bg-primary-bg font-bold text-primary-deep text-sm", unidad));
+        const ul = el("ul", "divide-y divide-gray-100");
+        for (const f of grupos.get(unidad)) {
+          const li = el("li", "px-4 py-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm");
+          const quien = el("div", "flex-1 min-w-[180px]");
+          quien.append(celdaTexto("p", "font-semibold text-gray-800", f.nombre || f.cargo));
+          if (f.nombre && f.cargo) quien.append(el("p", "text-xs text-gray-500", f.cargo));
+          li.append(quien);
+          if (f.anexo) li.append(el("span", "inline-flex items-center gap-1 font-bold text-primary-deep", `Anexo ${f.anexo}`));
+          if (f.telefono) {
+            const a = el("a", "inline-flex items-center gap-1 text-primary hover:underline");
+            a.href = `tel:${f.telefono.replace(/[^\d+]/g, "")}`;
+            a.append(icono("call", "text-base"), document.createTextNode(f.telefono));
+            li.append(a);
+          }
+          if (f.correo) {
+            const a = el("a", "inline-flex items-center gap-1 text-primary hover:underline break-all");
+            a.href = `mailto:${f.correo}`;
+            a.append(icono("mail", "text-base"), document.createTextNode(f.correo));
+            li.append(a);
+          }
+          if (datos.puedeEditar) {
+            const ed = el("button", "text-gray-400 hover:text-primary w-8 h-8 inline-flex items-center justify-center flex-shrink-0");
+            ed.type = "button";
+            ed.title = `Editar: ${f.nombre || f.cargo || f.unidad}`;
+            ed.setAttribute("aria-label", ed.title);
+            ed.append(icono("edit", "text-lg"));
+            ed.addEventListener("click", () => abrir(f));
+            li.append(ed);
+          }
+          ul.append(li);
+        }
+        art.append(ul);
+        lista.append(art);
+      }
+      cuenta.textContent = q ? `${filas.length} de ${total}` : total ? `${total} contactos` : "";
+      if (!total) {
+        vacio.textContent = datos.puedeEditar
+          ? 'El directorio aún no está cargado. Use "Cargar desde Excel" y pegue la planilla de anexos (columnas: unidad, cargo, nombre, anexo, teléfono, correo).'
+          : "El directorio aún no está cargado.";
+      } else {
+        vacio.textContent = "No encontramos contactos con esa búsqueda.";
+      }
+      vacio.classList.toggle("hidden", filas.length > 0);
+    };
+
+    const cargar = async () => {
+      datos = await api("/api/directorio");
+      $("#dir-agregar").classList.toggle("hidden", !datos.puedeEditar);
+      $("#dir-importar").classList.toggle("hidden", !datos.puedeEditar);
+      pintar();
+    };
+
+    // ── Agregar / editar una fila ──
+    const abrir = (fila) => {
+      editando = fila;
+      form.reset();
+      msgDlg.classList.add("hidden");
+      $("[data-titulo-dlg]", dlg).textContent = fila ? "Editar contacto" : "Agregar contacto";
+      for (const k of ["unidad", "cargo", "nombre", "anexo", "telefono", "correo"]) form[k].value = fila?.[k] || "";
+      $("[data-eliminar]", dlg).classList.toggle("hidden", !fila);
+      dlg.showModal();
+      form.unidad.focus();
+    };
+    $("#dir-agregar").addEventListener("click", () => abrir(null));
+    $$("[data-cancelar]", dlg).forEach((b) => b.addEventListener("click", () => dlg.close()));
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const boton = $("[data-guardar]", dlg);
+      const cuerpo = Object.fromEntries(["unidad", "cargo", "nombre", "anexo", "telefono", "correo"].map((k) => [k, form[k].value.trim()]));
+      if (!cuerpo.unidad) return mensaje(msgDlg, "Indique la unidad.");
+      boton.disabled = true;
+      try {
+        if (editando) await api(`/api/directorio/${editando.id}`, { metodo: "PUT", datos: cuerpo });
+        else await api("/api/directorio", { metodo: "POST", datos: cuerpo });
+        dlg.close();
+        await cargar();
+        mensaje(msg, `Contacto ${editando ? "actualizado" : "agregado"}: ${cuerpo.nombre || cuerpo.cargo || cuerpo.unidad}.`, "ok");
+      } catch (err) {
+        mensaje(msgDlg, err.message);
+      } finally {
+        boton.disabled = false;
+      }
+    });
+    $("[data-eliminar]", dlg).addEventListener("click", async () => {
+      if (!editando || !confirm(`¿Eliminar el contacto "${editando.nombre || editando.cargo || editando.unidad}" de ${editando.unidad}? No se puede deshacer.`)) return;
+      try {
+        await api(`/api/directorio/${editando.id}`, { metodo: "DELETE" });
+        dlg.close();
+        await cargar();
+        mensaje(msg, "Contacto eliminado.", "ok");
+      } catch (err) {
+        mensaje(msgDlg, err.message);
+      }
+    });
+
+    // ── Cargar desde Excel ──
+    const modoImp = () => $("input[name=imp-modo]:checked", dlgImp).value;
+    const limpiarVista = () => { impResumen.replaceChildren(); impMsg.classList.add("hidden"); btnGuardarImp.disabled = true; };
+    $("#dir-importar").addEventListener("click", () => {
+      $("#imp-texto").value = "";
+      $("#imp-archivo").value = "";
+      limpiarVista();
+      dlgImp.showModal();
+      $("#imp-texto").focus();
+    });
+    $$("[data-cancelar]", dlgImp).forEach((b) => b.addEventListener("click", () => dlgImp.close()));
+    $("#imp-texto").addEventListener("input", limpiarVista);
+    $("#imp-archivo").addEventListener("change", async (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      let texto = await f.text();
+      // Excel en Windows suele guardar el CSV en Latin-1: si no es UTF-8 válido, se relee.
+      if (texto.includes("�")) texto = new TextDecoder("windows-1252").decode(await f.arrayBuffer());
+      $("#imp-texto").value = texto;
+      limpiarVista();
+    });
+    $("#imp-vista").addEventListener("click", async () => {
+      limpiarVista();
+      const texto = $("#imp-texto").value;
+      if (!texto.trim()) return mensaje(impMsg, "Pegue o cargue la tabla del directorio.");
+      try {
+        const r = await api("/api/directorio/importar", { metodo: "POST", datos: { texto, modo: modoImp(), confirmar: false } });
+        const filas = r.filas || [];
+        const errores = r.errores || [];
+        impResumen.append(el("p", "text-sm font-bold text-gray-700", `${filas.length} fila(s) válida(s)${errores.length ? ` y ${errores.length} con error` : ""}.`));
+        if (filas.length) {
+          const caja = el("div", "overflow-auto max-h-64 border border-gray-200 rounded-custom");
+          const tabla = el("table", "w-full text-xs");
+          const cab = el("tr", "bg-gray-50 text-left");
+          for (const t of ["Unidad", "Cargo", "Nombre", "Anexo", "Teléfono", "Correo"]) cab.append(el("th", "px-2 py-1.5 font-bold text-gray-600", t));
+          const thead = el("thead");
+          thead.append(cab);
+          const tbody = el("tbody", "divide-y divide-gray-100");
+          for (const f of filas) {
+            const tr = el("tr");
+            for (const k of ["unidad", "cargo", "nombre", "anexo", "telefono", "correo"]) tr.append(el("td", "px-2 py-1.5", f[k] || ""));
+            tbody.append(tr);
+          }
+          tabla.append(thead, tbody);
+          caja.append(tabla);
+          impResumen.append(caja);
+        }
+        if (errores.length) {
+          const ul = el("ul", "list-disc pl-5 text-xs text-red-700 flex flex-col gap-0.5");
+          for (const er of errores) ul.append(el("li", "", `Línea ${er.linea}: ${er.error}`));
+          impResumen.append(el("p", "text-xs font-bold text-red-700", "Estas líneas no se guardarán:"), ul);
+        }
+        btnGuardarImp.disabled = !filas.length;
+      } catch (err) {
+        mensaje(impMsg, err.message);
+      }
+    });
+    btnGuardarImp.addEventListener("click", async () => {
+      const modo = modoImp();
+      if (modo === "reemplazar" && datos.filas.length && !confirm(`Se borrarán las ${datos.filas.length} filas actuales del directorio y se reemplazarán por las cargadas. No se puede deshacer. ¿Continuar?`)) return;
+      btnGuardarImp.disabled = true;
+      try {
+        const r = await api("/api/directorio/importar", { metodo: "POST", datos: { texto: $("#imp-texto").value, modo, confirmar: true } });
+        dlgImp.close();
+        await cargar();
+        const n = r.errores?.length;
+        mensaje(msg, `Directorio actualizado: ${r.guardadas} fila(s) guardada(s)${n ? `, ${n} con error omitida(s)` : ""}.`, n ? "error" : "ok");
+      } catch (err) {
+        mensaje(impMsg, err.message);
+        btnGuardarImp.disabled = false;
+      }
+    });
+
+    campo.addEventListener("input", pintar);
+    try { await cargar(); } catch (err) { mensaje(msg, err.message); lista.replaceChildren(); lista.removeAttribute("aria-busy"); }
+  },
 
   async calidad() {
     const u = await usuarioActual();
