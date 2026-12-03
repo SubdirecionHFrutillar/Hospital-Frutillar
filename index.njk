@@ -4,9 +4,9 @@ permalink: index.html
 title: Inicio
 portada: true
 accesosUsuarios:
-  - { titulo: "Urgencias 24 horas", texto: "¿Urgencia o CESFAM? Cómo se prioriza la atención", url: "/donde-consultar.html", icono: "emergency", urgente: true }
+  - { titulo: "Urgencias 24 horas", texto: "Abierta las 24 h. Emergencia vital: llame al 131", url: "/donde-consultar.html", icono: "emergency", urgente: true }
   - { titulo: "¿Cómo pido hora?", texto: "Especialidades, exámenes y controles", url: "/faq.html#solicito-hora-atencion", icono: "event_available" }
-  - { titulo: "Horarios", texto: "SOME, OIRS, Farmacia, Laboratorio y más", url: "/horarios.html", icono: "schedule" }
+  - { titulo: "Horarios", texto: "Admisión (SOME), Farmacia, Laboratorio y más", url: "/horarios.html", icono: "schedule" }
   - { titulo: "Visitas a hospitalizados", texto: "Todos los días, 10:00 a 19:00 hrs", url: "/visitas.html", icono: "groups" }
   - { titulo: "Imágenes de exámenes", texto: "Radiografías y ecografías en línea", url: "https://examenes.ssdr.gob.cl/login", externo: true, icono: "radiology" }
   - { titulo: "OIRS: reclamos y sugerencias", texto: "Haga llegar su consulta, reclamo o felicitación", url: "/contacto.html", icono: "campaign" }
@@ -35,7 +35,7 @@ accesosUsuarios:
           <span aria-hidden="true" class="material-symbols-outlined {{ 'text-red-700' if a.urgente else 'text-primary' }} text-lg leading-none -mt-px flex-shrink-0">{{ a.icono }}</span>
           <span>{{ a.titulo }}</span>
         </h3>
-        <p class="text-xs text-gray-600 leading-snug mt-1 pl-6{% if not a.tel %} hidden sm:block{% else %} font-bold text-primary-dark{% endif %}">{{ texto }}</p>
+        <p class="text-xs text-gray-600 leading-snug mt-1 pl-6{% if a.tel %} font-bold text-primary-dark{% elif a.urgente %} font-semibold text-red-800{% endif %}">{{ texto }}</p>
         {%- if a.externo %}<span class="sr-only"> (abre en una pestaña nueva)</span>{% endif %}
       </a>
       {% endfor %}
@@ -116,27 +116,34 @@ accesosUsuarios:
       <h2 class="text-sm font-bold text-gray-600">Campañas del Ministerio de Salud</h2>
       {#- En celular se muestran 3 campañas y el resto con "Ver más" (en escritorio, todas) -#}
       {% set VISIBLES = 3 %}
-      {% for c in campanas.campanas %}
-      {% if loop.index0 == VISIBLES %}<div id="mas-campanas" class="hidden flex-col gap-2">{% endif %}
-      <a href="{{ c.url }}" target="_blank" rel="noopener" class="campana group{% if c.destacada %} campana--destacada{% endif %}" style="--campana: {{ c.color }}; color: {{ c.color }};">
+      {#- Vigentes primero; las que no son de temporada van al final y el navegador las saca (assets/js/vigencia.js).
+          Las vencidas o apagadas no van. -#}
+      {%- set listaCampanas = [] %}
+      {%- for c in campanas.campanas %}{% if (c | estadoCampana) == "vigente" %}{% set listaCampanas = (listaCampanas.push(c), listaCampanas) %}{% endif %}{% endfor %}
+      {%- for c in campanas.campanas %}{% if (c | estadoCampana) == "fuera" %}{% set listaCampanas = (listaCampanas.push(c), listaCampanas) %}{% endif %}{% endfor %}
+      <div class="flex flex-col gap-2" data-campanas-minsal>
+      {% for c in listaCampanas %}
+      {% if loop.index0 == VISIBLES %}<div id="mas-campanas" class="hidden lg:flex flex-col gap-2">{% endif %}
+      <a href="{{ c.url }}" target="_blank" rel="noopener" class="campana group{% if c.destacada %} campana--destacada{% endif %}" data-meses="{{ (c.meses or []) | join(',') }}" data-hasta="{{ c.hasta or '' }}" style="--campana: {{ c.color }}; color: {{ c.color }};">
         {% if c.imagen %}
-          <img src="{{ c.imagen }}" alt="{{ c.titular }}" loading="lazy" class="w-full h-auto block">
+          <img src="{{ c.imagen }}" alt="{{ c.titular | conAnio }}" loading="lazy" class="w-full h-auto block">
         {% else %}
         <span class="campana__arte">{{ arte(c.arte) }}</span>
         <span class="campana__texto">
           {% if c.dato %}<span class="campana__dato">{{ c.dato }}</span>{% endif %}
-          <span class="campana__titular">{{ c.titular }}</span>
-          <span class="campana__bajada">{{ c.texto }}</span>
+          <span class="campana__titular"{% if "{año}" in c.titular %} data-con-anio="{{ c.titular }}"{% endif %}>{{ c.titular | conAnio }}</span>
+          <span class="campana__bajada"{% if "{año}" in c.texto %} data-con-anio="{{ c.texto }}"{% endif %}>{{ c.texto | conAnio }}</span>
         </span>
         {% endif %}
         <span class="sr-only">(se abre en el sitio del Ministerio de Salud)</span>
       </a>
       {% if loop.last and loop.length > VISIBLES %}</div>
-      <button type="button" class="flex items-center justify-center gap-1.5 text-sm font-bold text-primary bg-white border border-gray-200 rounded-custom py-2.5 hover:bg-primary-bg" data-ver-mas="mas-campanas" aria-expanded="false" aria-controls="mas-campanas">
+      <button type="button" class="flex lg:hidden items-center justify-center gap-1.5 text-sm font-bold text-primary bg-white border border-gray-200 rounded-custom py-2.5 hover:bg-primary-bg" data-ver-mas="mas-campanas" aria-expanded="false" aria-controls="mas-campanas">
         <span aria-hidden="true" class="material-symbols-outlined text-lg">keyboard_arrow_down</span><span data-ver-mas-texto>Ver {{ loop.length - VISIBLES }} campañas más</span>
       </button>
       {% endif %}
       {% endfor %}
+      </div>
       {{ ui.saludResponde() }}
     </div>
   </aside>

@@ -41,6 +41,42 @@
     });
   });
 
+  // Campañas de la portada: "{año}" al año en curso y fuera las que no están vigentes hoy (assets/js/vigencia.js).
+  // Va antes de "Ver más" para que el botón cuente solo las campañas que quedan.
+  var V = window.Vigencia;
+  var hoyCampanas = V ? V.hoyChile() : "";
+  function campanaDe(el) {
+    return {
+      meses: (el.getAttribute("data-meses") || "").split(",").filter(Boolean).map(Number),
+      hasta: el.getAttribute("data-hasta") || "",
+      apagada: el.hasAttribute("data-apagada"),
+    };
+  }
+  // manuales: láminas encendidas o apagadas desde el portal ({ id: { estado, hasta } }, de /api/sitio-vivo)
+  function campanaVigente(el, manuales) {
+    var manual = manuales && manuales[el.getAttribute("data-id")];
+    return !V || V.estado(campanaDe(el), hoyCampanas, manual) === "vigente";
+  }
+  if (V) document.querySelectorAll("[data-con-anio]").forEach(function (el) { el.textContent = V.conAnio(el.getAttribute("data-con-anio"), hoyCampanas); });
+  document.querySelectorAll("[data-campanas-minsal]").forEach(function (caja) {
+    var VISIBLES = 3;
+    var quedan = [].slice.call(caja.querySelectorAll(".campana")).filter(function (el) {
+      if (campanaVigente(el)) return true;
+      el.remove();
+      return false;
+    });
+    var mas = caja.querySelector("#mas-campanas");
+    var boton = caja.querySelector("[data-ver-mas]");
+    if (mas) {
+      // Las 3 primeras que quedan, siempre a la vista; el resto, en "Ver más"
+      quedan.forEach(function (el, i) { if (i < VISIBLES) caja.insertBefore(el, mas); else mas.appendChild(el); });
+      var extra = quedan.length - VISIBLES;
+      if (extra <= 0) { mas.remove(); if (boton) boton.remove(); }
+      else if (boton) boton.querySelector("[data-ver-mas-texto]").textContent = "Ver " + extra + (extra === 1 ? " campaña más" : " campañas más");
+    }
+    if (!quedan.length) caja.remove();
+  });
+
   // "Ver más" (p. ej. las campañas del Minsal en celular): muestra u oculta el bloque indicado
   document.querySelectorAll("[data-ver-mas]").forEach(function (b) {
     var bloque = document.getElementById(b.getAttribute("data-ver-mas"));
@@ -56,14 +92,26 @@
     });
   });
 
-  // Banner rotativo de campañas: filtra por mes, rota cada 8 s, pausa al pasar el mouse o al enfocar
-  document.querySelectorAll("[data-rotativo]").forEach(function (rot) {
-    var mes = Number(new Date().toLocaleDateString("en-CA", { timeZone: "America/Santiago" }).slice(5, 7));
+  // Banner rotativo de campañas: deja las vigentes hoy, rota cada 8 s, pausa al pasar el mouse o al enfocar.
+  // Espera lo encendido o apagado desde el portal (sitio-vivo.js avisa con el evento "sitio-vivo"); si no llega
+  // en 3 s, sigue solo con el calendario. Mientras, se ve la primera lámina del HTML.
+  var rotativos = document.querySelectorAll("[data-rotativo]");
+  var rotativoListo = false;
+  function arrancarRotativos(manuales) {
+    if (rotativoListo) return;
+    rotativoListo = true;
+    rotativos.forEach(function (rot) { iniciarRotativo(rot, manuales || {}); });
+  }
+  if (rotativos.length) {
+    document.addEventListener("sitio-vivo", function (e) { arrancarRotativos(e.detail && e.detail.campanas); });
+    setTimeout(function () { arrancarRotativos(null); }, 3000);
+  }
+  function iniciarRotativo(rot, manuales) {
     var laminas = [].slice.call(rot.querySelectorAll(".lamina"));
     var puntos = [].slice.call(rot.querySelectorAll("[data-ir]"));
     laminas.forEach(function (l, i) {
-      var meses = (l.getAttribute("data-meses") || "").split(",").filter(Boolean).map(Number);
-      if (meses.length && meses.indexOf(mes) < 0) { l.remove(); if (puntos[i]) puntos[i].remove(); l.fuera = true; }
+      if (campanaVigente(l, manuales)) l.hidden = false;
+      else { l.remove(); if (puntos[i]) puntos[i].remove(); l.fuera = true; }
     });
     laminas = laminas.filter(function (l) { return !l.fuera; });
     puntos = puntos.filter(function (p) { return p.isConnected; });
@@ -105,7 +153,7 @@
     rot.addEventListener("focusin", function () { sobre = true; programar(); });
     rot.addEventListener("focusout", function () { sobre = false; programar(); });
     programar();
-  });
+  }
 
   // Enlaces de invitación/recuperación de Netlify Identity (usuarios del CMS):
   // el widget solo se carga cuando la URL trae uno de esos tokens.

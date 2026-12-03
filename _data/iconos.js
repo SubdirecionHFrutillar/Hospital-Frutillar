@@ -11,8 +11,8 @@ const RAIZ = path.join(__dirname, "..");
 const CARPETAS = [".", "_includes", "_data", "funcionarios", "assets/js", "noticias"];
 const EXT = /\.(njk|html|md|json|js|mjs)$/;
 
-// Archivos sueltos con íconos fuera de esas carpetas (p. ej. las áreas de los protocolos)
-const SUELTOS = ["netlify/lib/protocolos-base.mjs"];
+// Archivos sueltos con íconos fuera de esas carpetas (p. ej. las áreas de protocolos y documentos)
+const SUELTOS = ["netlify/lib/protocolos-base.mjs", "netlify/lib/documentos-base.mjs"];
 
 function archivos() {
   const out = SUELTOS.map((f) => path.join(RAIZ, f));
@@ -28,7 +28,7 @@ function archivos() {
 }
 
 module.exports = function () {
-  const validos = new Set(fs.readFileSync(path.join(RAIZ, "scripts/material-symbols-nombres.txt"), "utf8").split("\n").filter(Boolean));
+  const validos = new Set(fs.readFileSync(path.join(RAIZ, "scripts/material-symbols-nombres.txt"), "utf8").split(/\r?\n/).filter(Boolean));
   const usados = new Set();
   const candidato = /["'`>]\s*([a-z0-9][a-z0-9_]{1,40})\s*["'`<]/g;
   for (const f of archivos()) {

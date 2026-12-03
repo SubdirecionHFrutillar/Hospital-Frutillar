@@ -43,6 +43,22 @@ function pintarCabecera(u) {
   if (PUBLICA_SITIO.includes(u.rol)) $$("[data-solo-comunicaciones]").forEach((x) => x.classList.remove("hidden"));
 }
 
+// Campañas de la portada que vencieron o vencen en 30 días (assets/js/vigencia.js): aviso para quienes
+// publican en el sitio, para que actualicen el enlace antes de que la campaña se apague sola.
+function avisarCampanas(u) {
+  const caja = $("[data-campanas-revisar]");
+  const datos = $("#campanas-vigencia");
+  if (!caja || !datos || !window.Vigencia || !PUBLICA_SITIO.includes(u.rol)) return;
+  const lista = window.Vigencia.porRevisar(JSON.parse(datos.textContent));
+  if (!lista.length) return;
+  $("ul", caja).replaceChildren(...lista.map((c) => {
+    const li = el("li", "", c.nombre + ": ");
+    li.append(el("strong", c.vencida ? "text-red-700" : "", (c.vencida ? "venció el " : "vence el ") + fechaCorta(c.hasta + "T12:00:00Z") + (c.vencida ? " (ya no se muestra)" : "")));
+    return li;
+  }));
+  caja.hidden = false;
+}
+
 // Franja de avisos de la intranet (bajo el encabezado del portal). El texto va siempre como texto.
 async function pintarAvisosIntranet() {
   const caja = $("[data-avisos-intranet]");
@@ -359,6 +375,7 @@ const paginas = {
     // La sesión y el listado se piden en paralelo (el listado también exige sesión)
     const sesion = usuarioActual().then((u) => {
       if (u.debeCambiarClave) location.href = "/funcionarios/cambiar-clave.html";
+      else avisarCampanas(u);
     });
 
     // Muro de publicaciones (paginado: POR_PAGINA por página, con la página en la URL)
@@ -964,22 +981,23 @@ const paginas = {
     pintarHistorial();
   },
 
-  async protocolos() {
+  async biblioteca(cfg) {
+    const { api: rutaApi, apiArchivos, nombre, plural, areaVacia, botonSubir } = cfg;
     const u = await usuarioActual();
     if (u.debeCambiarClave) return (location.href = "/funcionarios/cambiar-clave.html");
     const sinTildes = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-    const campo = $("#buscar-protocolo");
-    const grilla = $("#areas-protocolos");
-    const cuenta = $("#protocolos-cuenta");
-    const msg = $("#protocolos-msg");
-    const dlg = $("#dlg-protocolo");
-    const form = $("#form-protocolo");
+    const campo = $("#buscar-doc");
+    const grilla = $("#areas-docs");
+    const cuenta = $("#docs-cuenta");
+    const msg = $("#docs-msg");
+    const dlg = $("#dlg-doc");
+    const form = $("#form-doc");
     const msgDlg = $("[data-msg-dlg]", dlg);
     let datos = { areas: [], documentos: [], puedeEditar: false, hoy: "" };
     let editando = null;
     let archivoAnteriorQuitado = false;
 
-    const urlArchivo = (a) => `/api/protocolos-archivos/${a.id}`;
+    const urlArchivo = (a) => `${apiArchivos}/${a.id}`;
     const peso = (b) => (b >= 1048576 ? `${(b / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`);
     const enDias = (fecha) => Math.round((Date.parse(fecha) - Date.parse(datos.hoy)) / 86400000);
     const estadoVigencia = (d) => {
@@ -1013,7 +1031,7 @@ const paginas = {
         if (datos.puedeEditar) {
           const mas = el("button", "text-primary hover:bg-primary-bg rounded-full w-8 h-8 inline-flex items-center justify-center flex-shrink-0");
           mas.type = "button";
-          mas.title = `Subir protocolo en ${a.nombre}`;
+          mas.title = `${botonSubir} en ${a.nombre}`;
           mas.setAttribute("aria-label", mas.title);
           mas.append(icono("add", "text-xl"));
           mas.addEventListener("click", () => abrir(null, a.id));
@@ -1030,6 +1048,7 @@ const paginas = {
           cuerpo.append(el("span", "block", d.titulo));
           const extra = [d.version && `v${d.version}`, d.archivo && peso(d.archivo.tamano), !d.archivo && "Drive"].filter(Boolean).join(" · ");
           if (extra) cuerpo.append(el("span", "block text-[11px] text-gray-500", extra));
+          if (d.instrucciones) cuerpo.append(el("span", "block text-[11px] text-gray-500 leading-snug mt-0.5", d.instrucciones));
           link.append(cuerpo); // sin ícono por fila: la línea de abajo ya dice si es archivo o Drive
           const est = estadoVigencia(d);
           if (est) link.append(el("span", `text-[10px] font-bold uppercase rounded px-1.5 py-0.5 ${est[1]}`, est[0]));
@@ -1046,7 +1065,7 @@ const paginas = {
           }
           ul.append(li);
         }
-        if (!docs.length) ul.append(el("li", "py-3 text-xs text-gray-500", "Aún no hay protocolos en esta área."));
+        if (!docs.length) ul.append(el("li", "py-3 text-xs text-gray-500", areaVacia));
         art.append(cab, ul);
         if (a.url) {
           const ver = el("a", "mt-auto pt-3 inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:underline", "Ver carpeta completa");
@@ -1059,12 +1078,12 @@ const paginas = {
         grilla.append(art);
       }
       const total = datos.documentos.length;
-      cuenta.textContent = q ? `${visibles} de ${total} protocolos` : `${total} protocolos`;
-      $("#sin-protocolos").classList.toggle("hidden", visibles > 0 || !q);
+      cuenta.textContent = q ? `${visibles} de ${total} ${plural}` : `${total} ${plural}`;
+      $("#sin-docs").classList.toggle("hidden", visibles > 0 || !q);
     };
 
     const cargar = async () => {
-      datos = await api("/api/protocolos");
+      datos = await api(rutaApi);
       $("#p-area").replaceChildren(...datos.areas.map((a) => { const o = el("option", "", a.nombre); o.value = a.id; return o; }));
       pintar();
     };
@@ -1091,13 +1110,14 @@ const paginas = {
       archivoAnteriorQuitado = false;
       form.reset();
       msgDlg.classList.add("hidden");
-      $("[data-titulo-dlg]", dlg).textContent = doc ? "Editar protocolo" : "Subir protocolo";
+      $("[data-titulo-dlg]", dlg).textContent = doc ? `Editar ${nombre}` : botonSubir;
       form.titulo.value = doc?.titulo || "";
       form.area.value = doc?.area || area || datos.areas[0]?.id;
       form.codigo.value = doc?.codigo || "";
       form.version.value = doc?.version || "";
       form.vigencia.value = doc?.vigencia || "";
       form.url.value = doc?.url || "";
+      form.instrucciones.value = doc?.instrucciones || "";
       $("[data-eliminar]", dlg).classList.toggle("hidden", !doc);
       pintarArchivoActual();
       const ant = $("[data-anteriores]", dlg);
@@ -1120,14 +1140,14 @@ const paginas = {
       dlg.showModal();
       form.titulo.focus();
     };
-    $("#nuevo-protocolo").addEventListener("click", () => abrir(null));
+    $("#nuevo-doc").addEventListener("click", () => abrir(null));
     $$("[data-cancelar]", dlg).forEach((b) => b.addEventListener("click", () => dlg.close()));
 
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       const boton = $("[data-guardar]", dlg);
       const f = $("#p-archivo").files[0];
-      if (f && !/\.(pdf|docx?)$/i.test(f.name)) return mensaje(msgDlg, "El protocolo debe ser PDF o Word.");
+      if (f && !/\.(pdf|docx?)$/i.test(f.name)) return mensaje(msgDlg, `El ${nombre} debe ser PDF o Word.`);
       if (f && f.size > 30 * 1048576) return mensaje(msgDlg, "El archivo supera los 30 MB.");
       boton.disabled = true;
       try {
@@ -1137,15 +1157,15 @@ const paginas = {
           // Algunos equipos no informan el tipo de los .docx: se deduce de la extensión
           const TIPO = { pdf: "application/pdf", doc: "application/msword", docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" };
           const conTipo = f.type ? f : new File([f], f.name, { type: TIPO[f.name.split(".").pop().toLowerCase()] });
-          archivo = (await subirArchivo("/api/protocolos-archivos", conTipo)).id;
+          archivo = (await subirArchivo(apiArchivos, conTipo)).id;
         }
         boton.textContent = "Guardando…";
-        const cuerpo = { titulo: form.titulo.value, area: form.area.value, codigo: form.codigo.value, version: form.version.value, vigencia: form.vigencia.value, url: form.url.value.trim(), archivo };
-        if (editando) await api(`/api/protocolos/${editando.id}`, { metodo: "PUT", datos: cuerpo });
-        else await api("/api/protocolos", { metodo: "POST", datos: cuerpo });
+        const cuerpo = { titulo: form.titulo.value, area: form.area.value, codigo: form.codigo.value, version: form.version.value, vigencia: form.vigencia.value, url: form.url.value.trim(), instrucciones: form.instrucciones.value.trim(), archivo };
+        if (editando) await api(`${rutaApi}/${editando.id}`, { metodo: "PUT", datos: cuerpo });
+        else await api(rutaApi, { metodo: "POST", datos: cuerpo });
         dlg.close();
         await cargar();
-        mensaje(msg, `Protocolo ${editando ? "actualizado" : "publicado"}: ${cuerpo.titulo}. Ya lo ven todos los funcionarios.`, "ok");
+        mensaje(msg, `${nombre[0].toUpperCase()}${nombre.slice(1)} ${editando ? "actualizado" : "publicado"}: ${cuerpo.titulo}. Ya lo ven todos los funcionarios.`, "ok");
       } catch (err) {
         mensaje(msgDlg, err.message);
       } finally {
@@ -1156,10 +1176,10 @@ const paginas = {
     $("[data-eliminar]", dlg).addEventListener("click", async () => {
       if (!editando || !confirm(`¿Eliminar "${editando.titulo}" y sus archivos? No se puede deshacer.`)) return;
       try {
-        await api(`/api/protocolos/${editando.id}`, { metodo: "DELETE" });
+        await api(`${rutaApi}/${editando.id}`, { metodo: "DELETE" });
         dlg.close();
         await cargar();
-        mensaje(msg, "Protocolo eliminado.", "ok");
+        mensaje(msg, `${nombre[0].toUpperCase()}${nombre.slice(1)} eliminado.`, "ok");
       } catch (err) {
         mensaje(msgDlg, err.message);
       }
@@ -1167,6 +1187,229 @@ const paginas = {
 
     campo.addEventListener("input", pintar);
     try { await cargar(); } catch (err) { mensaje(msg, err.message); grilla.replaceChildren(); }
+  },
+
+  protocolos: () => paginas.biblioteca({ api: "/api/protocolos", apiArchivos: "/api/protocolos-archivos", nombre: "protocolo", plural: "protocolos", areaVacia: "Aún no hay protocolos en esta área.", botonSubir: "Subir protocolo" }),
+  documentos: () => paginas.biblioteca({ api: "/api/documentos", apiArchivos: "/api/documentos-archivos", nombre: "documento", plural: "documentos", areaVacia: "Aún no hay formularios publicados. Consulte en la oficina de RR.HH.", botonSubir: "Subir formulario" }),
+  async directorio() {
+    const u = await usuarioActual();
+    if (u.debeCambiarClave) return (location.href = "/funcionarios/cambiar-clave.html");
+    const sinTildes = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    const campo = $("#buscar-dir");
+    const lista = $("#dir-lista");
+    const cuenta = $("#dir-cuenta");
+    const msg = $("#dir-msg");
+    const vacio = $("#dir-vacio");
+    const dlg = $("#dlg-dir");
+    const form = $("#form-dir");
+    const msgDlg = $("[data-msg-dlg]", dlg);
+    const dlgImp = $("#dlg-imp");
+    const impMsg = $("#imp-msg");
+    const impResumen = $("#imp-resumen");
+    const btnGuardarImp = $("#imp-guardar");
+    let datos = { filas: [], puedeEditar: false };
+    let editando = null;
+
+    const fechaCorta = (iso) => {
+      const d = new Date(iso);
+      if (isNaN(d)) return "";
+      const p = new Intl.DateTimeFormat("es-CL", { timeZone: "America/Santiago", day: "2-digit", month: "2-digit", year: "numeric" }).formatToParts(d);
+      const g = (t) => p.find((x) => x.type === t).value;
+      return `${g("day")}-${g("month")}-${g("year")}`;
+    };
+    const ultimaMod = (f) => `Última modificación: ${f.autor}, ${fechaCorta(f.actualizado)}`;
+    const celdaTexto = (tag, clase, texto) => el(tag, clase, texto || "");
+    const pintar = () => {
+      const q = sinTildes(campo.value.trim());
+      lista.replaceChildren();
+      lista.removeAttribute("aria-busy");
+      const total = datos.filas.length;
+      const filas = datos.filas.filter((f) => !q || sinTildes(`${f.unidad} ${f.cargo} ${f.nombre} ${f.anexo}`).includes(q));
+      // Se agrupa por la unidad normalizada (sin tildes, minúsculas, sin espacios sobrantes) y se muestra la primera grafía.
+      const grupos = new Map();
+      for (const f of filas) {
+        const clave = sinTildes(f.unidad).trim();
+        if (!grupos.has(clave)) grupos.set(clave, { unidad: f.unidad, filas: [] });
+        grupos.get(clave).filas.push(f);
+      }
+      for (const { unidad, filas: delGrupo } of [...grupos.values()].sort((a, b) => a.unidad.localeCompare(b.unidad, "es"))) {
+        const art = el("article", "bg-white border border-gray-200 rounded-custom overflow-hidden");
+        art.append(el("h2", "px-4 py-2.5 bg-primary-bg font-bold text-primary-deep text-sm", unidad));
+        const ul = el("ul", "divide-y divide-gray-100");
+        for (const f of delGrupo) {
+          const li = el("li", "px-4 py-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm");
+          if (f.autor && f.actualizado) li.title = ultimaMod(f);
+          const quien = el("div", "flex-1 min-w-[180px]");
+          quien.append(celdaTexto("p", "font-semibold text-gray-800", f.nombre || f.cargo));
+          if (f.nombre && f.cargo) quien.append(el("p", "text-xs text-gray-500", f.cargo));
+          li.append(quien);
+          if (f.anexo) li.append(el("span", "inline-flex items-center gap-1 font-bold text-primary-deep", `Anexo ${f.anexo}`));
+          if (f.telefono) {
+            const a = el("a", "inline-flex items-center gap-1 text-primary hover:underline");
+            a.href = `tel:${f.telefono.replace(/[^\d+]/g, "")}`;
+            a.append(icono("call", "text-base"), document.createTextNode(f.telefono));
+            li.append(a);
+          }
+          if (f.correo) {
+            const a = el("a", "inline-flex items-center gap-1 text-primary hover:underline break-all");
+            a.href = `mailto:${f.correo}`;
+            a.append(icono("mail", "text-base"), document.createTextNode(f.correo));
+            li.append(a);
+          }
+          if (datos.puedeEditar) {
+            const ed = el("button", "text-gray-400 hover:text-primary w-8 h-8 inline-flex items-center justify-center flex-shrink-0");
+            ed.type = "button";
+            ed.title = `Editar: ${f.nombre || f.cargo || f.unidad}`;
+            ed.setAttribute("aria-label", ed.title);
+            ed.append(icono("edit", "text-lg"));
+            ed.addEventListener("click", () => abrir(f));
+            li.append(ed);
+          }
+          ul.append(li);
+        }
+        art.append(ul);
+        lista.append(art);
+      }
+      cuenta.textContent = q ? `${filas.length} de ${total}` : total ? `${total} contactos` : "";
+      if (!total) {
+        vacio.textContent = datos.puedeEditar
+          ? 'El directorio aún no está cargado. Use "Cargar desde Excel" y pegue la planilla de anexos (columnas: unidad, cargo, nombre, anexo, teléfono, correo).'
+          : "El directorio aún no está cargado.";
+      } else {
+        vacio.textContent = "No encontramos contactos con esa búsqueda.";
+      }
+      vacio.classList.toggle("hidden", filas.length > 0);
+    };
+
+    const cargar = async () => {
+      datos = await api("/api/directorio");
+      $("#dir-agregar").classList.toggle("hidden", !datos.puedeEditar);
+      $("#dir-importar").classList.toggle("hidden", !datos.puedeEditar);
+      pintar();
+    };
+
+    // ── Agregar / editar una fila ──
+    const abrir = (fila) => {
+      editando = fila;
+      form.reset();
+      msgDlg.classList.add("hidden");
+      $("[data-titulo-dlg]", dlg).textContent = fila ? "Editar contacto" : "Agregar contacto";
+      for (const k of ["unidad", "cargo", "nombre", "anexo", "telefono", "correo"]) form[k].value = fila?.[k] || "";
+      $("[data-eliminar]", dlg).classList.toggle("hidden", !fila);
+      const ult = $("[data-ultima-mod]", dlg);
+      ult.textContent = fila?.autor && fila?.actualizado ? ultimaMod(fila) : "";
+      ult.classList.toggle("hidden", !ult.textContent);
+      dlg.showModal();
+      form.unidad.focus();
+    };
+    $("#dir-agregar").addEventListener("click", () => abrir(null));
+    $$("[data-cancelar]", dlg).forEach((b) => b.addEventListener("click", () => dlg.close()));
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const boton = $("[data-guardar]", dlg);
+      const cuerpo = Object.fromEntries(["unidad", "cargo", "nombre", "anexo", "telefono", "correo"].map((k) => [k, form[k].value.trim()]));
+      if (!cuerpo.unidad) return mensaje(msgDlg, "Indique la unidad.");
+      boton.disabled = true;
+      try {
+        if (editando) await api(`/api/directorio/${editando.id}`, { metodo: "PUT", datos: cuerpo });
+        else await api("/api/directorio", { metodo: "POST", datos: cuerpo });
+        dlg.close();
+        await cargar();
+        mensaje(msg, `Contacto ${editando ? "actualizado" : "agregado"}: ${cuerpo.nombre || cuerpo.cargo || cuerpo.unidad}.`, "ok");
+      } catch (err) {
+        mensaje(msgDlg, err.message);
+      } finally {
+        boton.disabled = false;
+      }
+    });
+    $("[data-eliminar]", dlg).addEventListener("click", async () => {
+      if (!editando || !confirm(`¿Eliminar el contacto "${editando.nombre || editando.cargo || editando.unidad}" de ${editando.unidad}? No se puede deshacer.`)) return;
+      try {
+        await api(`/api/directorio/${editando.id}`, { metodo: "DELETE" });
+        dlg.close();
+        await cargar();
+        mensaje(msg, "Contacto eliminado.", "ok");
+      } catch (err) {
+        mensaje(msgDlg, err.message);
+      }
+    });
+
+    // ── Cargar desde Excel ──
+    const modoImp = () => $("input[name=imp-modo]:checked", dlgImp).value;
+    const limpiarVista = () => { impResumen.replaceChildren(); impMsg.classList.add("hidden"); btnGuardarImp.disabled = true; };
+    $("#dir-importar").addEventListener("click", () => {
+      $("#imp-texto").value = "";
+      $("#imp-archivo").value = "";
+      limpiarVista();
+      dlgImp.showModal();
+      $("#imp-texto").focus();
+    });
+    $$("[data-cancelar]", dlgImp).forEach((b) => b.addEventListener("click", () => dlgImp.close()));
+    $("#imp-texto").addEventListener("input", limpiarVista);
+    $$("input[name=imp-modo]", dlgImp).forEach((r) => r.addEventListener("change", limpiarVista));
+    $("#imp-archivo").addEventListener("change", async (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      let texto = await f.text();
+      // Excel en Windows suele guardar el CSV en Latin-1: si no es UTF-8 válido, se relee.
+      if (texto.includes("�")) texto = new TextDecoder("windows-1252").decode(await f.arrayBuffer());
+      $("#imp-texto").value = texto;
+      limpiarVista();
+    });
+    $("#imp-vista").addEventListener("click", async () => {
+      limpiarVista();
+      const texto = $("#imp-texto").value;
+      if (!texto.trim()) return mensaje(impMsg, "Pegue o cargue la tabla del directorio.");
+      try {
+        const r = await api("/api/directorio/importar", { metodo: "POST", datos: { texto, modo: modoImp(), confirmar: false } });
+        const filas = r.filas || [];
+        const errores = r.errores || [];
+        impResumen.append(el("p", "text-sm font-bold text-gray-700", `${filas.length} fila(s) válida(s)${errores.length ? ` y ${errores.length} con error` : ""}.`));
+        if (filas.length) {
+          const caja = el("div", "overflow-auto max-h-64 border border-gray-200 rounded-custom");
+          const tabla = el("table", "w-full text-xs");
+          const cab = el("tr", "bg-gray-50 text-left");
+          for (const t of ["Unidad", "Cargo", "Nombre", "Anexo", "Teléfono", "Correo"]) cab.append(el("th", "px-2 py-1.5 font-bold text-gray-600", t));
+          const thead = el("thead");
+          thead.append(cab);
+          const tbody = el("tbody", "divide-y divide-gray-100");
+          for (const f of filas) {
+            const tr = el("tr");
+            for (const k of ["unidad", "cargo", "nombre", "anexo", "telefono", "correo"]) tr.append(el("td", "px-2 py-1.5", f[k] || ""));
+            tbody.append(tr);
+          }
+          tabla.append(thead, tbody);
+          caja.append(tabla);
+          impResumen.append(caja);
+        }
+        if (errores.length) {
+          const ul = el("ul", "list-disc pl-5 text-xs text-red-700 flex flex-col gap-0.5");
+          for (const er of errores) ul.append(el("li", "", `Línea ${er.linea}: ${er.error}`));
+          impResumen.append(el("p", "text-xs font-bold text-red-700", "Estas líneas no se guardarán:"), ul);
+        }
+        btnGuardarImp.disabled = !filas.length;
+      } catch (err) {
+        mensaje(impMsg, err.message);
+      }
+    });
+    btnGuardarImp.addEventListener("click", async () => {
+      const modo = modoImp();
+      if (modo === "reemplazar" && datos.filas.length && !confirm(`Se borrarán las ${datos.filas.length} filas actuales del directorio y se reemplazarán por las cargadas. No se puede deshacer. ¿Continuar?`)) return;
+      btnGuardarImp.disabled = true;
+      try {
+        const r = await api("/api/directorio/importar", { metodo: "POST", datos: { texto: $("#imp-texto").value, modo, confirmar: true } });
+        dlgImp.close();
+        await cargar();
+        const n = r.errores?.length;
+        mensaje(msg, `Directorio actualizado: ${r.guardadas} fila(s) guardada(s)${n ? `, ${n} con error omitida(s)` : ""}.`, "ok");
+      } catch (err) {
+        mensaje(impMsg, err.message);
+        btnGuardarImp.disabled = false;
+      }
+    });
+
+    campo.addEventListener("input", pintar);
+    try { await cargar(); } catch (err) { mensaje(msg, err.message); lista.replaceChildren(); lista.removeAttribute("aria-busy"); }
   },
 
   async calidad() {
@@ -1186,6 +1429,99 @@ const paginas = {
         caja.append(a);
       }
     } catch {}
+  },
+
+  // Banner de campañas: encender o apagar láminas a mano (lo demás se edita en el CMS)
+  async campanas() {
+    const u = await usuarioActual();
+    if (u.debeCambiarClave) return (location.href = "/funcionarios/cambiar-clave.html");
+    const lista = $("#lista-campanas");
+    const msg = $("#campanas-msg");
+    if (!PUBLICA_SITIO.includes(u.rol)) {
+      lista.replaceChildren(el("p", "p-6 text-sm text-gray-600", "Solo Comunicaciones o un administrador puede encender o apagar campañas."));
+      return;
+    }
+    const laminas = JSON.parse($("#laminas-campanas").textContent);
+    const MES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+    const dia = (iso) => new Date(iso + "T12:00:00Z").toLocaleDateString("es-CL", { day: "numeric", month: "short", year: "numeric", ...TZ });
+    const OPCIONES = [
+      ["automatica", "Automática", "Según su calendario"],
+      ["encendida", "Encendida", "Se muestra aunque no sea su temporada"],
+      ["apagada", "Apagada", "No se muestra"],
+    ];
+
+    const cargar = async () => {
+      const { estados, hoy } = await api("/api/campanas");
+      lista.replaceChildren();
+      for (const l of laminas) {
+        const manual = estados[l.id] || null;
+        // Un "encendida" con fecha vencida ya volvió a automática
+        const vigenteManual = manual && (manual.estado === "apagada" || !manual.hasta || manual.hasta >= hoy) ? manual : null;
+        const seVe = window.Vigencia ? window.Vigencia.estado(l, hoy, vigenteManual) === "vigente" : null;
+
+        const fila = el("form", "px-5 py-4 flex flex-col gap-3");
+        fila.noValidate = true;
+        const cab = el("div", "flex items-start gap-3");
+        const info = el("div", "flex-1 min-w-0");
+        info.append(el("p", "text-sm font-bold text-gray-800", l.titulo), el("p", "text-xs text-gray-500", l.temporada));
+        const cal = [l.meses.length ? "Meses: " + l.meses.map((m) => MES[m - 1]).join(", ") : "Todo el año"];
+        if (l.hasta) cal.push("vigente hasta " + dia(l.hasta));
+        if (l.apagada) cal.push("apagada por defecto");
+        info.append(el("p", "text-xs text-gray-500 mt-0.5", cal.join(" · ")));
+        if (vigenteManual) info.append(el("p", "text-xs text-gray-500 mt-0.5", `Cambiada a mano por ${manual.autor}, ${fechaCorta(manual.editado)}` + (vigenteManual.hasta ? ` · encendida hasta el ${dia(vigenteManual.hasta)}` : "")));
+        const chip = el("span", "flex-shrink-0 text-xs font-bold px-2 py-0.5 rounded-full " + (seVe ? "bg-green-50 text-green-700 border border-green-200" : "bg-gray-100 text-gray-500 border border-gray-200"), seVe ? "Hoy se muestra" : "Hoy no se muestra");
+        cab.append(info, chip);
+
+        const actual = vigenteManual ? vigenteManual.estado : "automatica";
+        const grupo = el("div", "grid sm:grid-cols-3 gap-2");
+        grupo.setAttribute("role", "radiogroup");
+        grupo.setAttribute("aria-label", "Estado de " + l.titulo);
+        for (const [valor, nombre, ayuda] of OPCIONES) {
+          const lab = el("label", "flex items-start gap-2.5 border border-gray-200 rounded-custom px-3 py-2 cursor-pointer has-[:checked]:border-primary has-[:checked]:bg-primary-bg");
+          const radio = el("input", "mt-0.5 text-primary focus:ring-primary");
+          Object.assign(radio, { type: "radio", name: "estado", value: valor, checked: valor === actual });
+          const t = el("span", "text-sm");
+          t.append(el("strong", "block text-gray-800", nombre), el("span", "text-xs text-gray-500", ayuda));
+          lab.append(radio, t);
+          grupo.append(lab);
+        }
+        const pie = el("div", "flex flex-wrap items-end gap-3");
+        const caja = el("div", "hidden");
+        const idHasta = "hasta-" + l.id;
+        const lab = el("label", "block text-xs font-bold text-gray-600 mb-1", "Encendida hasta (opcional)");
+        lab.htmlFor = idHasta;
+        const hasta = el("input", "rounded-custom border-gray-300 text-sm focus:border-primary focus:ring-primary");
+        Object.assign(hasta, { type: "date", id: idHasta, name: "hasta", min: hoy, value: actual === "encendida" ? vigenteManual.hasta || "" : "" });
+        caja.append(lab, hasta);
+        const guardar = el("button", "bg-primary hover:bg-primary-dark disabled:opacity-60 text-white font-bold text-sm px-4 py-2 rounded-custom shadow", "Guardar");
+        guardar.type = "submit";
+        pie.append(caja, guardar);
+        const mostrarFecha = () => caja.classList.toggle("hidden", fila.estado.value !== "encendida");
+        grupo.addEventListener("change", mostrarFecha);
+
+        fila.append(cab, grupo, pie);
+        fila.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          guardar.disabled = true;
+          try {
+            await api(`/api/campanas/${l.id}`, { metodo: "PUT", datos: { estado: fila.estado.value, hasta: hasta.value } });
+            const nombre = OPCIONES.find((o) => o[0] === fila.estado.value)[1].toLowerCase();
+            mensaje(msg, `«${l.titulo}» quedó ${nombre}. Ya se ve así en la portada.`, "ok");
+            await cargar();
+          } catch (err) {
+            mensaje(msg, err.message);
+            guardar.disabled = false;
+          }
+        });
+        lista.append(fila);
+        mostrarFecha();
+      }
+    };
+    try {
+      await cargar();
+    } catch (err) {
+      lista.replaceChildren(el("p", "p-6 text-sm text-red-700", err.message));
+    }
   },
 
   async avisos() {

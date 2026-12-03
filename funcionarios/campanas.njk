@@ -1,0 +1,18 @@
+---
+title: Banner de campañas
+permalink: funcionarios/campanas.html
+---
+{% import "componentes.njk" as ui with context %}
+{{ ui.tituloPortal("Banner de campañas", "Encienda o apague las láminas del banner de la portada. Se ve al instante, sin publicar el sitio", "view_carousel") }}
+
+<div class="container mx-auto px-4 py-8 max-w-4xl flex flex-col gap-5" data-pagina="campanas">
+  {{ ui.aviso("Cada lámina sigue su calendario (<strong>Automática</strong>): se muestra solo en sus meses. <strong>Encendida</strong> la muestra aunque no sea su temporada, por ejemplo marea roja cuando la Seremi declara alerta; si le pone fecha, vuelve sola a automática después de ese día. <strong>Apagada</strong> la saca de la portada. El texto, el enlace y los meses de cada lámina se cambian en el CMS (Campañas de salud).") }}
+  <p id="campanas-msg" role="status" class="hidden sticky top-2 lg:top-24 z-30 shadow text-sm rounded-custom px-4 py-2"></p>
+  {% call ui.seccion("Láminas del banner", "view_carousel", padding="p-0") %}
+  <div id="lista-campanas" class="divide-y divide-gray-100"><p class="p-6 text-sm text-gray-400">Cargando…</p></div>
+  {% endcall %}
+</div>
+{#- Láminas tal como están en _data/campanas.json (el estado manual lo trae /api/campanas) -#}
+{%- set laminasPortal = [] %}
+{%- for l in campanas.rotativo %}{% set laminasPortal = (laminasPortal.push({ id: l.id, titulo: l.titulo | conAnio, temporada: l.temporada, meses: l.meses or [], hasta: l.hasta or "", apagada: l.apagada or false }), laminasPortal) %}{% endfor %}
+<script type="application/json" id="laminas-campanas">{{ laminasPortal | dump | safe }}</script>

@@ -173,18 +173,39 @@ No es necesario activar además la notificación por correo de Netlify (llegarí
 
 Los envíos también quedan en Netlify → *Forms*. Contienen datos personales: limitar quién tiene acceso al equipo de Netlify.
 
-## Banners de campañas estacionales
+## Campañas de la portada (banner rotativo y campañas del Minsal)
 
-Las láminas del banner rotativo de la portada están en `_data/campanas.json` → `rotativo`
-(también editables en `/admin` → Campañas de salud). Cada una tiene `meses` (1–12; vacío = todo el año):
-todas van en el HTML y el navegador muestra solo las del mes en curso, así no hace falta regenerar el sitio
-cuando cambia el mes. Colores (`estilo`): amarillo, naranjo, azul, institucional, rojo, verde, lago, gris, cafe.
+Están en `_data/campanas.json`: `rotativo` (láminas del banner) y `campanas` (columna "Campañas del
+Ministerio de Salud"). También se editan en `/admin` → Campañas de salud. Se mantienen solas con tres campos:
+
+- `meses` (1–12; vacío = todo el año): todas van en el HTML y el navegador muestra solo las del mes en curso,
+  así no hace falta regenerar el sitio cuando cambia el mes.
+- `hasta` (AAAA-MM-DD): último día en que se muestra. Después se apaga sola (también sin regenerar).
+  Desde 30 días antes, el Portal Funcionarios muestra a Comunicaciones y Administración el recuadro
+  **"Campañas de la portada por revisar"**: hay que actualizar el enlace (las páginas del Minsal cambian de
+  dirección cada año) y mover la fecha.
+- `apagada: true`: no se muestra nunca. Es para alertas que no siguen un calendario.
+
+En los textos, `{año}` se reemplaza por el año en curso (p. ej. "Campaña de Vacunación {año}").
+La regla está en un solo lugar, `assets/js/vigencia.js` (la usan el build, la portada y el portal).
+
+**Encender o apagar láminas del banner (sin publicar el sitio):** Portal → *Campañas*
+(`/funcionarios/campanas.html`, Comunicaciones o Administración). Cada lámina puede estar:
+
+- **Automática** (por defecto): sigue su calendario de arriba.
+- **Encendida**: se muestra aunque no sea su temporada o esté apagada por defecto. Con fecha opcional; después
+  de ese día vuelve sola a automática.
+- **Apagada**: no se muestra.
+
+Se guarda en Netlify Blobs (almacén `campanas`, `netlify/lib/campanas.mjs`), sale por `/api/sitio-vivo` y la
+portada lo aplica al instante. Todas las láminas van en el HTML (las que no corresponden, ocultas) para poder
+encenderlas sin regenerar. El texto, el enlace y los meses se siguen cambiando en `/admin`.
+
+**Marea roja:** la lámina parte apagada, porque las alertas las declara la Seremi y no siguen los meses.
+Cuando haya una alerta en la zona, enciéndala en Portal → *Campañas* (idealmente con fecha de término).
+
+Colores (`estilo`): amarillo, naranjo, azul, institucional, rojo, verde, lago, gris, cafe.
 Dibujos (`arte`): ver `_includes/campana-arte.njk`.
-
-## Protocolos clínicos (intranet)
-
-`/funcionarios/protocolos.html`, con buscador. Los enlaces están en `_data/protocolos.json`, ordenados por área
-clínica; apuntan a los documentos y carpetas de Google Drive (los mismos que usa Calidad, más los de HODOM y Urgencia).
 
 ## Protocolos clínicos (intranet)
 
@@ -194,6 +215,23 @@ versión nueva (la anterior queda guardada; se conservan las últimas 5) o los e
 Opcionalmente llevan código, versión y fecha de vigencia ("Vence pronto" a 90 días, "Vencido" después).
 Los archivos solo se entregan con sesión y si pertenecen a un protocolo. Las áreas y la lista inicial (enlaces de
 Drive) están en `netlify/lib/protocolos-base.mjs`; esa lista se usa hasta el primer cambio desde el portal.
+
+## Trámites y documentos (intranet)
+
+`/funcionarios/documentos.html` se carga en vivo desde `/api/documentos` (archivos en `/api/documentos-archivos`).
+Usa la misma biblioteca que los protocolos (`netlify/lib/biblioteca.mjs`), con su propio almacén `documentos`.
+Editores, Comunicaciones y administradores agregan, editan y eliminan documentos (enlace o PDF/Word subido); el resto
+solo los lee. Cada documento puede llevar `instrucciones` (hasta 500 caracteres) con los pasos del trámite.
+Para agregar un área nueva, editar `netlify/lib/documentos-base.mjs`; si se crea un archivo base nuevo, sumarlo a
+`SUELTOS` en `_data/iconos.js` para que sus íconos se incluyan en la fuente.
+
+## Directorio de anexos (intranet)
+
+`/funcionarios/directorio.html` se carga en vivo desde `/api/directorio`. La API incluye `/api/directorio/importar`,
+que recibe la planilla pegada (o un CSV) y, con `confirmar: false`, devuelve solo la vista previa; con
+`confirmar: true` guarda (modo `reemplazar` o `agregar`). Columnas: `unidad; cargo; nombre; anexo; telefono; correo`.
+Editores, Comunicaciones y administradores agregan, editan, eliminan y cargan desde Excel; el resto solo consulta.
+Los datos viven solo en el almacén `directorio` de Netlify Blobs: no hay archivo en el repositorio.
 
 ## Buscador
 

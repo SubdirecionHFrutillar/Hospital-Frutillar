@@ -8,7 +8,6 @@ secciones:
   - { label: "Visión", url: "#vision", icon: "visibility" }
   - { label: "Historia del Hospital", url: "#historia", icon: "history_edu" }
   - { label: "Autoridades", url: "#autoridades", icon: "groups" }
-  - { label: "Plan Estratégico", url: "#plan-estrategico", icon: "analytics" }
 fechasClave:
   - ["1952", "Inicio de la construcción"]
   - ["1957", "Inauguración oficial del hospital"]
@@ -59,9 +58,6 @@ fechasClave:
       </div>
     {% endcall %}
 
-    {% call ui.seccion("Plan Estratégico", "analytics", "plan-estrategico") %}
-      <div class="prose max-w-none text-sm text-gray-700 leading-relaxed">{{ quienes_somos.plan_estrategico | markdown | safe }}</div>
-    {% endcall %}
 
   </div>
 

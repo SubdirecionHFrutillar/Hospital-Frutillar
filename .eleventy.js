@@ -1,6 +1,7 @@
 const markdownIt = require("markdown-it");
 const md = markdownIt({ html: true, breaks: true, linkify: true });
 const mdSeguro = markdownIt({ html: false, breaks: true, linkify: true });
+const Vigencia = require("./assets/js/vigencia.js");
 
 const MESES = [
   "enero", "febrero", "marzo", "abril", "mayo", "junio",
@@ -115,6 +116,11 @@ module.exports = function (eleventyConfig) {
 
   // Mes actual en Chile (1–12), para campañas estacionales.
   eleventyConfig.addFilter("mesActual", () => Number(new Date().toLocaleDateString("en-CA", { timeZone: "America/Santiago" }).slice(5, 7)));
+
+  // Campañas de la portada: estado a la fecha del build ("vigente", "fuera", "vencida", "apagada") y "{año}".
+  // La portada lo vuelve a calcular en el navegador con la misma regla (assets/js/vigencia.js).
+  eleventyConfig.addFilter("estadoCampana", (c) => Vigencia.estado(c));
+  eleventyConfig.addFilter("conAnio", (t) => Vigencia.conAnio(t));
 
   // Años cumplidos desde una fecha (AAAA-MM-DD) a la fecha del build, en hora de Chile.
   eleventyConfig.addFilter("aniosDesde", (desde) => {

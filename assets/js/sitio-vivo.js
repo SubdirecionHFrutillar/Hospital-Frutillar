@@ -7,7 +7,11 @@
   var portada = document.querySelector("[data-noticias-portada]");
   var lista = document.querySelector("[data-noticias-lista]");
   var campos = document.querySelectorAll("[data-c], [data-c-foto]");
-  if (!avisos && !portada && !lista && !campos.length) return;
+  var rotativo = document.querySelector("[data-rotativo]");
+  // El banner de campañas (site.js) espera este evento para saber qué láminas se encendieron o apagaron
+  // desde el portal; detail = respuesta de /api/sitio-vivo, o null si no llegó.
+  function avisarRotativo(d) { if (rotativo) document.dispatchEvent(new CustomEvent("sitio-vivo", { detail: d })); }
+  if (!avisos && !portada && !lista && !campos.length && !rotativo) return;
 
   var MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
   var TZ = { timeZone: "America/Santiago" };
@@ -251,6 +255,7 @@
   fetch("/api/sitio-vivo", { headers: { accept: "application/json" } })
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(function (d) {
+      avisarRotativo(d);
       if (avisos) pintarAvisos(d.avisos);
       if (campos.length) pintarContenido(d.contenido || {});
       if (portada || lista) {
@@ -259,5 +264,5 @@
         if (lista) pintarLista(todas);
       }
     })
-    .catch(function () {});
+    .catch(function () { avisarRotativo(null); });
 })();

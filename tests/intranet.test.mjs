@@ -402,6 +402,8 @@ test("Contenido del sitio: las rutas de los campos existen en los datos reales",
   assert.equal(leer(datos, "visitas:recomendaciones.0"), datos.visitas.recomendaciones[0]);
   assert.equal(leer(datos, "faq:categorias#pagos-fonasa.preguntas#ley-ricarte-soto.pregunta"), "¿Qué es la Ley Ricarte Soto?");
   assert.equal(leer(datos, "inicio:cifras#funcionarios.valor"), datos.inicio.cifras[0].valor);
+  // "Última revisión" de Horarios y Visitas: editable desde el portal, una línea
+  for (const r of ["horarios:revisado", "visitas:revisado"]) assert.ok(campos.some((c) => c.ruta === r && c.tipo === "texto"), r);
   for (const s of ["Preguntas frecuentes", "Visitas", "Transparencia", "Portada"]) assert.ok(campos.some((c) => c.seccion === s), s);
   for (const lista of [datos.servicios.servicios, datos.horarios.servicios, datos.autoridades.lista, datos.faq.categorias, ...datos.faq.categorias.map((c) => c.preguntas), datos.transparencia.secciones]) {
     const ids = lista.map((x) => x.id);
@@ -452,7 +454,7 @@ test("Íconos: los que arma el JavaScript existen en Material Symbols y quedan e
   const { createRequire } = await import("node:module");
   const { lista } = createRequire(import.meta.url)("../_data/iconos.js")();
   const pedidos = new Set(lista);
-  const validos = new Set(fs.readFileSync(new URL("../scripts/material-symbols-nombres.txt", import.meta.url), "utf8").split("\n"));
+  const validos = new Set(fs.readFileSync(new URL("../scripts/material-symbols-nombres.txt", import.meta.url), "utf8").split(/\r?\n/));
   const usados = new Set();
   for (const f of ["funcionarios.mjs", "sitio-vivo.js", "site.js"]) {
     const js = fs.readFileSync(new URL(`../assets/js/${f}`, import.meta.url), "utf8");
@@ -532,4 +534,31 @@ test("Protocolos: lista inicial, subir PDF, reemplazar con versión anterior, pe
   assert.equal((await parchivos(req(`/api/protocolos-archivos/${a2.id}`, { cookie: cFunc }), { params: { id: a2.id } })).status, 404);
   j = await (await proto(req("/api/protocolos", { cookie: cFunc }), { params: {} })).json();
   assert.equal(j.documentos.length, 36);
+});
+
+test("Banner de campañas: encender y apagar láminas desde el portal; sale por /api/sitio-vivo", async () => {
+  const campanas = (await import("../netlify/functions/campanas.mjs")).default;
+  const vivo = (await import("../netlify/functions/sitio-vivo.mjs")).default;
+  const C = await import("../netlify/lib/campanas.mjs");
+  const { cAdmin, cEditor } = await preparar();
+  const fijar = (cookie, id, datos) => campanas(req(`/api/campanas/${id}`, { metodo: "PUT", cookie, datos }), { params: { id } });
+  const enVivo = async () => (await (await vivo(req("/api/sitio-vivo"))).json()).campanas;
+
+  assert.equal((await campanas(req("/api/campanas"), { params: {} })).status, 401);
+  assert.equal((await fijar(cEditor, "marea-roja", { estado: "encendida" })).status, 403, "editor de intranet no maneja el banner");
+  assert.equal((await fijar(cAdmin, "marea-roja", { estado: "prendida" })).status, 400, "estado inválido");
+  assert.equal((await fijar(cAdmin, "Marea Roja!", { estado: "encendida" })).status, 400, "id inválido");
+  assert.equal((await fijar(cAdmin, "marea-roja", { estado: "encendida", hasta: "2000-01-01" })).status, 400, "fecha pasada");
+
+  assert.equal((await fijar(cAdmin, "marea-roja", { estado: "encendida", hasta: "2999-12-31" })).status, 200);
+  assert.equal((await fijar(cAdmin, "hanta", { estado: "apagada", hasta: "2999-12-31" })).status, 200);
+  assert.deepEqual(await enVivo(), { "marea-roja": { estado: "encendida", hasta: "2999-12-31" }, hanta: { estado: "apagada", hasta: "" } }, "apagada no lleva fecha");
+  const { estados } = await (await campanas(req("/api/campanas", { cookie: cAdmin }), { params: {} })).json();
+  assert.equal(estados["marea-roja"].autor, "Admin");
+
+  // Volver a automática borra el cambio manual
+  assert.equal((await fijar(cAdmin, "hanta", { estado: "automatica" })).status, 200);
+  assert.deepEqual(Object.keys(await enVivo()), ["marea-roja"]);
+  // Pasada su fecha, una lámina encendida vuelve sola a automática
+  assert.deepEqual(await C.vigentes("3000-01-01"), {});
 });

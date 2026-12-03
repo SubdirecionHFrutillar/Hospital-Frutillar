@@ -156,13 +156,15 @@ collections:
           - label: "Banner rotativo (campañas estacionales)"
             name: rotativo
             widget: list
-            hint: "Rota cada 8 segundos. Cada lámina se muestra solo en los meses indicados (vacío = todo el año)."
+            hint: "Rota cada 8 segundos. Cada lámina se muestra solo en los meses indicados (vacío = todo el año) y hasta su fecha de vigencia."
             fields:
               - { label: "Id", name: id, widget: string }
               - { label: "Meses en que se muestra (1 = enero … 12 = diciembre)", name: meses, widget: list, required: false, field: { label: "Mes", name: mes, widget: number, min: 1, max: 12, value_type: int } }
+              - { label: "Vigente hasta (AAAA-MM-DD; después se apaga sola y el portal avisa)", name: hasta, widget: string, required: false, pattern: ['^([0-9]{4}-[0-9]{2}-[0-9]{2})?$', 'Use el formato AAAA-MM-DD, p. ej. 2027-12-31'] }
+              - { label: "Apagada (no se muestra; para alertas que se encienden a mano, como marea roja)", name: apagada, widget: boolean, required: false, default: false }
               - { label: "Color", name: estilo, widget: select, options: ["amarillo", "naranjo", "azul", "institucional", "rojo", "verde", "lago", "gris", "cafe"] }
               - { label: "Temporada / fuente", name: temporada, widget: string }
-              - { label: "Título", name: titulo, widget: string }
+              - { label: "Título (escriba {año} para el año en curso)", name: titulo, widget: string }
               - { label: "Texto", name: texto, widget: text }
               - label: "Consejos (hasta 3)"
                 name: consejos
@@ -178,7 +180,9 @@ collections:
             name: campanas
             widget: list
             fields:
-              - { label: "Titular", name: titular, widget: string }
+              - { label: "Titular (escriba {año} para el año en curso)", name: titular, widget: string }
+              - { label: "Meses en que se muestra (vacío = todo el año)", name: meses, widget: list, required: false, field: { label: "Mes", name: mes, widget: number, min: 1, max: 12, value_type: int } }
+              - { label: "Vigente hasta (AAAA-MM-DD; después se apaga sola y el portal avisa)", name: hasta, widget: string, required: false, pattern: ['^([0-9]{4}-[0-9]{2}-[0-9]{2})?$', 'Use el formato AAAA-MM-DD, p. ej. 2027-12-31'] }
               - { label: "Dato destacado (opcional, ej. *4141)", name: dato, widget: string, required: false }
               - { label: "Texto breve", name: texto, widget: string }
               - { label: "Enlace", name: url, widget: string }

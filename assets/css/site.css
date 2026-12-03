@@ -88,7 +88,7 @@
   .sistema-ssr:hover { box-shadow: 0 8px 22px rgba(10,42,94,.28); }
   .sistema-ssr:focus-visible { outline: 3px solid theme("colors.gob.rojo"); outline-offset: 2px; }
   .sistema-ssr__franja { width: 6px; flex-shrink: 0; background: linear-gradient(180deg, theme("colors.primary.light") 0 50%, theme("colors.gob.rojo") 50% 100%); }
-  .sistema-ssr__icono { display: flex; align-items: center; justify-content: center; width: 64px; flex-shrink: 0; color: #fff; background: rgba(255,255,255,.08); }
+  .sistema-ssr__icono { display: flex; align-items: center; justify-content: center; width: 48px; flex-shrink: 0; color: #fff; background: rgba(255,255,255,.08); }
   .sistema-ssr:hover .sistema-ssr__icono { background: rgba(255,255,255,.16); }
 
   /* Portal: página de Calidad */
