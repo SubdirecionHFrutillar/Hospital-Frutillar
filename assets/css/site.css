@@ -133,6 +133,10 @@
     .hero-fondo { background: var(--velo), image-set(url("/img/hero-hospital-movil.webp") type("image/webp"), url("/img/hero-hospital.jpg") type("image/jpeg")) center 50% / cover no-repeat; }
   }
 
+  /* Portada (prueba B): foto de la fachada; en celular se corre a la izquierda para que se lea el letrero */
+  .hero-fachada { object-position: 50% 44%; }
+  @media (max-width: 640px) { .hero-fachada { object-position: 35% 50%; } }
+
   /* Portada: círculos decorativos del hero */
   .hero-blob { position: absolute; border-radius: 50%; background: rgba(255,255,255,.04); pointer-events: none; }
 
@@ -221,6 +225,14 @@
   .lamina__boton:hover { background: var(--boton-hover); }
   .lamina__boton:focus-visible { outline: 2px solid var(--tinta); outline-offset: -4px; }
   .rotativo__controles { position: absolute; right: .5rem; bottom: .35rem; display: flex; align-items: center; gap: .15rem; }
+  /* Versión compacta del banner (diciembre 2026): sigue rotando, pero del tamaño de las demás piezas.
+     Los consejos quedan en la página de la campaña ("Ver todas las recomendaciones"). */
+  .rotativo .lamina__consejos { display: none; }
+  .rotativo .lamina__cuerpo { padding: 1rem 6.5rem .75rem 1.25rem; min-height: 0; }
+  .rotativo .lamina__arte { width: 6rem; height: 6rem; right: -.25rem; bottom: -.25rem; }
+  .rotativo .lamina__titulo { font-size: 1.5rem; line-height: 1.05; }
+  .rotativo .lamina__texto { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: .35rem; }
+  .rotativo .lamina__boton { padding: .5rem 1.25rem; padding-right: 13rem; }
   .rotativo__flecha, .rotativo__pausa { width: 2rem; height: 2rem; display: inline-flex; align-items: center; justify-content: center; border-radius: 9999px; color: inherit; }
   .rotativo__flecha:hover, .rotativo__pausa:hover { background: rgba(0,0,0,.12); }
   .rotativo__puntos { display: flex; gap: 0; padding: 0 .25rem; }
@@ -234,6 +246,8 @@
     .lamina__arte { width: 6rem; height: 6rem; right: .25rem; bottom: .25rem; }
     .lamina__boton { padding-right: 1.5rem; padding-bottom: 2.75rem; }
     .rotativo__controles { left: 50%; right: auto; transform: translateX(-50%); }
+    .rotativo .lamina__cuerpo { padding: 1rem 5.5rem .75rem 1.25rem; }
+    .rotativo .lamina__boton { padding: .5rem 1.25rem 2.6rem; }
   }
   @media (prefers-reduced-motion: reduce) { .campana::after { transition: none; } }
 

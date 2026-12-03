@@ -405,6 +405,8 @@ test("Contenido del sitio: las rutas de los campos existen en los datos reales",
   // "Última revisión" de Horarios y Visitas: editable desde el portal, una línea
   for (const r of ["horarios:revisado", "visitas:revisado"]) assert.ok(campos.some((c) => c.ruta === r && c.tipo === "texto"), r);
   for (const s of ["Preguntas frecuentes", "Visitas", "Transparencia", "Portada"]) assert.ok(campos.some((c) => c.seccion === s), s);
+  // Foto de la portada: editable, de tipo foto (solo archivos subidos al portal)
+  assert.ok(campos.some((c) => c.ruta === "inicio:foto" && c.tipo === "foto"), "inicio:foto");
   for (const lista of [datos.servicios.servicios, datos.horarios.servicios, datos.autoridades.lista, datos.faq.categorias, ...datos.faq.categorias.map((c) => c.preguntas), datos.transparencia.secciones]) {
     const ids = lista.map((x) => x.id);
     assert.equal(new Set(ids).size, ids.length);

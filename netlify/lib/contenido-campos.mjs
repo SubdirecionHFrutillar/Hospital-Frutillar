@@ -29,6 +29,7 @@ export const PATRONES = [
   { re: /^transparencia:secciones#[a-z0-9-]+\.descripcion$/, tipo: "markdown", max: 2000 },
   { re: /^transparencia:secciones#[a-z0-9-]+\.enlace_texto$/, tipo: "texto", max: 80 },
   { re: /^inicio:cifras#[a-z0-9-]+\.(valor|etiqueta)$/, tipo: "texto", max: 30 },
+  { re: /^inicio:foto$/, tipo: "foto" },
 ];
 
 /** Definición del campo (tipo y largo máximo) o null si la ruta no es editable. */
@@ -123,11 +124,8 @@ export function listarCampos(datos) {
     }
   }
   if (inicio) {
-    for (const c of inicio.cifras) {
-      const r = `inicio:cifras#${c.id}`;
-      add("Portada", "Cifras bajo la imagen principal", `${r}.valor`, `${c.etiqueta}: cifra`, "Ej.: 163 o +24.000. Servicios y años de servicio se calculan solos.");
-      add("Portada", "Cifras bajo la imagen principal", `${r}.etiqueta`, `${c.etiqueta}: texto`);
-    }
+    // Las cifras ya no se muestran en la portada (siguen en los datos por si vuelven); solo la foto es editable
+    add("Portada", "Foto principal", "inicio:foto", "Foto de la fachada", "Horizontal (apaisada), con el letrero y la entrada al frente. Se muestra encuadrada en el letrero; evite autos y reflejos de sol.");
   }
   return out;
 }
