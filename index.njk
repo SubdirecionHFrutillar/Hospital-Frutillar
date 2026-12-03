@@ -4,9 +4,9 @@ permalink: index.html
 title: Inicio
 portada: true
 accesosUsuarios:
-  - { titulo: "Urgencias 24 horas", texto: "¿Urgencia o CESFAM? Cómo se prioriza la atención", url: "/donde-consultar.html", icono: "emergency", urgente: true }
+  - { titulo: "Urgencias 24 horas", texto: "Abierta las 24 h. Emergencia vital: llame al 131", url: "/donde-consultar.html", icono: "emergency", urgente: true }
   - { titulo: "¿Cómo pido hora?", texto: "Especialidades, exámenes y controles", url: "/faq.html#solicito-hora-atencion", icono: "event_available" }
-  - { titulo: "Horarios", texto: "SOME, OIRS, Farmacia, Laboratorio y más", url: "/horarios.html", icono: "schedule" }
+  - { titulo: "Horarios", texto: "Admisión (SOME), Farmacia, Laboratorio y más", url: "/horarios.html", icono: "schedule" }
   - { titulo: "Visitas a hospitalizados", texto: "Todos los días, 10:00 a 19:00 hrs", url: "/visitas.html", icono: "groups" }
   - { titulo: "Imágenes de exámenes", texto: "Radiografías y ecografías en línea", url: "https://examenes.ssdr.gob.cl/login", externo: true, icono: "radiology" }
   - { titulo: "OIRS: reclamos y sugerencias", texto: "Haga llegar su consulta, reclamo o felicitación", url: "/contacto.html", icono: "campaign" }
@@ -35,7 +35,7 @@ accesosUsuarios:
           <span aria-hidden="true" class="material-symbols-outlined {{ 'text-red-700' if a.urgente else 'text-primary' }} text-lg leading-none -mt-px flex-shrink-0">{{ a.icono }}</span>
           <span>{{ a.titulo }}</span>
         </h3>
-        <p class="text-xs text-gray-600 leading-snug mt-1 pl-6{% if not a.tel %} hidden sm:block{% else %} font-bold text-primary-dark{% endif %}">{{ texto }}</p>
+        <p class="text-xs text-gray-600 leading-snug mt-1 pl-6{% if a.tel %} font-bold text-primary-dark{% elif a.urgente %} font-semibold text-red-800{% endif %}">{{ texto }}</p>
         {%- if a.externo %}<span class="sr-only"> (abre en una pestaña nueva)</span>{% endif %}
       </a>
       {% endfor %}

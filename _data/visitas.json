@@ -1,6 +1,7 @@
 {
   "titulo": "Visitas e información a familiares",
   "intro": "Las visitas acompañan la recuperación de nuestros pacientes. Le pedimos respetar el horario y las indicaciones del equipo de salud para cuidar a todos los pacientes hospitalizados.",
+  "revisado": "",
   "horario": [
     {
       "dias": "Todos los días (incluidos fines de semana y festivos)",

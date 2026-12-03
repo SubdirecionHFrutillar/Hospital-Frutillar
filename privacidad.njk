@@ -1,0 +1,66 @@
+---
+layout: base.njk
+title: Privacidad y datos personales
+description: "Cómo el Hospital de Frutillar usa y protege los datos personales que se envían por los formularios de este sitio."
+permalink: privacidad.html
+secciones:
+  - { label: "Qué datos recibimos", url: "#datos", icon: "description" }
+  - { label: "Para qué los usamos", url: "#uso", icon: "task_alt" }
+  - { label: "Cómo se tratan", url: "#tratamiento", icon: "lock" }
+  - { label: "Sus derechos", url: "#derechos", icon: "verified_user" }
+  - { label: "Cookies y servicios externos", url: "#cookies", icon: "cookie" }
+---
+{#- Texto base para revisión de la Dirección / asesoría jurídica antes del lanzamiento. -#}
+{% import "componentes.njk" as ui with context %}
+
+{{ ui.banner("Privacidad y datos personales", "Cómo usamos y protegemos los datos que nos envía por este sitio", "lock", [{ label: "Privacidad y datos personales" }]) }}
+
+{% call ui.dosColumnas() %}
+  <div class="min-w-0 flex flex-col gap-6">
+    {{ ui.aviso("El Hospital de Frutillar, establecimiento del " + site.servicio + ", trata los datos personales que usted entrega en este sitio conforme a la Ley N° 19.628 sobre protección de la vida privada y la Ley N° 20.584 sobre derechos y deberes de los pacientes.") }}
+
+    {% call ui.seccion("Qué datos recibimos", "description", "datos") %}
+      <div class="prose max-w-none text-sm text-gray-700 leading-relaxed">
+        <p>Este sitio solo recibe datos personales cuando usted los escribe en uno de sus formularios:</p>
+        <ul>
+          <li><strong>Contacto / OIRS</strong> (consultas, reclamos, sugerencias y felicitaciones): nombre, correo, RUT y teléfono si los indica, el motivo de su mensaje y, si consulta por otra persona, los datos del paciente.</li>
+          <li><strong>Actualiza tus datos</strong>: identificación del paciente, domicilio, teléfonos, correo, previsión y los cambios que informe.</li>
+        </ul>
+        <p>Navegar por el sitio no requiere entregar ningún dato personal.</p>
+      </div>
+    {% endcall %}
+
+    {% call ui.seccion("Para qué los usamos", "task_alt", "uso") %}
+      <div class="prose max-w-none text-sm text-gray-700 leading-relaxed">
+        <p>Usamos sus datos únicamente para el fin por el que los envió: responder su consulta o reclamo, o actualizar el registro del paciente y poder contactarlo por su atención de salud.</p>
+        <p>No los usamos con fines comerciales ni los entregamos a terceros, salvo cuando la ley lo exige o cuando es necesario para su atención dentro de la red pública de salud.</p>
+      </div>
+    {% endcall %}
+
+    {% call ui.seccion("Cómo se tratan", "lock", "tratamiento") %}
+      <div class="prose max-w-none text-sm text-gray-700 leading-relaxed">
+        <p>Al enviar un formulario, sus datos viajan cifrados (HTTPS) y llegan por correo electrónico, con un número de folio, solo a los funcionarios del hospital encargados de responderlos. Si indicó su correo, usted recibe una copia de lo que envió.</p>
+        <p>Los datos se conservan el tiempo necesario para atender su solicitud y según las normas de archivo que rigen a los establecimientos públicos de salud.</p>
+      </div>
+    {% endcall %}
+
+    {% call ui.seccion("Sus derechos", "verified_user", "derechos") %}
+      <div class="prose max-w-none text-sm text-gray-700 leading-relaxed">
+        <p>Usted puede pedir en cualquier momento saber qué datos suyos tenemos, corregirlos si están equivocados o desactualizados, y pedir que se eliminen cuando ya no sean necesarios (derechos de acceso, rectificación, cancelación y oposición).</p>
+        <p>Para hacerlo, escríbanos por el <a href="/contacto.html">formulario de contacto</a> o acérquese a la OIRS del hospital con su cédula de identidad.</p>
+      </div>
+    {% endcall %}
+
+    {% call ui.seccion("Cookies y servicios externos", "cookie", "cookies") %}
+      <div class="prose max-w-none text-sm text-gray-700 leading-relaxed">
+        <p>El sitio público no usa cookies de publicidad ni de seguimiento. El mapa de ubicación lo muestra Google Maps y los íconos se cargan desde Google Fonts; esos servicios pueden registrar datos técnicos de la visita (como su dirección IP) según sus propias políticas.</p>
+        <p>El Portal Funcionarios usa una cookie de sesión, necesaria solo para mantener abierta la sesión de cada funcionario.</p>
+      </div>
+    {% endcall %}
+  </div>
+
+  <aside class="flex flex-col gap-5">
+    {{ ui.menuLateral("En esta página", secciones) }}
+    {{ ui.saludResponde() }}
+  </aside>
+{% endcall %}

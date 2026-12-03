@@ -402,6 +402,8 @@ test("Contenido del sitio: las rutas de los campos existen en los datos reales",
   assert.equal(leer(datos, "visitas:recomendaciones.0"), datos.visitas.recomendaciones[0]);
   assert.equal(leer(datos, "faq:categorias#pagos-fonasa.preguntas#ley-ricarte-soto.pregunta"), "¿Qué es la Ley Ricarte Soto?");
   assert.equal(leer(datos, "inicio:cifras#funcionarios.valor"), datos.inicio.cifras[0].valor);
+  // "Última revisión" de Horarios y Visitas: editable desde el portal, una línea
+  for (const r of ["horarios:revisado", "visitas:revisado"]) assert.ok(campos.some((c) => c.ruta === r && c.tipo === "texto"), r);
   for (const s of ["Preguntas frecuentes", "Visitas", "Transparencia", "Portada"]) assert.ok(campos.some((c) => c.seccion === s), s);
   for (const lista of [datos.servicios.servicios, datos.horarios.servicios, datos.autoridades.lista, datos.faq.categorias, ...datos.faq.categorias.map((c) => c.preguntas), datos.transparencia.secciones]) {
     const ids = lista.map((x) => x.id);

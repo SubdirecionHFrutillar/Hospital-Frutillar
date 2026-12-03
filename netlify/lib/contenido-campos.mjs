@@ -11,6 +11,7 @@ export const PATRONES = [
   { re: /^servicios:servicios#[a-z0-9-]+\.(horario|ubicacion)$/, tipo: "texto", max: 200 },
   { re: /^servicios:servicios#[a-z0-9-]+\.foto_equipo$/, tipo: "foto" },
   { re: /^horarios:intro$/, tipo: "largo", max: 500 },
+  { re: /^(horarios|visitas):revisado$/, tipo: "texto", max: 60 },
   { re: /^horarios:servicios#[a-z0-9-]+\.(descripcion|notas)$/, tipo: "texto", max: 300 },
   { re: /^horarios:servicios#[a-z0-9-]+\.horarios\.\d{1,2}\.(dias|horario)$/, tipo: "texto", max: 120 },
   { re: /^autoridades:lista#[a-z0-9-]+\.(cargo|nombre|unidad)$/, tipo: "texto", max: 120 },
@@ -50,6 +51,7 @@ export function leer(datos, ruta) {
 }
 
 const AYUDA_MD = "Formato: **negrita**, líneas que empiezan con \"- \" para listas, [texto](https://enlace). Deje una línea en blanco entre párrafos.";
+const AYUDA_REVISADO = "Fecha en que confirmó estos horarios con cada servicio (ej.: 15 de diciembre de 2026). Se muestra como \"Última revisión\". Si queda vacía, no se muestra.";
 
 /** Campos editables con su valor base (el del repositorio), agrupados para el editor. */
 export function listarCampos(datos) {
@@ -69,6 +71,7 @@ export function listarCampos(datos) {
     add("Servicios", s.nombre, `${r}.foto_equipo`, "Foto del equipo", "Cuadrada o apaisada; se recorta al centro.");
   }
   add("Horarios", "Nota de la página", "horarios:intro", "Texto introductorio");
+  add("Horarios", "Nota de la página", "horarios:revisado", "Última revisión", AYUDA_REVISADO);
   for (const s of horarios.servicios) {
     const r = `horarios:servicios#${s.id}`;
     if (s.descripcion !== undefined) add("Horarios", s.nombre, `${r}.descripcion`, "Descripción");
@@ -99,6 +102,7 @@ export function listarCampos(datos) {
   if (visitas) {
     const g = "Horario de visita";
     add("Visitas", "Introducción", "visitas:intro", "Texto destacado");
+    add("Visitas", "Introducción", "visitas:revisado", "Última revisión", AYUDA_REVISADO);
     (visitas.horario || []).forEach((_, i) => {
       add("Visitas", g, `visitas:horario.${i}.dias`, `Fila ${i + 1}: días`);
       add("Visitas", g, `visitas:horario.${i}.horario`, `Fila ${i + 1}: horario`);

@@ -12,6 +12,7 @@ permalink: visitas.html
 {% call ui.dosColumnas() %}
   <div class="min-w-0 flex flex-col gap-6">
     {{ ui.aviso(d.intro | comoCampo("visitas:intro")) }}
+    <p data-c-ocultar-vacio{% if not (d.revisado | cv("visitas:revisado")) %} hidden{% endif %} class="-mt-3 text-xs text-gray-500 flex items-center gap-1"><span aria-hidden="true" class="material-symbols-outlined text-sm">event_available</span>Última revisión: {% campo "visitas:revisado", d.revisado or "" %}</p>
 
     {% call ui.seccion("Horario de visita", "schedule") %}
       <ul class="flex flex-col gap-3">
