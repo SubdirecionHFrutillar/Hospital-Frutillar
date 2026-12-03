@@ -1,2 +1,5 @@
 node_modules/
 _site/
+
+# Espacio de trabajo local de Claude (no publicar ni compilar)
+.superpowers/
