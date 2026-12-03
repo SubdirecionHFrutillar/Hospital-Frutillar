@@ -1,0 +1,21 @@
+---
+title: Trámites y documentos
+permalink: funcionarios/documentos.html
+---
+{% from "biblioteca.njk" import biblioteca %}
+{% set p = documentos %}
+{{ biblioteca({
+  pagina: "documentos",
+  nombre: "documento",
+  plural: "documentos",
+  icono: "badge",
+  antetitulo: "Recursos Humanos",
+  titulo: p.titulo,
+  descripcion: p.descripcion,
+  buscarEtiqueta: "Buscar documento",
+  buscarPlaceholder: "Buscar formulario o trámite (por ejemplo: permiso, feriado legal)…",
+  botonSubir: "Subir formulario",
+  ejemploTitulo: "Ej.: Solicitud de feriado legal",
+  sinResultados: "No encontramos documentos con ese nombre. Consulte en la oficina de RR.HH.",
+  nota: "¿Falta un formulario o hay una versión más nueva? Avise a la oficina de RR.HH. para actualizar esta página."
+}) }}

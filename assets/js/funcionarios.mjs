@@ -964,22 +964,23 @@ const paginas = {
     pintarHistorial();
   },
 
-  async protocolos() {
+  async biblioteca(cfg) {
+    const { api: rutaApi, apiArchivos, nombre, plural, areaVacia, botonSubir } = cfg;
     const u = await usuarioActual();
     if (u.debeCambiarClave) return (location.href = "/funcionarios/cambiar-clave.html");
     const sinTildes = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-    const campo = $("#buscar-protocolo");
-    const grilla = $("#areas-protocolos");
-    const cuenta = $("#protocolos-cuenta");
-    const msg = $("#protocolos-msg");
-    const dlg = $("#dlg-protocolo");
-    const form = $("#form-protocolo");
+    const campo = $("#buscar-doc");
+    const grilla = $("#areas-docs");
+    const cuenta = $("#docs-cuenta");
+    const msg = $("#docs-msg");
+    const dlg = $("#dlg-doc");
+    const form = $("#form-doc");
     const msgDlg = $("[data-msg-dlg]", dlg);
     let datos = { areas: [], documentos: [], puedeEditar: false, hoy: "" };
     let editando = null;
     let archivoAnteriorQuitado = false;
 
-    const urlArchivo = (a) => `/api/protocolos-archivos/${a.id}`;
+    const urlArchivo = (a) => `${apiArchivos}/${a.id}`;
     const peso = (b) => (b >= 1048576 ? `${(b / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`);
     const enDias = (fecha) => Math.round((Date.parse(fecha) - Date.parse(datos.hoy)) / 86400000);
     const estadoVigencia = (d) => {
@@ -1013,7 +1014,7 @@ const paginas = {
         if (datos.puedeEditar) {
           const mas = el("button", "text-primary hover:bg-primary-bg rounded-full w-8 h-8 inline-flex items-center justify-center flex-shrink-0");
           mas.type = "button";
-          mas.title = `Subir protocolo en ${a.nombre}`;
+          mas.title = `${botonSubir} en ${a.nombre}`;
           mas.setAttribute("aria-label", mas.title);
           mas.append(icono("add", "text-xl"));
           mas.addEventListener("click", () => abrir(null, a.id));
@@ -1030,6 +1031,7 @@ const paginas = {
           cuerpo.append(el("span", "block", d.titulo));
           const extra = [d.version && `v${d.version}`, d.archivo && peso(d.archivo.tamano), !d.archivo && "Drive"].filter(Boolean).join(" · ");
           if (extra) cuerpo.append(el("span", "block text-[11px] text-gray-500", extra));
+          if (d.instrucciones) cuerpo.append(el("span", "block text-[11px] text-gray-500 leading-snug mt-0.5", d.instrucciones));
           link.append(cuerpo); // sin ícono por fila: la línea de abajo ya dice si es archivo o Drive
           const est = estadoVigencia(d);
           if (est) link.append(el("span", `text-[10px] font-bold uppercase rounded px-1.5 py-0.5 ${est[1]}`, est[0]));
@@ -1046,7 +1048,7 @@ const paginas = {
           }
           ul.append(li);
         }
-        if (!docs.length) ul.append(el("li", "py-3 text-xs text-gray-500", "Aún no hay protocolos en esta área."));
+        if (!docs.length) ul.append(el("li", "py-3 text-xs text-gray-500", areaVacia));
         art.append(cab, ul);
         if (a.url) {
           const ver = el("a", "mt-auto pt-3 inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:underline", "Ver carpeta completa");
@@ -1059,12 +1061,12 @@ const paginas = {
         grilla.append(art);
       }
       const total = datos.documentos.length;
-      cuenta.textContent = q ? `${visibles} de ${total} protocolos` : `${total} protocolos`;
-      $("#sin-protocolos").classList.toggle("hidden", visibles > 0 || !q);
+      cuenta.textContent = q ? `${visibles} de ${total} ${plural}` : `${total} ${plural}`;
+      $("#sin-docs").classList.toggle("hidden", visibles > 0 || !q);
     };
 
     const cargar = async () => {
-      datos = await api("/api/protocolos");
+      datos = await api(rutaApi);
       $("#p-area").replaceChildren(...datos.areas.map((a) => { const o = el("option", "", a.nombre); o.value = a.id; return o; }));
       pintar();
     };
@@ -1091,13 +1093,14 @@ const paginas = {
       archivoAnteriorQuitado = false;
       form.reset();
       msgDlg.classList.add("hidden");
-      $("[data-titulo-dlg]", dlg).textContent = doc ? "Editar protocolo" : "Subir protocolo";
+      $("[data-titulo-dlg]", dlg).textContent = doc ? `Editar ${nombre}` : botonSubir;
       form.titulo.value = doc?.titulo || "";
       form.area.value = doc?.area || area || datos.areas[0]?.id;
       form.codigo.value = doc?.codigo || "";
       form.version.value = doc?.version || "";
       form.vigencia.value = doc?.vigencia || "";
       form.url.value = doc?.url || "";
+      form.instrucciones.value = doc?.instrucciones || "";
       $("[data-eliminar]", dlg).classList.toggle("hidden", !doc);
       pintarArchivoActual();
       const ant = $("[data-anteriores]", dlg);
@@ -1120,14 +1123,14 @@ const paginas = {
       dlg.showModal();
       form.titulo.focus();
     };
-    $("#nuevo-protocolo").addEventListener("click", () => abrir(null));
+    $("#nuevo-doc").addEventListener("click", () => abrir(null));
     $$("[data-cancelar]", dlg).forEach((b) => b.addEventListener("click", () => dlg.close()));
 
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       const boton = $("[data-guardar]", dlg);
       const f = $("#p-archivo").files[0];
-      if (f && !/\.(pdf|docx?)$/i.test(f.name)) return mensaje(msgDlg, "El protocolo debe ser PDF o Word.");
+      if (f && !/\.(pdf|docx?)$/i.test(f.name)) return mensaje(msgDlg, `El ${nombre} debe ser PDF o Word.`);
       if (f && f.size > 30 * 1048576) return mensaje(msgDlg, "El archivo supera los 30 MB.");
       boton.disabled = true;
       try {
@@ -1137,15 +1140,15 @@ const paginas = {
           // Algunos equipos no informan el tipo de los .docx: se deduce de la extensión
           const TIPO = { pdf: "application/pdf", doc: "application/msword", docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" };
           const conTipo = f.type ? f : new File([f], f.name, { type: TIPO[f.name.split(".").pop().toLowerCase()] });
-          archivo = (await subirArchivo("/api/protocolos-archivos", conTipo)).id;
+          archivo = (await subirArchivo(apiArchivos, conTipo)).id;
         }
         boton.textContent = "Guardando…";
-        const cuerpo = { titulo: form.titulo.value, area: form.area.value, codigo: form.codigo.value, version: form.version.value, vigencia: form.vigencia.value, url: form.url.value.trim(), archivo };
-        if (editando) await api(`/api/protocolos/${editando.id}`, { metodo: "PUT", datos: cuerpo });
-        else await api("/api/protocolos", { metodo: "POST", datos: cuerpo });
+        const cuerpo = { titulo: form.titulo.value, area: form.area.value, codigo: form.codigo.value, version: form.version.value, vigencia: form.vigencia.value, url: form.url.value.trim(), instrucciones: form.instrucciones.value.trim(), archivo };
+        if (editando) await api(`${rutaApi}/${editando.id}`, { metodo: "PUT", datos: cuerpo });
+        else await api(rutaApi, { metodo: "POST", datos: cuerpo });
         dlg.close();
         await cargar();
-        mensaje(msg, `Protocolo ${editando ? "actualizado" : "publicado"}: ${cuerpo.titulo}. Ya lo ven todos los funcionarios.`, "ok");
+        mensaje(msg, `${nombre[0].toUpperCase()}${nombre.slice(1)} ${editando ? "actualizado" : "publicado"}: ${cuerpo.titulo}. Ya lo ven todos los funcionarios.`, "ok");
       } catch (err) {
         mensaje(msgDlg, err.message);
       } finally {
@@ -1156,10 +1159,10 @@ const paginas = {
     $("[data-eliminar]", dlg).addEventListener("click", async () => {
       if (!editando || !confirm(`¿Eliminar "${editando.titulo}" y sus archivos? No se puede deshacer.`)) return;
       try {
-        await api(`/api/protocolos/${editando.id}`, { metodo: "DELETE" });
+        await api(`${rutaApi}/${editando.id}`, { metodo: "DELETE" });
         dlg.close();
         await cargar();
-        mensaje(msg, "Protocolo eliminado.", "ok");
+        mensaje(msg, `${nombre[0].toUpperCase()}${nombre.slice(1)} eliminado.`, "ok");
       } catch (err) {
         mensaje(msgDlg, err.message);
       }
@@ -1168,6 +1171,9 @@ const paginas = {
     campo.addEventListener("input", pintar);
     try { await cargar(); } catch (err) { mensaje(msg, err.message); grilla.replaceChildren(); }
   },
+
+  protocolos: () => paginas.biblioteca({ api: "/api/protocolos", apiArchivos: "/api/protocolos-archivos", nombre: "protocolo", plural: "protocolos", areaVacia: "Aún no hay protocolos en esta área.", botonSubir: "Subir protocolo" }),
+  documentos: () => paginas.biblioteca({ api: "/api/documentos", apiArchivos: "/api/documentos-archivos", nombre: "documento", plural: "documentos", areaVacia: "Aún no hay formularios publicados. Consulte en la oficina de RR.HH.", botonSubir: "Subir formulario" }),
 
   async calidad() {
     const u = await usuarioActual();
