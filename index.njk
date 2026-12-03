@@ -28,25 +28,25 @@ accesosUsuarios:
       {%- set texto = site.telefonoCentral if a.tel else a.texto %}
       {#- Un solo estilo para todos los accesos (azul institucional); el rojo queda reservado para Urgencias -#}
       {%- if a.urgente %}
-      <div class="group relative bg-red-50/60 border-2 border-red-300 hover:border-red-500 rounded-custom p-3 sm:p-4 flex flex-col transition-all">
-        <h3 class="flex items-start gap-1.5 font-bold text-red-800 text-sm leading-tight">
-          <span aria-hidden="true" class="material-symbols-outlined text-red-700 text-lg leading-none -mt-px flex-shrink-0">{{ a.icono }}</span>
+      <div class="group relative bg-red-50/60 border-2 border-red-300 hover:border-red-500 rounded-custom p-3.5 sm:p-5 flex flex-col transition-all">
+        <h3 class="flex items-start gap-1.5 font-bold text-red-800 text-base sm:text-[17px] leading-tight">
+          <span aria-hidden="true" class="material-symbols-outlined text-red-700 text-xl leading-none -mt-0.5 flex-shrink-0">{{ a.icono }}</span>
           <a href="{{ url }}" class="group-hover:underline after:absolute after:inset-0">{{ a.titulo }}</a>
         </h3>
-        <p class="text-xs text-gray-700 leading-snug mt-1 pl-6">Emergencia vital: <a href="tel:131" class="relative z-10 font-black text-red-700 text-base hover:underline">131</a></p>
-        <p class="text-xs mt-1.5 pl-6"><a href="{{ site.mapsUrl }}" target="_blank" rel="noopener" class="relative z-10 font-semibold text-primary hover:underline">Cómo llegar<span class="sr-only"> (abre en una pestaña nueva)</span></a></p>
+        <p class="text-sm text-gray-700 leading-snug mt-1.5 pl-7">Emergencia vital: <a href="tel:131" class="relative z-10 font-black text-red-700 text-lg hover:underline">131</a></p>
+        <p class="text-sm mt-1.5 pl-7"><a href="{{ site.mapsUrl }}" target="_blank" rel="noopener" class="relative z-10 font-semibold text-primary hover:underline">Cómo llegar<span class="sr-only"> (abre en una pestaña nueva)</span></a></p>
       </div>
       {%- else %}
-      <a href="{{ url }}"{% if a.externo %} target="_blank" rel="noopener"{% endif %} class="group bg-white border {{ 'border-red-200 hover:border-red-400' if a.urgente else 'border-gray-200 hover:border-primary-light' }} rounded-custom p-3 sm:p-4 flex flex-col hover:shadow-md transition-all">
+      <a href="{{ url }}"{% if a.externo %} target="_blank" rel="noopener"{% endif %} class="group bg-white border {{ 'border-red-200 hover:border-red-400' if a.urgente else 'border-gray-200 hover:border-primary-light' }} rounded-custom p-3.5 sm:p-5 flex flex-col hover:shadow-md transition-all">
         {#- Ícono pequeño en la misma línea del título, sin círculo -#}
-        <h3 class="flex items-start gap-1.5 font-bold text-gray-900 text-sm leading-tight group-hover:underline">
-          <span aria-hidden="true" class="material-symbols-outlined {{ 'text-red-700' if a.urgente else 'text-primary' }} text-lg leading-none -mt-px flex-shrink-0">{{ a.icono }}</span>
+        <h3 class="flex items-start gap-1.5 font-bold text-gray-900 text-base sm:text-[17px] leading-tight group-hover:underline">
+          <span aria-hidden="true" class="material-symbols-outlined {{ 'text-red-700' if a.urgente else 'text-primary' }} text-xl leading-none -mt-0.5 flex-shrink-0">{{ a.icono }}</span>
           <span>{{ a.titulo }}</span>
         </h3>
-        <p class="text-xs text-gray-600 leading-snug mt-1 pl-6{% if a.tel %} font-bold text-primary-dark{% elif a.urgente %} font-semibold text-red-800{% endif %}">{{ texto }}</p>
+        <p class="text-sm text-gray-600 leading-snug mt-1.5 pl-7{% if a.tel %} font-bold text-primary-dark{% elif a.urgente %} font-semibold text-red-800{% endif %}">{{ texto }}</p>
         {%- if a.hora %}
         {%- set some = horarios.servicios | buscar("id", "some") %}
-        <p class="text-xs text-gray-500 leading-snug mt-1 pl-6">{% for h in some.horarios %}{{ h.dias }} {{ h.horario | replace(" hrs", "") }}{% if not loop.last %} · {% endif %}{% endfor %}</p>
+        <p class="text-sm text-gray-500 leading-snug mt-1 pl-7">{% for h in some.horarios %}{{ h.dias }} {{ h.horario | replace(" hrs", "") }}{% if not loop.last %} · {% endif %}{% endfor %}</p>
         {%- endif %}
         {%- if a.externo %}<span class="sr-only"> (abre en una pestaña nueva)</span>{% endif %}
       </a>

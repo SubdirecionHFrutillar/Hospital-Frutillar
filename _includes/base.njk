@@ -49,24 +49,7 @@
 <body class="font-sans antialiased bg-zinc-100 text-gray-800{% if portada %} es-portada{% endif %}">
 <a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-[60] focus:bg-white focus:text-primary focus:px-4 focus:py-2 focus:rounded-custom focus:shadow-lg">Saltar al contenido principal</a>
 
-{% if not esPortal %}
-<!-- BARRA SUPERIOR: identidad Gobierno de Chile + dirección + redes -->
-<div class="bg-gob-gris text-white text-xs py-1.5 border-b border-white/10">
-  <div class="container mx-auto px-4 flex justify-between items-center flex-wrap gap-2">
-    <div class="flex items-center gap-3 text-white/65">
-      <a href="https://www.gob.cl" target="_blank" rel="noopener" class="flex items-center gap-2 font-semibold text-white/85 hover:text-white">
-        <span class="flex items-center gap-px" aria-hidden="true"><span class="block w-1 h-3.5 rounded-sm bg-primary-light"></span><span class="block w-1 h-3.5 rounded-sm bg-gob-rojo"></span></span>Gobierno de Chile
-      </a>
-      <span class="hidden sm:flex items-center gap-1.5"><span aria-hidden="true" class="w-px h-3 bg-white/20"></span><span aria-hidden="true" class="material-symbols-outlined text-xs">location_on</span>{{ site.direccion }}</span>
-    </div>
-    <div class="flex gap-5 text-white/65">
-      {% if site.facebook %}<a href="{{ site.facebook }}" target="_blank" rel="noopener" class="hover:text-white transition-colors">Facebook</a>{% endif %}
-      {% if site.instagram %}<a href="{{ site.instagram }}" target="_blank" rel="noopener" class="hover:text-white transition-colors">Instagram</a>{% endif %}
-      <a href="{{ site.ssreloncavi }}" target="_blank" rel="noopener" class="hover:text-white transition-colors">Servicio de Salud Reloncaví</a>
-    </div>
-  </div>
-</div>
-{% endif %}
+{#- Sin barra superior (diciembre 2026): "Gobierno de Chile", dirección, Instagram y el Servicio de Salud quedan en el pie -#}
 
 
 {% if esPortal %}
@@ -277,6 +260,7 @@
           </div>
           <p class="text-white font-bold text-base leading-tight">{{ site.name }}<br><span class="text-primary-light font-normal text-sm">{{ site.servicio }}</span></p>
         </div>
+        <p class="text-sm mb-3 text-gray-300">{{ site.direccion }}</p>
         <p class="text-sm leading-relaxed mb-4 text-gray-400">Cuidado de excelencia en el corazón de la cuenca del Lago Llanquihue. Comprometidos con la salud y bienestar de nuestra comunidad.</p>
       </div>
       <div>
@@ -296,11 +280,14 @@
           <li><a href="/trabaja-con-nosotros.html" class="hover:text-white transition-colors">Trabaja con Nosotros</a></li>
           <li><a href="/contacto.html" class="hover:text-white transition-colors">Contacto y Cómo Llegar</a></li>
           <li><a href="{{ site.portalFuncionarios }}" class="hover:text-white transition-colors">Portal Funcionarios</a></li>
+          <li><a href="{{ site.ssreloncavi }}" target="_blank" rel="noopener" class="hover:text-white transition-colors">Servicio de Salud Reloncaví<span class="sr-only"> (abre en una pestaña nueva)</span></a></li>
+          {% if site.facebook %}<li><a href="{{ site.facebook }}" target="_blank" rel="noopener" class="hover:text-white transition-colors">Facebook<span class="sr-only"> (abre en una pestaña nueva)</span></a></li>{% endif %}
+          {% if site.instagram %}<li><a href="{{ site.instagram }}" target="_blank" rel="noopener" class="hover:text-white transition-colors">Instagram<span class="sr-only"> (abre en una pestaña nueva)</span></a></li>{% endif %}
         </ul>
       </div>
     </div>
     <div class="border-t border-white/10 pt-6 text-xs text-gray-400 text-center md:text-left">
-      © {{ build.year }} {{ site.name }} &nbsp;·&nbsp; {{ site.servicio }} &nbsp;·&nbsp; Gobierno de Chile
+      © {{ build.year }} {{ site.name }} &nbsp;·&nbsp; {{ site.servicio }} &nbsp;·&nbsp; <a href="https://www.gob.cl" target="_blank" rel="noopener" class="hover:text-white">Gobierno de Chile</a>
     </div>
   </div>
 </footer>
