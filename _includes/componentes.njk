@@ -15,14 +15,10 @@
       {% if m.url and not loop.last %}<a href="{{ m.url }}" class="hover:text-primary transition-colors">{{ m.label }}</a>{% else %}<span{% if loop.last %} aria-current="page" class="text-gray-700 font-medium"{% endif %}>{{ m.label }}</span>{% endif %}
       {% endfor %}
     </nav>
-    <div class="flex items-center gap-4">
-      <div class="w-12 h-12 bg-primary-bg text-primary rounded-full flex items-center justify-center flex-shrink-0">
-        <span aria-hidden="true" class="material-symbols-outlined text-2xl">{{ icono }}</span>
-      </div>
-      <div>
-        <h2 class="text-2xl md:text-3xl font-bold text-primary-deep leading-tight">{{ titulo }}</h2>
-        {% if subtitulo %}<p class="text-gray-500 text-sm mt-0.5">{{ subtitulo }}</p>{% endif %}
-      </div>
+    {#- Título sin ícono decorativo (diciembre 2026); el parámetro "icono" se conserva por compatibilidad -#}
+    <div>
+      <h2 class="text-2xl md:text-3xl font-bold text-primary-deep leading-tight">{{ titulo }}</h2>
+      {% if subtitulo %}<p class="text-gray-500 text-sm md:text-base mt-1">{{ subtitulo }}</p>{% endif %}
     </div>
     <div class="gob-barra mt-4" aria-hidden="true"></div>
   </div>
@@ -46,7 +42,6 @@
 {% macro seccion(titulo, icono, id="", oscuro=false, padding="px-6 py-6") %}
 <div{% if id %} id="{{ id }}"{% endif %} class="bg-white border border-gray-200 rounded-custom shadow-sm overflow-hidden scroll-mt-24">
   <div class="px-5 py-3.5 flex items-center gap-2.5 border-b border-gray-100 border-l-4 {{ 'border-l-primary-deep' if oscuro else 'border-l-primary' }}">
-    <span aria-hidden="true" class="material-symbols-outlined text-primary text-xl">{{ icono }}</span>
     <h2 class="text-primary-deep font-bold text-base tracking-wide uppercase">{{ titulo }}</h2>
   </div>
   <div class="{{ padding }}">{{ caller() }}</div>

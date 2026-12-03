@@ -172,11 +172,17 @@
         video.classList.remove("opacity-0");
         if (boton) boton.hidden = false;
       });
+      var icono = function (nombre, etiqueta) {
+        boton.querySelector("span").textContent = nombre;
+        boton.setAttribute("aria-label", etiqueta);
+      };
+      // Se reproduce una vez y queda detenido en el letrero; el botón permite verlo de nuevo
+      video.addEventListener("ended", function () { if (boton) icono("replay", "Ver de nuevo el video de fondo"); });
       if (boton) boton.addEventListener("click", function () {
+        if (video.ended) { video.currentTime = 0; video.play(); icono("pause", "Pausar el video de fondo"); return; }
         var pausar = !video.paused;
         if (pausar) video.pause(); else video.play();
-        boton.querySelector("span").textContent = pausar ? "play_arrow" : "pause";
-        boton.setAttribute("aria-label", pausar ? "Reproducir el video de fondo" : "Pausar el video de fondo");
+        icono(pausar ? "play_arrow" : "pause", pausar ? "Reproducir el video de fondo" : "Pausar el video de fondo");
       });
       // Después de la carga, para no competir con la foto y el resto de la página
       if (document.readyState === "complete") arrancar(); else addEventListener("load", arrancar);
