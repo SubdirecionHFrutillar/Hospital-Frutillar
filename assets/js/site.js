@@ -155,6 +155,34 @@
     programar();
   }
 
+  // Video de fondo de la portada: solo en pantallas anchas, sin ahorro de datos ni "reducir movimiento".
+  // La foto queda debajo; el video aparece con un fundido cuando ya está reproduciéndose.
+  var video = document.querySelector(".hero-video");
+  if (video) {
+    var conexion = navigator.connection || {};
+    var apto = matchMedia("(min-width: 1024px)").matches && !matchMedia("(prefers-reduced-motion: reduce)").matches && !conexion.saveData;
+    if (apto) {
+      var boton = document.querySelector(".hero-pausa");
+      var arrancar = function () {
+        video.src = video.getAttribute("data-src");
+        var p = video.play();
+        if (p && p.catch) p.catch(function () {});
+      };
+      video.addEventListener("playing", function () {
+        video.classList.remove("opacity-0");
+        if (boton) boton.hidden = false;
+      });
+      if (boton) boton.addEventListener("click", function () {
+        var pausar = !video.paused;
+        if (pausar) video.pause(); else video.play();
+        boton.querySelector("span").textContent = pausar ? "play_arrow" : "pause";
+        boton.setAttribute("aria-label", pausar ? "Reproducir el video de fondo" : "Pausar el video de fondo");
+      });
+      // Después de la carga, para no competir con la foto y el resto de la página
+      if (document.readyState === "complete") arrancar(); else addEventListener("load", arrancar);
+    }
+  }
+
   // Enlaces de invitación/recuperación de Netlify Identity (usuarios del CMS):
   // el widget solo se carga cuando la URL trae uno de esos tokens.
   if (/(invite|recovery|confirmation|email_change)_token=/.test(location.hash)) {

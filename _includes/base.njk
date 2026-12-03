@@ -49,24 +49,7 @@
 <body class="font-sans antialiased bg-zinc-100 text-gray-800{% if portada %} es-portada{% endif %}">
 <a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-[60] focus:bg-white focus:text-primary focus:px-4 focus:py-2 focus:rounded-custom focus:shadow-lg">Saltar al contenido principal</a>
 
-{% if not esPortal %}
-<!-- BARRA SUPERIOR: identidad Gobierno de Chile + dirección + redes -->
-<div class="bg-gob-gris text-white text-xs py-1.5 border-b border-white/10">
-  <div class="container mx-auto px-4 flex justify-between items-center flex-wrap gap-2">
-    <div class="flex items-center gap-3 text-white/65">
-      <a href="https://www.gob.cl" target="_blank" rel="noopener" class="flex items-center gap-2 font-semibold text-white/85 hover:text-white">
-        <span class="flex items-center gap-px" aria-hidden="true"><span class="block w-1 h-3.5 rounded-sm bg-primary-light"></span><span class="block w-1 h-3.5 rounded-sm bg-gob-rojo"></span></span>Gobierno de Chile
-      </a>
-      <span class="hidden sm:flex items-center gap-1.5"><span aria-hidden="true" class="w-px h-3 bg-white/20"></span><span aria-hidden="true" class="material-symbols-outlined text-xs">location_on</span>{{ site.direccion }}</span>
-    </div>
-    <div class="flex gap-5 text-white/65">
-      {% if site.facebook %}<a href="{{ site.facebook }}" target="_blank" rel="noopener" class="hover:text-white transition-colors">Facebook</a>{% endif %}
-      {% if site.instagram %}<a href="{{ site.instagram }}" target="_blank" rel="noopener" class="hover:text-white transition-colors">Instagram</a>{% endif %}
-      <a href="{{ site.ssreloncavi }}" target="_blank" rel="noopener" class="hover:text-white transition-colors">Servicio de Salud Reloncaví</a>
-    </div>
-  </div>
-</div>
-{% endif %}
+{#- Sin barra superior (diciembre 2026): "Gobierno de Chile", dirección, Instagram y el Servicio de Salud quedan en el pie -#}
 
 
 {% if esPortal %}
@@ -76,25 +59,23 @@
 {% else %}
 <!-- ENCABEZADO + MENÚ -->
 <header id="site-header" class="bg-hospital text-white w-full">
-  <div class="hdr-wrap container mx-auto px-4 py-3 md:py-5">
+  <div class="hdr-wrap container mx-auto px-4 py-3 md:py-3.5">
     <div class="flex flex-row items-center justify-between gap-5">
       <a href="/" class="flex items-center gap-4 md:gap-5 group">
-        <div class="hdr-logo w-14 h-14 md:w-20 md:h-20 rounded-custom flex-shrink-0 overflow-hidden shadow-lg border-2 border-white/30">
+        <div class="hdr-logo w-14 h-14 md:w-16 md:h-16 rounded-custom flex-shrink-0 overflow-hidden shadow-lg border-2 border-white/30">
           <img src="/img/logo-hospital.png" alt="" width="80" height="80" class="w-full h-full object-cover">
         </div>
         <div>
-          <p class="hdr-shrink hidden md:block text-[10px] font-bold tracking-widest uppercase text-white/60 mb-1" aria-hidden="true">Trabajando para usted</p>
-          <h1 class="hdr-title text-2xl md:text-4xl font-bold tracking-tight leading-tight group-hover:text-primary-pale transition-colors">Hospital de <span class="text-primary-light">Frutillar</span></h1>
-          <div class="hdr-shrink hidden md:block w-48 border-t-2 border-dashed border-white/30 my-1.5"></div>
-          <p class="hdr-shrink text-[11px] tracking-widest uppercase text-white/65">{{ site.servicio }}</p>
+                    <h1 class="hdr-title text-2xl md:text-[2rem] font-bold tracking-tight leading-tight group-hover:text-primary-pale transition-colors">Hospital de <span class="text-primary-light">Frutillar</span></h1>
+          <p class="hdr-shrink text-[11px] tracking-widest uppercase text-white/65 mt-0.5">{{ site.servicio }}</p>
         </div>
       </a>
-      <div class="hdr-shrink hidden md:flex flex-col items-end gap-3">
+      <div class="hdr-shrink hidden md:flex flex-col items-end gap-2">
         <a href="{{ site.telefonoCentralHref }}" class="flex items-center gap-2 text-white/80 hover:text-white text-sm transition-colors group">
           <span aria-hidden="true" class="material-symbols-outlined text-lg text-primary-light group-hover:text-white transition-colors">call</span>
           <span>Central del hospital <strong class="text-white">{{ site.telefonoCentral }}</strong></span>
         </a>
-        <a href="{{ site.portalFuncionarios }}" class="flex items-center gap-2 bg-white/15 hover:bg-white text-white hover:text-primary-dark font-bold text-sm px-5 py-2.5 rounded-custom transition-all shadow border border-white/30">
+        <a href="{{ site.portalFuncionarios }}" class="flex items-center gap-2 bg-white/15 hover:bg-white text-white hover:text-primary-dark font-bold text-sm px-5 py-2 rounded-custom transition-all shadow border border-white/30">
           <span aria-hidden="true" class="material-symbols-outlined text-base">lock</span>
           Portal Funcionarios
         </a>
@@ -109,7 +90,7 @@
       {% for item in nav %}
       {% set activo = item | navActivo(page.url) %}
       <li class="border-r border-white/10{% if item.items %} relative group{% endif %}">
-        <a href="{{ item.url }}" class="flex items-center py-4 px-5 {% if activo %}text-white font-bold border-b-2 border-primary-light bg-white/15{% else %}hover:bg-white/10 hover:text-white transition-colors{% endif %}"{% if activo %} aria-current="page"{% endif %}>
+        <a href="{{ item.url }}" class="flex items-center py-3.5 px-5 {% if activo %}text-white font-bold border-b-2 border-primary-light bg-white/15{% else %}hover:bg-white/10 hover:text-white transition-colors{% endif %}"{% if activo %} aria-current="page"{% endif %}>
           {{ item.label }}{% if item.items %}<span aria-hidden="true" class="material-symbols-outlined text-sm ml-1">keyboard_arrow_down</span>{% endif %}
         </a>
         {% if item.items %}
@@ -120,7 +101,7 @@
       </li>
       {% endfor %}
       <li class="ml-auto">
-        <a href="/buscar.html" class="flex items-center gap-1.5 py-4 px-4 hover:bg-white/10 hover:text-white transition-colors{% if page.url == '/buscar.html' %} text-white bg-white/15{% endif %}">
+        <a href="/buscar.html" class="flex items-center gap-1.5 py-3.5 px-4 hover:bg-white/10 hover:text-white transition-colors{% if page.url == '/buscar.html' %} text-white bg-white/15{% endif %}">
           <span aria-hidden="true" class="material-symbols-outlined text-lg">search</span>Buscar
         </a>
       </li>
@@ -296,11 +277,13 @@
           <li><a href="/trabaja-con-nosotros.html" class="hover:text-white transition-colors">Trabaja con Nosotros</a></li>
           <li><a href="/contacto.html" class="hover:text-white transition-colors">Contacto y Cómo Llegar</a></li>
           <li><a href="{{ site.portalFuncionarios }}" class="hover:text-white transition-colors">Portal Funcionarios</a></li>
+          {% if site.facebook %}<li><a href="{{ site.facebook }}" target="_blank" rel="noopener" class="hover:text-white transition-colors">Facebook<span class="sr-only"> (abre en una pestaña nueva)</span></a></li>{% endif %}
+          {% if site.instagram %}<li><a href="{{ site.instagram }}" target="_blank" rel="noopener" class="hover:text-white transition-colors">Instagram<span class="sr-only"> (abre en una pestaña nueva)</span></a></li>{% endif %}
         </ul>
       </div>
     </div>
     <div class="border-t border-white/10 pt-6 text-xs text-gray-400 text-center md:text-left">
-      © {{ build.year }} {{ site.name }} &nbsp;·&nbsp; {{ site.servicio }} &nbsp;·&nbsp; Gobierno de Chile
+      © {{ build.year }} {{ site.name }} &nbsp;·&nbsp; {{ site.servicio }} &nbsp;·&nbsp; <a href="https://www.gob.cl" target="_blank" rel="noopener" class="hover:text-white">Gobierno de Chile</a>
     </div>
   </div>
 </footer>

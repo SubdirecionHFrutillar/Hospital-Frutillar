@@ -1,6 +1,6 @@
 <!-- HERO DE PORTADA: la fachada a la vista; las tarjetas de "¿Qué necesita?" montan sobre su borde inferior -->
 <section id="hero-section" aria-label="Bienvenida al {{ site.name }}">
-  <div class="relative h-[250px] sm:h-[300px] lg:h-[380px] overflow-hidden bg-primary-dark">
+  <div class="relative h-[250px] sm:h-[300px] lg:h-[clamp(250px,calc(100vh_-_392px),560px)] overflow-hidden bg-primary-dark">
     {#- Foto editable desde Portal → Contenido del sitio → Portada. Sin foto subida, se usa la del sitio (template). -#}
     {%- set fotoPortada = inicio.foto | cv("inicio:foto") %}
     <div class="absolute inset-0" data-c-foto="inicio:foto" data-c-ancho="1600" data-c-alt="Fachada del Hospital de Frutillar, con el letrero de entrada" data-c-img="hero-fachada absolute inset-0 w-full h-full object-cover"{% if fotoPortada != (inicio.foto or "") %} data-c-base="{{ inicio.foto or '' }}"{% endif %}>
@@ -21,5 +21,11 @@
     </picture>
       {%- endif %}
     </div>
+    {#- Video de dron (solo computador). Se descarga recién al cargar la página, y solo si la pantalla es ancha,
+        sin "ahorro de datos" ni "reducir movimiento"; mientras tanto (y en celular) se ve la foto. Ver site.js. -#}
+    <video class="hero-video absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-1000" data-src="/assets/video/portada.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+    <button type="button" class="hero-pausa absolute top-3 right-3 z-10 w-9 h-9 rounded-full bg-black/45 hover:bg-black/65 text-white inline-flex items-center justify-center" aria-label="Pausar el video de fondo" hidden>
+      <span aria-hidden="true" class="material-symbols-outlined text-xl">pause</span>
+    </button>
   </div>
 </section>
