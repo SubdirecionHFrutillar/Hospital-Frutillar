@@ -117,7 +117,7 @@ accesosUsuarios:
       {#- En celular se muestran 3 campañas y el resto con "Ver más" (en escritorio, todas) -#}
       {% set VISIBLES = 3 %}
       {% for c in campanas.campanas %}
-      {% if loop.index0 == VISIBLES %}<div id="mas-campanas" class="hidden flex-col gap-2">{% endif %}
+      {% if loop.index0 == VISIBLES %}<div id="mas-campanas" class="hidden lg:flex flex-col gap-2">{% endif %}
       <a href="{{ c.url }}" target="_blank" rel="noopener" class="campana group{% if c.destacada %} campana--destacada{% endif %}" style="--campana: {{ c.color }}; color: {{ c.color }};">
         {% if c.imagen %}
           <img src="{{ c.imagen }}" alt="{{ c.titular }}" loading="lazy" class="w-full h-auto block">
@@ -132,7 +132,7 @@ accesosUsuarios:
         <span class="sr-only">(se abre en el sitio del Ministerio de Salud)</span>
       </a>
       {% if loop.last and loop.length > VISIBLES %}</div>
-      <button type="button" class="flex items-center justify-center gap-1.5 text-sm font-bold text-primary bg-white border border-gray-200 rounded-custom py-2.5 hover:bg-primary-bg" data-ver-mas="mas-campanas" aria-expanded="false" aria-controls="mas-campanas">
+      <button type="button" class="flex lg:hidden items-center justify-center gap-1.5 text-sm font-bold text-primary bg-white border border-gray-200 rounded-custom py-2.5 hover:bg-primary-bg" data-ver-mas="mas-campanas" aria-expanded="false" aria-controls="mas-campanas">
         <span aria-hidden="true" class="material-symbols-outlined text-lg">keyboard_arrow_down</span><span data-ver-mas-texto>Ver {{ loop.length - VISIBLES }} campañas más</span>
       </button>
       {% endif %}
