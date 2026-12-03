@@ -149,7 +149,6 @@ accesosUsuarios:
       </a>
       {% endfor %}
       </div>
-      {{ ui.saludResponde() }}
     </div>
   </aside>
 {% endcall %}
@@ -169,8 +168,7 @@ accesosUsuarios:
       </div>
       <p class="flex items-start gap-2 text-gray-800"><span aria-hidden="true" class="material-symbols-outlined text-primary">location_on</span><span><strong>{{ site.direccion }}</strong><br><span class="text-sm text-gray-500">{{ site.region }}, Chile</span></span></p>
       <p class="flex items-start gap-2 text-gray-800"><span aria-hidden="true" class="material-symbols-outlined text-primary">call</span><span><a href="{{ site.telefonoCentralHref }}" class="font-bold hover:underline">{{ site.telefonoCentral }}</a><br><span class="text-sm text-gray-500">Central telefónica</span></span></p>
-      <p class="flex items-start gap-2 text-gray-800"><span aria-hidden="true" class="material-symbols-outlined text-red-600">emergency</span><span><strong>Urgencia 24 horas</strong><br><span class="text-sm text-gray-500">Emergencia vital: llame al <a href="tel:131" class="font-bold text-gray-800 hover:underline">131</a></span></span></p>
-      <div class="flex flex-wrap gap-2 mt-auto">
+      <div class="flex flex-wrap gap-2 mt-2">
         <a href="{{ site.mapsUrl }}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 bg-primary hover:bg-primary-dark text-white text-sm font-bold px-4 py-2.5 rounded-custom"><span aria-hidden="true" class="material-symbols-outlined text-base">directions</span>Abrir en Google Maps</a>
         <a href="/contacto.html" class="inline-flex items-center gap-2 border border-primary-pale bg-primary-bg text-primary text-sm font-bold px-4 py-2.5 rounded-custom hover:bg-primary-pale">Contacto</a>
       </div>
