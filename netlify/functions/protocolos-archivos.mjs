@@ -3,6 +3,6 @@
 import * as P from "../lib/protocolos.mjs";
 import { manejadorArchivosBiblioteca } from "../lib/biblioteca-http.mjs";
 
-export default manejadorArchivosBiblioteca(P);
+export default manejadorArchivosBiblioteca(P, { nombre: "los protocolos" });
 
 export const config = { path: ["/api/protocolos-archivos", "/api/protocolos-archivos/:id"] };

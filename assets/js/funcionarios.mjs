@@ -1193,6 +1193,14 @@ const paginas = {
     let datos = { filas: [], puedeEditar: false };
     let editando = null;
 
+    const fechaCorta = (iso) => {
+      const d = new Date(iso);
+      if (isNaN(d)) return "";
+      const p = new Intl.DateTimeFormat("es-CL", { timeZone: "America/Santiago", day: "2-digit", month: "2-digit", year: "numeric" }).formatToParts(d);
+      const g = (t) => p.find((x) => x.type === t).value;
+      return `${g("day")}-${g("month")}-${g("year")}`;
+    };
+    const ultimaMod = (f) => `Última modificación: ${f.autor}, ${fechaCorta(f.actualizado)}`;
     const celdaTexto = (tag, clase, texto) => el(tag, clase, texto || "");
     const pintar = () => {
       const q = sinTildes(campo.value.trim());
@@ -1200,17 +1208,20 @@ const paginas = {
       lista.removeAttribute("aria-busy");
       const total = datos.filas.length;
       const filas = datos.filas.filter((f) => !q || sinTildes(`${f.unidad} ${f.cargo} ${f.nombre} ${f.anexo}`).includes(q));
+      // Se agrupa por la unidad normalizada (sin tildes, minúsculas, sin espacios sobrantes) y se muestra la primera grafía.
       const grupos = new Map();
       for (const f of filas) {
-        if (!grupos.has(f.unidad)) grupos.set(f.unidad, []);
-        grupos.get(f.unidad).push(f);
+        const clave = sinTildes(f.unidad).trim();
+        if (!grupos.has(clave)) grupos.set(clave, { unidad: f.unidad, filas: [] });
+        grupos.get(clave).filas.push(f);
       }
-      for (const unidad of [...grupos.keys()].sort((a, b) => a.localeCompare(b, "es"))) {
+      for (const { unidad, filas: delGrupo } of [...grupos.values()].sort((a, b) => a.unidad.localeCompare(b.unidad, "es"))) {
         const art = el("article", "bg-white border border-gray-200 rounded-custom overflow-hidden");
         art.append(el("h2", "px-4 py-2.5 bg-primary-bg font-bold text-primary-deep text-sm", unidad));
         const ul = el("ul", "divide-y divide-gray-100");
-        for (const f of grupos.get(unidad)) {
+        for (const f of delGrupo) {
           const li = el("li", "px-4 py-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm");
+          if (f.autor && f.actualizado) li.title = ultimaMod(f);
           const quien = el("div", "flex-1 min-w-[180px]");
           quien.append(celdaTexto("p", "font-semibold text-gray-800", f.nombre || f.cargo));
           if (f.nombre && f.cargo) quien.append(el("p", "text-xs text-gray-500", f.cargo));
@@ -1268,6 +1279,9 @@ const paginas = {
       $("[data-titulo-dlg]", dlg).textContent = fila ? "Editar contacto" : "Agregar contacto";
       for (const k of ["unidad", "cargo", "nombre", "anexo", "telefono", "correo"]) form[k].value = fila?.[k] || "";
       $("[data-eliminar]", dlg).classList.toggle("hidden", !fila);
+      const ult = $("[data-ultima-mod]", dlg);
+      ult.textContent = fila?.autor && fila?.actualizado ? ultimaMod(fila) : "";
+      ult.classList.toggle("hidden", !ult.textContent);
       dlg.showModal();
       form.unidad.focus();
     };
@@ -1315,6 +1329,7 @@ const paginas = {
     });
     $$("[data-cancelar]", dlgImp).forEach((b) => b.addEventListener("click", () => dlgImp.close()));
     $("#imp-texto").addEventListener("input", limpiarVista);
+    $$("input[name=imp-modo]", dlgImp).forEach((r) => r.addEventListener("change", limpiarVista));
     $("#imp-archivo").addEventListener("change", async (e) => {
       const f = e.target.files[0];
       if (!f) return;

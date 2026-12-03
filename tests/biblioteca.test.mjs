@@ -93,3 +93,29 @@ test("archivo de protocolo no se entrega por documentos", async () => {
   assert.equal((await docsArch(req(`/api/documentos-archivos/${id}`, { cookie: cEditor }), { params: { id } })).status, 404);
   assert.equal((await protosArch(req(`/api/protocolos-archivos/${id}`, { cookie: cEditor }), { params: { id } })).status, 200);
 });
+
+test("archivo de documento no se entrega por protocolos", async () => {
+  const { cEditor } = await preparar();
+  let r = await docsArch(req("/api/documentos-archivos", { metodo: "POST", cookie: cEditor, headers: { "content-type": "application/pdf", "x-nombre": "d.pdf" }, cuerpo: new Uint8Array([37, 80, 68, 70, 45]) }), P);
+  assert.equal(r.status, 201);
+  const { id } = (await r.json()).archivo ?? {};
+  assert.ok(id, "el id del archivo");
+  r = await docs(req("/api/documentos", { metodo: "POST", cookie: cEditor, datos: { area: "tramites-rrhh", titulo: "Documento con PDF", archivo: id } }), P);
+  assert.equal(r.status, 201);
+  assert.equal((await protosArch(req(`/api/protocolos-archivos/${id}`, { cookie: cEditor }), { params: { id } })).status, 404);
+  assert.equal((await docsArch(req(`/api/documentos-archivos/${id}`, { cookie: cEditor }), { params: { id } })).status, 200);
+});
+
+test("documentos: funcionario no puede subir archivos", async () => {
+  const { cFunc } = await preparar();
+  const r = await docsArch(req("/api/documentos-archivos", { metodo: "POST", cookie: cFunc, headers: { "content-type": "application/pdf", "x-nombre": "d.pdf" }, cuerpo: new Uint8Array([37, 80, 68, 70, 45]) }), P);
+  assert.equal(r.status, 403);
+  assert.equal((await r.json()).error, "No tiene permisos para subir documentos.");
+});
+
+test("protocolos: funcionario no puede subir archivos (mensaje intacto)", async () => {
+  const { cFunc } = await preparar();
+  const r = await protosArch(req("/api/protocolos-archivos", { metodo: "POST", cookie: cFunc, headers: { "content-type": "application/pdf", "x-nombre": "p.pdf" }, cuerpo: new Uint8Array([37, 80, 68, 70, 45]) }), P);
+  assert.equal(r.status, 403);
+  assert.equal((await r.json()).error, "No tiene permisos para subir protocolos.");
+});

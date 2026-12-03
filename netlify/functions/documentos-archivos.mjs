@@ -3,6 +3,6 @@
 import * as D from "../lib/documentos.mjs";
 import { manejadorArchivosBiblioteca } from "../lib/biblioteca-http.mjs";
 
-export default manejadorArchivosBiblioteca(D);
+export default manejadorArchivosBiblioteca(D, { nombre: "los documentos" });
 
 export const config = { path: ["/api/documentos-archivos", "/api/documentos-archivos/:id"] };

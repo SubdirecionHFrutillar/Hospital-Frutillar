@@ -105,7 +105,7 @@ export function crearBiblioteca({ almacen: almacenNombre, base, etiqueta }) {
     return true;
   }
 
-  /** ¿El archivo pertenece a algún protocolo (vigente o anterior)? Solo esos se entregan. */
+  /** ¿El archivo pertenece a algún documento de la biblioteca (vigente o anterior)? Solo esos se entregan. */
   async function archivoRegistrado(id) {
     return (await listar()).some((d) => d.archivo?.id === id || (d.anteriores || []).some((x) => x.archivo.id === id));
   }

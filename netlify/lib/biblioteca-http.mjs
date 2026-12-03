@@ -40,7 +40,9 @@ export function manejadorBiblioteca(B, { nombre }) {
 }
 
 /** Archivos de la biblioteca (PDF o Word), solo con sesión. */
-export function manejadorArchivosBiblioteca(B) {
+/** nombre: igual que en manejadorBiblioteca ("los protocolos"); de ahí sale el plural del mensaje de permisos. */
+export function manejadorArchivosBiblioteca(B, { nombre }) {
+  const plural = nombre.replace(/^(los|las)\s+/, "");
   return manejador(["GET", "POST"], async (req, ctx) => {
     const u = await sesionActual(req);
     if (!u) return error("Sesión no válida.", 401);
@@ -56,7 +58,7 @@ export function manejadorArchivosBiblioteca(B) {
     }
 
     if (id) return error("Ruta no válida.", 404);
-    if (!PUEDEN_PUBLICAR.includes(u.rol)) return error(`No tiene permisos para subir ${B.etiqueta}s.`, 403);
+    if (!PUEDEN_PUBLICAR.includes(u.rol)) return error(`No tiene permisos para subir ${plural}.`, 403);
     const tipo = (req.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
     if (!B.TIPOS_ARCHIVO[tipo]) return error(`El ${B.etiqueta} debe ser PDF o Word.`, 415);
     const r = await recibirArchivo(req, B.archivos, u.rut);

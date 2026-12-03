@@ -183,17 +183,29 @@ Dibujos (`arte`): ver `_includes/campana-arte.njk`.
 
 ## Protocolos clínicos (intranet)
 
-`/funcionarios/protocolos.html`, con buscador. Los enlaces están en `_data/protocolos.json`, ordenados por área
-clínica; apuntan a los documentos y carpetas de Google Drive (los mismos que usa Calidad, más los de HODOM y Urgencia).
-
-## Protocolos clínicos (intranet)
-
 `/funcionarios/protocolos.html` se carga en vivo desde `/api/protocolos`. Editores, Comunicaciones y
 administradores **suben protocolos en PDF o Word** (hasta 30 MB, por partes), los editan, los reemplazan por una
 versión nueva (la anterior queda guardada; se conservan las últimas 5) o los eliminan, sin regenerar el sitio.
 Opcionalmente llevan código, versión y fecha de vigencia ("Vence pronto" a 90 días, "Vencido" después).
 Los archivos solo se entregan con sesión y si pertenecen a un protocolo. Las áreas y la lista inicial (enlaces de
 Drive) están en `netlify/lib/protocolos-base.mjs`; esa lista se usa hasta el primer cambio desde el portal.
+
+## Trámites y documentos (intranet)
+
+`/funcionarios/documentos.html` se carga en vivo desde `/api/documentos` (archivos en `/api/documentos-archivos`).
+Usa la misma biblioteca que los protocolos (`netlify/lib/biblioteca.mjs`), con su propio almacén `documentos`.
+Editores, Comunicaciones y administradores agregan, editan y eliminan documentos (enlace o PDF/Word subido); el resto
+solo los lee. Cada documento puede llevar `instrucciones` (hasta 500 caracteres) con los pasos del trámite.
+Para agregar un área nueva, editar `netlify/lib/documentos-base.mjs`; si se crea un archivo base nuevo, sumarlo a
+`SUELTOS` en `_data/iconos.js` para que sus íconos se incluyan en la fuente.
+
+## Directorio de anexos (intranet)
+
+`/funcionarios/directorio.html` se carga en vivo desde `/api/directorio`. La API incluye `/api/directorio/importar`,
+que recibe la planilla pegada (o un CSV) y, con `confirmar: false`, devuelve solo la vista previa; con
+`confirmar: true` guarda (modo `reemplazar` o `agregar`). Columnas: `unidad; cargo; nombre; anexo; telefono; correo`.
+Editores, Comunicaciones y administradores agregan, editan, eliminan y cargan desde Excel; el resto solo consulta.
+Los datos viven solo en el almacén `directorio` de Netlify Blobs: no hay archivo en el repositorio.
 
 ## Buscador
 

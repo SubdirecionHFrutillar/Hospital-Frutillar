@@ -11,8 +11,8 @@ const RAIZ = path.join(__dirname, "..");
 const CARPETAS = [".", "_includes", "_data", "funcionarios", "assets/js", "noticias"];
 const EXT = /\.(njk|html|md|json|js|mjs)$/;
 
-// Archivos sueltos con íconos fuera de esas carpetas (p. ej. las áreas de los protocolos)
-const SUELTOS = ["netlify/lib/protocolos-base.mjs"];
+// Archivos sueltos con íconos fuera de esas carpetas (p. ej. las áreas de protocolos y documentos)
+const SUELTOS = ["netlify/lib/protocolos-base.mjs", "netlify/lib/documentos-base.mjs"];
 
 function archivos() {
   const out = SUELTOS.map((f) => path.join(RAIZ, f));

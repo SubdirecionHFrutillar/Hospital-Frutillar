@@ -147,3 +147,11 @@ test("funcionario no puede editar ni importar", async () => {
 test("sin sesión", async () => {
   assert.equal((await llamar("/api/directorio")).status, 401);
 });
+
+test("importar: editor con PUT o DELETE recibe 405", async () => {
+  const { cEditor } = await preparar();
+  for (const metodo of ["PUT", "DELETE"]) {
+    const r = await llamar("/api/directorio/importar", { metodo, cookie: cEditor, datos: { texto: dos, modo: "agregar", confirmar: true } });
+    assert.equal(r.status, 405);
+  }
+});
