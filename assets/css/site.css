@@ -135,7 +135,7 @@
 
   /* Portada (prueba B): foto de la fachada; en celular se corre a la izquierda para que se lea el letrero */
   .hero-fachada { object-position: 50% 44%; }
-  .hero-video { object-position: 50% 30%; }
+  .hero-video { object-position: 50% 35%; }
   @media (max-width: 640px) { .hero-fachada { object-position: 35% 50%; } }
 
   /* Portada: círculos decorativos del hero */
