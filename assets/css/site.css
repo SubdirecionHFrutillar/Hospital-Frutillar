@@ -226,8 +226,9 @@
   .lamina__boton:focus-visible { outline: 2px solid var(--tinta); outline-offset: -4px; }
   .rotativo__controles { position: absolute; right: .5rem; bottom: .35rem; display: flex; align-items: center; gap: .15rem; }
   /* Versión compacta del banner (diciembre 2026): sigue rotando, pero del tamaño de las demás piezas.
-     Los consejos quedan en la página de la campaña ("Ver todas las recomendaciones"). */
-  .rotativo .lamina__consejos { display: none; }
+     Los consejos se mantienen, en una franja más baja. */
+  .rotativo .lamina__consejos li { padding: .45rem 1rem; gap: .5rem; font-size: 12px; line-height: 1.3; align-items: center; }
+  .rotativo .lamina__consejo-arte { width: 1.5rem; height: 1.5rem; }
   .rotativo .lamina__cuerpo { padding: 1rem 6.5rem .75rem 1.25rem; min-height: 0; }
   .rotativo .lamina__arte { width: 6rem; height: 6rem; right: -.25rem; bottom: -.25rem; }
   .rotativo .lamina__titulo { font-size: 1.5rem; line-height: 1.05; }

@@ -55,8 +55,23 @@
     "grande": true,
     "barra": "ambas",
     "url": "https://www.portaltransparencia.cl",
-    "nombre": "Gobierno Transparente",
-    "pie": true
+    "nombre": "Gobierno Transparente"
+  },
+  {
+    "a": "Solicitud de información",
+    "b": "Transparencia",
+    "tipo": "pila",
+    "barra": "linea",
+    "url": "https://www.portaltransparencia.cl",
+    "nombre": "Solicitud de información, Ley de Transparencia"
+  },
+  {
+    "a": "Plataforma de",
+    "b": "Ley del Lobby",
+    "tipo": "pila",
+    "barra": "linea",
+    "url": "https://www.leylobby.gob.cl",
+    "nombre": "Plataforma Ley del Lobby"
   },
   {
     "a": "Elige",
@@ -64,8 +79,7 @@
     "tipo": "linea",
     "barra": "arriba",
     "url": "https://eligevivirsano.gob.cl",
-    "nombre": "Elige Vivir Sano",
-    "pie": true
+    "nombre": "Elige Vivir Sano"
   },
   {
     "a": "Trabaja en el Estado",
@@ -73,8 +87,7 @@
     "tipo": "pila",
     "barra": "abajo",
     "url": "https://www.empleospublicos.cl",
-    "nombre": "Empleos Públicos",
-    "pie": true
+    "nombre": "Empleos Públicos"
   },
   {
     "a": "Compras del Estado",
@@ -82,7 +95,6 @@
     "tipo": "pila",
     "barra": "arriba",
     "url": "https://www.mercadopublico.cl",
-    "nombre": "Mercado Público",
-    "pie": true
+    "nombre": "Mercado Público"
   }
 ]
