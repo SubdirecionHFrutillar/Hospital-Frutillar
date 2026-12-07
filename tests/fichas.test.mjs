@@ -28,9 +28,11 @@ test("Preparar envío: folio, hora de Chile, secciones y campos vacíos fuera", 
   assert.equal(d.folio, "ACT-2026-123456", "sin número usa el id");
   assert.deepEqual(d.linea, ["Datos que cambiaron", "Dirección · Teléfono"]);
   assert.equal(d.secciones.find((s) => s.titulo === "Quién realiza el trámite"), undefined, "trámite personal no muestra solicitante");
-  const ident = d.secciones.find((s) => s.titulo === "Identificación del paciente");
+  const ident = d.secciones.find((s) => s.titulo === "Identificación y previsión del paciente");
   assert.match(ident.campos.find((c) => c.etiqueta === "Fecha de nacimiento").valor, /^02-03-1948 \(\d+ años\)$/);
-  assert.equal(ident.campos.some((c) => c.etiqueta === "Segundo apellido"), false);
+  // Actualización de datos muestra todos los campos, aunque vengan vacíos (Consulta OIRS los omite)
+  assert.equal(ident.campos.find((c) => c.etiqueta === "Segundo apellido").valor, "");
+  assert.doesNotMatch(correoTexto(d), /Segundo apellido/, "el correo no lista los vacíos");
   assert.equal(prepararEnvio({ form_name: "otro", data: {} }), null);
 });
 

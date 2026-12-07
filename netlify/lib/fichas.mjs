@@ -83,24 +83,29 @@ export const FORMULARIOS = {
         campos: [["solicitante_nombre", "Nombre"], ["solicitante_rut", "RUT"], ["solicitante_parentesco", "Parentesco"], ["solicitante_telefono", "Teléfono"]],
       },
       {
-        titulo: "Identificación del paciente",
+        titulo: "Identificación y previsión del paciente",
         campos: [
           ["rut", "RUT"], ["nombres", "Nombres"], ["primer_apellido", "Primer apellido"], ["segundo_apellido", "Segundo apellido"],
-          ["nombre_social", "Nombre social"], ["fecha_nacimiento", "Fecha de nacimiento", fechaNacimiento], ["sexo", "Sexo registral"],
-          ["nacionalidad", "Nacionalidad"], ["pueblo_originario", "Pueblo originario"],
+          ["nombre_social", "Nombre social"], ["fecha_nacimiento", "Fecha de nacimiento", fechaNacimiento], ["sexo", "Sexo registral"], ["nacionalidad", "Nacionalidad"],
+          ["pueblo_originario", "Pueblo originario", null, 2], ["prevision", "Previsión"], ["prais", "PRAIS", SI],
         ],
       },
       {
         titulo: "Domicilio",
-        campos: [["direccion", "Calle y número"], ["depto_block", "Depto., block o casa"], ["sector", "Villa, población o sector"], ["comuna", "Comuna"], ["zona", "Zona"], ["referencia_domicilio", "Referencia", null, true]],
+        campos: [
+          ["direccion", "Calle y número", null, 2], ["depto_block", "Depto., block o casa"], ["comuna", "Comuna"],
+          ["sector", "Villa, población o sector"], ["zona", "Zona"], ["referencia_domicilio", "Referencia", null, 2],
+        ],
       },
-      { titulo: "Contacto y previsión", campos: [["telefono_celular", "Teléfono celular"], ["telefono_alternativo", "Otro teléfono"], ["prevision", "Previsión"], ["prais", "PRAIS", SI], ["correo", "Correo electrónico"]] },
+      { titulo: "Contacto", campos: [["telefono_celular", "Teléfono celular"], ["telefono_alternativo", "Otro teléfono"], ["correo", "Correo electrónico", null, 2]] },
       { titulo: "Contacto de emergencia", campos: [["emergencia_nombre", "Nombre"], ["emergencia_parentesco", "Parentesco"], ["emergencia_telefono", "Teléfono"]] },
     ],
     textos: [{ campo: "observaciones", titulo: "Observaciones" }],
     linea: (d) => (lista(d.datos_que_cambian).length ? ["Datos que cambiaron", lista(d.datos_que_cambian).join(" · ")] : null),
     nota: () => "",
     usoInterno: ["Actualizado en sistema por", "Fecha", "Firma"],
+    mostrarVacios: true, // la ficha muestra todos los campos, aunque vengan vacíos, para revisar el registro completo
+    declaracion: (d) => (d.declaracion ? "La persona declaró que los datos son verdaderos y autorizó su uso para actualizar el registro del paciente (Ley N° 19.628 y Ley N° 20.584)." : ""),
     copia: {
       titulo: "Recibimos su actualización de datos",
       intro: (e) =>
@@ -153,9 +158,9 @@ export function prepararEnvio(payload) {
       campos: s.campos
         // ancho: true = fila completa; un número = cuántas columnas ocupa
         .map(([k, etiqueta, fmt, ancho]) => ({ etiqueta, valor: String((fmt ? fmt(d[k]) : Array.isArray(d[k]) ? d[k].join(", ") : d[k]) ?? "").trim(), ancho: ancho ?? 1 }))
-        .filter((c) => c.valor),
+        .filter((c) => c.valor || def.mostrarVacios),
     }))
-    .filter((s) => s.campos.length);
+    .filter((s) => s.campos.some((c) => c.valor));
   return {
     formulario: payload.form_name,
     titulo: def.titulo,
@@ -172,6 +177,7 @@ export function prepararEnvio(payload) {
     secciones,
     textos: def.textos.filter((t) => String(d[t.campo] ?? "").trim()).map((t) => ({ titulo: t.titulo, valor: String(d[t.campo]) })),
     tipos: def.tipos || null,
+    declaracion: def.declaracion ? def.declaracion(d) : "",
     nota: def.nota(d),
     usoInterno: def.usoInterno,
     copia: def.copia,
@@ -204,6 +210,7 @@ export function correoHTML(e, { sitio = "https://hospitalfrutillar.netlify.app",
   const h2 = (t) => `<p style="${F}margin:26px 0 8px;font-size:13px;font-weight:bold;color:#1a1a1a;">${esc(t)}</p>`;
   const tabla = (campos) =>
     `<table role="presentation" cellpadding="0" cellspacing="0" width="100%">${campos
+      .filter((c) => c.valor)
       .map(
         (c) => `<tr>
         <td style="${F}padding:3px 16px 3px 0;width:32%;vertical-align:top;font-size:14px;color:#6b6b6b;">${esc(c.etiqueta)}</td>
@@ -261,7 +268,7 @@ export function correoTexto(e, { copia = false, noResponder = false, contacto = 
   for (const t of e.textos) out.push(`${t.titulo}:`, t.valor, "");
   for (const s of e.secciones) {
     out.push(s.titulo.toUpperCase());
-    for (const c of s.campos) out.push(`  ${c.etiqueta}: ${c.valor}`);
+    for (const c of s.campos) if (c.valor) out.push(`  ${c.etiqueta}: ${c.valor}`);
     out.push("");
   }
   const nota = copia ? e.copia.nota || e.nota : e.nota;
@@ -415,7 +422,7 @@ export async function fichaPDF(e, { logo, fuentes, comprobante = false } = {}) {
   function bloqueTexto(tx) {
     titulo(tx.titulo);
     y += 4;
-    const PAD = 12, LH = 15;
+    const PAD = 10, LH = 15;
     let pendientes = envolver(tx.valor, reg, 10.5, ANCHO - 2 * PAD);
     while (pendientes.length) {
       if (y - (PAD * 2 + LH) < FONDO) nuevaPagina(false);
@@ -451,7 +458,7 @@ export async function fichaPDF(e, { logo, fuentes, comprobante = false } = {}) {
       const P = 7, LH = 12, T = 9.5; // relleno lateral, interlineado y tamaño del dato
       const bloques = fila.map((c) => envolver(c.valor, reg, T, anchoDe(c) - 2 * P));
       const nl = Math.max(...bloques.map((b) => b.length));
-      const caja = nl * LH + 12;
+      const caja = nl * LH + 10;
       const alto = 5 + caja; // la etiqueta va sobre el borde superior (estilo campo de formulario)
       asegurar(alto);
       fila.forEach((c, i) => {
@@ -474,11 +481,18 @@ export async function fichaPDF(e, { logo, fuentes, comprobante = false } = {}) {
 
   if (e.textoAlFinal) mensaje();
 
+  if (e.declaracion) {
+    const lineas = envolver(e.declaracion, reg, 8.5, ANCHO);
+    asegurar(lineas.length * 11 + 6);
+    lineas.forEach((l) => { texto(l, M, y, { t: 8.5, c: GRIS }); y -= 11; });
+    y -= 8;
+  }
+
   // Uso interno: líneas para completar a mano (el comprobante no lo lleva)
   if (!comprobante) {
-    asegurar(56);
+    asegurar(38);
     texto(`Uso interno ${e.unidad}`, M, y, { f: neg, t: 9, c: GRIS });
-    y -= 30;
+    y -= 24;
     const colI = (ANCHO - GAP * (e.usoInterno.length - 1)) / e.usoInterno.length;
     e.usoInterno.forEach((c, i) => {
       const x = M + i * (colI + GAP);
