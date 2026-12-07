@@ -278,7 +278,6 @@ const LINEA = rgb(0.86, 0.86, 0.86);
 const BLANCO = rgb(1, 1, 1);
 const BORDE = rgb(0.6, 0.6, 0.6); // borde de las celdas y del recuadro del mensaje
 const AVISO_FONDO = rgb(1, 0.96, 0.88);
-const AVISO_BORDE = rgb(0.85, 0.55, 0.1);
 
 /** Ficha en PDF (A4), sobria. comprobante=true: versión para quien envió el formulario (sin uso interno). */
 export async function fichaPDF(e, { logo, fuentes, comprobante = false } = {}) {
@@ -398,8 +397,7 @@ export async function fichaPDF(e, { logo, fuentes, comprobante = false } = {}) {
     const lineas = envolver(nota, reg, 9.5, ANCHO - 24);
     const alto = lineas.length * 13 + 14;
     pag.drawRectangle({ x: M, y: y - alto + 10, width: ANCHO, height: alto, color: AVISO_FONDO });
-    pag.drawRectangle({ x: M, y: y - alto + 10, width: 3, height: alto, color: AVISO_BORDE });
-    lineas.forEach((l, i) => texto(l, M + 14, y - 3 - i * 13, { t: 9.5 }));
+    lineas.forEach((l, i) => texto(l, M + 12, y - 3 - i * 13, { t: 9.5 }));
     y -= alto + 14;
   } else y -= 4;
 
