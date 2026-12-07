@@ -39,17 +39,21 @@ scripts: ["/assets/js/formularios.mjs"]
             <input type="tel" id="telefono" name="telefono" autocomplete="tel" inputmode="tel" placeholder="+56 9 1234 5678" class="w-full border-gray-300 rounded-custom px-3 py-2 text-sm focus:border-primary focus:ring-primary-pale">
           </div>
         </div>
-        <div>
-          <label for="asunto" class="block text-xs font-bold text-gray-600 mb-1">Asunto <span class="text-red-500" aria-hidden="true">*</span></label>
-          <select id="asunto" name="asunto" required class="w-full border-gray-300 rounded-custom px-3 py-2 text-sm focus:border-primary focus:ring-primary-pale bg-white">
-            <option value="">Seleccione una categoría</option>
-            <option value="Consulta general">Consulta general</option>
-            <option value="Solicitud de hora">Solicitud de hora</option>
-            <option value="Reclamo o sugerencia">Reclamo o sugerencia</option>
-            <option value="Solicitud de información">Solicitud de información</option>
-            <option value="Felicitación">Felicitación</option>
-            <option value="Otro">Otro</option>
-          </select>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="asunto" class="block text-xs font-bold text-gray-600 mb-1">Tipo de requerimiento <span class="text-red-500" aria-hidden="true">*</span></label>
+            <select id="asunto" name="asunto" required class="w-full border-gray-300 rounded-custom px-3 py-2 text-sm focus:border-primary focus:ring-primary-pale bg-white">
+              <option value="">Seleccione</option>
+              {% for t in ["Reclamo", "Consulta", "Sugerencia", "Solicitud", "Felicitación"] %}<option>{{ t }}</option>{% endfor %}
+            </select>
+          </div>
+          <div>
+            <label for="unidad" class="block text-xs font-bold text-gray-600 mb-1">Unidad o servicio <span class="font-normal text-gray-500">(opcional)</span></label>
+            <select id="unidad" name="unidad" class="w-full border-gray-300 rounded-custom px-3 py-2 text-sm focus:border-primary focus:ring-primary-pale bg-white">
+              <option value="">No sé o no aplica</option>
+              {% for u in ["Urgencia", "Hospitalizados", "Hospitalización domiciliaria", "Policlínico de especialidades", "Dental", "Salud de la mujer", "Salud mental (COSAM)", "Farmacia", "Laboratorio", "Imagenología", "Kinesiología y rehabilitación", "Admisión (SOME)", "Otra"] %}<option>{{ u }}</option>{% endfor %}
+            </select>
+          </div>
         </div>
         <fieldset>
           <legend class="block text-xs font-bold text-gray-600 mb-1">¿Sobre la atención de quién es su consulta? <span class="text-red-500" aria-hidden="true">*</span></legend>
@@ -77,10 +81,75 @@ scripts: ["/assets/js/formularios.mjs"]
             <p class="sm:col-span-3 text-xs text-gray-600">Si la respuesta requiere entregar información clínica del paciente, podríamos pedir su autorización o que acredite su representación (Ley N° 20.584).</p>
           </div>
         </fieldset>
+        {# Datos opcionales del formulario oficial de la OIRS, de la persona afectada #}
+        <details class="group border border-gray-200 rounded-custom">
+          <summary class="flex items-center justify-between gap-2 cursor-pointer px-4 py-3 text-sm font-bold text-gray-700">
+            <span>Más datos de la persona afectada <span class="font-normal text-gray-500">(opcional)</span></span>
+            <span aria-hidden="true" class="material-symbols-outlined text-gray-500 transition-transform group-open:rotate-180">keyboard_arrow_down</span>
+          </summary>
+          <div class="px-4 pb-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <p class="sm:col-span-2 text-xs text-gray-500">Ayudan a la OIRS a ubicar su atención más rápido. Si escribe por otra persona, complete los datos de ella.</p>
+            <div>
+              <label for="nombre_social" class="block text-xs font-bold text-gray-600 mb-1">Nombre social</label>
+              <input type="text" id="nombre_social" name="nombre_social" class="w-full border-gray-300 rounded-custom px-3 py-2 text-sm focus:border-primary focus:ring-primary-pale">
+            </div>
+            <div>
+              <label for="fecha_nacimiento" class="block text-xs font-bold text-gray-600 mb-1">Fecha de nacimiento</label>
+              <input type="date" id="fecha_nacimiento" name="fecha_nacimiento" min="1900-01-01" class="w-full border-gray-300 rounded-custom px-3 py-2 text-sm focus:border-primary focus:ring-primary-pale">
+            </div>
+            <div>
+              <label for="sexo" class="block text-xs font-bold text-gray-600 mb-1">Sexo</label>
+              <select id="sexo" name="sexo" class="w-full border-gray-300 rounded-custom px-3 py-2 text-sm focus:border-primary focus:ring-primary-pale bg-white">
+                <option value="">Seleccione</option><option>Femenino</option><option>Masculino</option><option>No binario</option>
+              </select>
+            </div>
+            <div>
+              <label for="genero" class="block text-xs font-bold text-gray-600 mb-1">Género</label>
+              <select id="genero" name="genero" class="w-full border-gray-300 rounded-custom px-3 py-2 text-sm focus:border-primary focus:ring-primary-pale bg-white">
+                <option value="">Seleccione</option><option>Femenino</option><option>Masculino</option><option>Transgénero</option><option>Otro</option>
+              </select>
+            </div>
+            <div>
+              <label for="nacionalidad" class="block text-xs font-bold text-gray-600 mb-1">Nacionalidad</label>
+              <input type="text" id="nacionalidad" name="nacionalidad" list="c-paises" class="w-full border-gray-300 rounded-custom px-3 py-2 text-sm focus:border-primary focus:ring-primary-pale">
+              <datalist id="c-paises">{% for p in ["Chilena", "Argentina", "Boliviana", "Colombiana", "Haitiana", "Peruana", "Venezolana"] %}<option value="{{ p }}">{% endfor %}</datalist>
+            </div>
+            <div>
+              <label for="pueblo_originario" class="block text-xs font-bold text-gray-600 mb-1">Pueblo originario</label>
+              <select id="pueblo_originario" name="pueblo_originario" class="w-full border-gray-300 rounded-custom px-3 py-2 text-sm focus:border-primary focus:ring-primary-pale bg-white">
+                <option value="">Prefiero no responder</option>
+                {% for p in ["No pertenece", "Mapuche (incluye Huilliche)", "Aymara", "Rapa Nui", "Quechua", "Lickanantay (Atacameño)", "Colla", "Diaguita", "Chango", "Kawésqar", "Yagán", "Selk'nam", "Otro"] %}<option>{{ p }}</option>{% endfor %}
+              </select>
+            </div>
+            <div>
+              <label for="domicilio" class="block text-xs font-bold text-gray-600 mb-1">Domicilio</label>
+              <input type="text" id="domicilio" name="domicilio" autocomplete="street-address" placeholder="Calle, número, villa o sector" class="w-full border-gray-300 rounded-custom px-3 py-2 text-sm focus:border-primary focus:ring-primary-pale">
+            </div>
+            <div>
+              <label for="comuna" class="block text-xs font-bold text-gray-600 mb-1">Comuna</label>
+              <select id="comuna" name="comuna" class="w-full border-gray-300 rounded-custom px-3 py-2 text-sm focus:border-primary focus:ring-primary-pale bg-white">
+                <option value="">Seleccione</option>
+                {% for c in ["Frutillar", "Llanquihue", "Puerto Varas", "Puerto Octay", "Fresia", "Purranque", "Puerto Montt", "Osorno", "Otra comuna"] %}<option>{{ c }}</option>{% endfor %}
+              </select>
+            </div>
+            <label class="sm:col-span-2 flex items-center gap-2 text-sm text-gray-700"><input type="checkbox" name="prais" value="Sí" class="rounded text-primary"> Usuario(a) PRAIS</label>
+          </div>
+        </details>
         <div>
-          <label for="mensaje" class="block text-xs font-bold text-gray-600 mb-1">Mensaje <span class="text-red-500" aria-hidden="true">*</span></label>
-          <textarea id="mensaje" name="mensaje" required rows="5" placeholder="Escriba aquí su consulta o comentario..." class="w-full border-gray-300 rounded-custom px-3 py-2 text-sm focus:border-primary focus:ring-primary-pale resize-none"></textarea>
+          <label for="mensaje" class="block text-xs font-bold text-gray-600 mb-1">Descripción de la situación <span class="text-red-500" aria-hidden="true">*</span></label>
+          <textarea id="mensaje" name="mensaje" required rows="5" placeholder="Cuéntenos qué pasó: fecha, lugar y personas involucradas, si corresponde." class="w-full border-gray-300 rounded-custom px-3 py-2 text-sm focus:border-primary focus:ring-primary-pale resize-none"></textarea>
         </div>
+        <div>
+          <label for="peticiones" class="block text-xs font-bold text-gray-600 mb-1">¿Qué solicita? <span class="font-normal text-gray-500">(opcional)</span></label>
+          <textarea id="peticiones" name="peticiones" rows="2" placeholder="Por ejemplo: una explicación, una nueva hora, revisar el caso…" class="w-full border-gray-300 rounded-custom px-3 py-2 text-sm focus:border-primary focus:ring-primary-pale resize-none"></textarea>
+        </div>
+        <fieldset>
+          <legend class="block text-xs font-bold text-gray-600 mb-1">¿Autoriza que le respondamos a su correo electrónico? <span class="text-red-500" aria-hidden="true">*</span></legend>
+          <div class="flex gap-6 mt-1">
+            <label class="flex items-center gap-2 text-sm text-gray-700"><input type="radio" name="autoriza_correo" value="Sí" required checked class="text-primary"> Sí</label>
+            <label class="flex items-center gap-2 text-sm text-gray-700"><input type="radio" name="autoriza_correo" value="No" class="text-primary"> No, prefiero por teléfono o carta</label>
+          </div>
+        </fieldset>
         <div class="flex items-start gap-2">
           <input type="checkbox" id="privacidad" name="privacidad" value="acepta" required class="mt-0.5 flex-shrink-0 rounded text-primary">
           <label for="privacidad" class="text-xs text-gray-500">Acepto el tratamiento de mis datos personales para responder esta consulta (<a href="/privacidad.html" target="_blank" class="underline hover:text-primary">ver política de privacidad</a>).</label>
