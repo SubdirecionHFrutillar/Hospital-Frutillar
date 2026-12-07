@@ -148,7 +148,8 @@ export function comoSeguir({ noResponder = false, contacto = "" } = {}) {
     : "Este correo es automático y no recibe respuestas. Si necesita agregar información, acérquese a la OIRS del hospital indicando su folio.";
 }
 
-export const asunto = (e) => `${e.titulo}: ${e.etiqueta} — ${e.nombre} [${e.folio}]`;
+// Sin nombres en el asunto: los datos personales viajan solo en la ficha PDF adjunta
+export const asunto = (e) => `${e.titulo}: ${e.etiqueta} [${e.folio}]`;
 export const asuntoCopia = (e) => `${e.copia.titulo} — Hospital de Frutillar [${e.folio}]`;
 
 // ---------- Correo HTML ----------
@@ -174,17 +175,22 @@ export function correoHTML(e, { sitio = "https://hospitalfrutillar.netlify.app",
   const nota = copia ? e.copia.nota || e.nota : e.nota;
   const datos = [["Folio", e.folio], ["Recibido", e.fecha.larga], ...(e.linea ? [e.linea] : [])];
 
-  const cuerpo = [
-    copia ? p(esc(e.copia.intro(e))) : p(`${esc(e.etiqueta)}, de <strong>${esc(e.nombre)}</strong>.`),
+  // Correo interno: solo folio, tipo y fecha; todo el contenido va en la ficha PDF adjunta
+  const cuerpo = !copia
+    ? [
+        p(`Llegó una nueva solicitud: <strong>${esc(e.etiqueta)}</strong>.`),
+        tabla([["Folio", e.folio], ["Recibido", e.fecha.larga]].map(([etiqueta, valor]) => ({ etiqueta, valor }))),
+        `<p style="${F}margin:24px 0 0;font-size:14px;line-height:1.5;color:#4a4a4a;">Los datos completos están en la <strong>ficha PDF adjunta</strong>. ${
+          e.correo ? "Para responder a quien escribió, conteste este correo." : "No dejó correo electrónico: responder por teléfono (ver la ficha)."
+        }</p>`,
+      ].join("\n")
+    : [
+    p(esc(e.copia.intro(e))),
     tabla(datos.map(([etiqueta, valor]) => ({ etiqueta, valor }))),
     e.texto ? h2(e.texto.titulo) + p(parrafos(e.texto.valor)) : "",
     ...e.secciones.map((s) => h2(s.titulo) + tabla(s.campos)),
     nota ? `<p style="${F}margin:24px 0 0;font-size:14px;line-height:1.5;color:#4a4a4a;">${esc(nota)}</p>` : "",
-    copia
-      ? `<p style="${F}margin:24px 0 0;font-size:14px;line-height:1.5;color:#4a4a4a;">${esc(comoSeguir({ noResponder, contacto }))} Ante una emergencia vital llame al 131 o acuda a la Urgencia del hospital (24 horas). Se adjunta su comprobante en PDF.</p>`
-      : `<p style="${F}margin:24px 0 0;font-size:14px;line-height:1.5;color:#4a4a4a;">${
-          e.correo ? `Para responder, conteste este correo: le llega a ${esc(e.correo)}.` : "No dejó correo electrónico: responder por teléfono."
-        } Se adjunta la ficha en PDF.</p>`,
+    `<p style="${F}margin:24px 0 0;font-size:14px;line-height:1.5;color:#4a4a4a;">${esc(comoSeguir({ noResponder, contacto }))} Ante una emergencia vital llame al 131 o acuda a la Urgencia del hospital (24 horas). Se adjunta su comprobante en PDF.</p>`,
   ].join("\n");
 
   return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(copia ? asuntoCopia(e) : asunto(e))}</title></head>
@@ -205,7 +211,7 @@ export function correoHTML(e, { sitio = "https://hospitalfrutillar.netlify.app",
   <tr><td style="padding:28px 0 0;"><div style="border-top:1px solid #e3e3e3;font-size:0;line-height:0;">&nbsp;</div></td></tr>
   <tr><td style="${F}padding-top:12px;font-size:12px;line-height:1.5;color:#8a8a8a;">
     Hospital de Frutillar · Av. Las Piedras S/N, Frutillar · (65) 232 6900<br>
-    ${copia ? "Mensaje automático enviado porque se ingresó este correo en un formulario del sitio web. Si usted no lo hizo, puede ignorarlo." : "Recibido mediante el formulario del sitio web. Contiene datos personales (Ley N° 19.628)."}
+    ${copia ? "Mensaje automático enviado porque se ingresó este correo en un formulario del sitio web. Si usted no lo hizo, puede ignorarlo." : "Recibido mediante el formulario del sitio web. La ficha adjunta contiene datos personales (Ley N° 19.628): no la reenvíe fuera del equipo que la atiende."}
   </td></tr>
 </table>
 </td></tr></table>
@@ -213,6 +219,15 @@ export function correoHTML(e, { sitio = "https://hospitalfrutillar.netlify.app",
 }
 
 export function correoTexto(e, { copia = false, noResponder = false, contacto = "" } = {}) {
+  if (!copia) {
+    return [
+      `${e.titulo.toUpperCase()} — ${e.etiqueta}`,
+      `Folio: ${e.folio}`,
+      `Recibido: ${e.fecha.larga}`,
+      "",
+      `Los datos completos están en la ficha PDF adjunta. ${e.correo ? "Para responder a quien escribió, conteste este correo." : "No dejó correo electrónico: responder por teléfono (ver la ficha)."}`,
+    ].join("\n");
+  }
   const out = copia
     ? [e.copia.titulo.toUpperCase(), "", e.copia.intro(e), "", `Folio: ${e.folio}`, `Recibido: ${e.fecha.larga}`, "", "COPIA DE LO QUE NOS ENVIÓ"]
     : [`${e.titulo.toUpperCase()} — ${e.etiqueta}`, `Folio: ${e.folio}`, `Recibido: ${e.fecha.larga}`];

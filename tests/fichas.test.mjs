@@ -34,16 +34,26 @@ test("Preparar envío: folio, hora de Chile, secciones y campos vacíos fuera", 
   assert.equal(prepararEnvio({ form_name: "otro", data: {} }), null);
 });
 
-test("Correo: HTML escapado, cómo responder y texto plano", () => {
+test("Correo interno: sin datos personales, solo folio y la ficha PDF", () => {
   const e = prepararEnvio(consulta);
   const html = correoHTML(e, { sitio: "https://sitio.test" });
+  assert.match(html, /CON-2026-00012/);
+  assert.match(html, /ficha PDF adjunta/);
+  assert.match(html, /https:\/\/sitio.test\/img\/logo-hospital.png/);
+  for (const dato of ["Vargas", "paty@example.com", "Línea 1"]) {
+    assert.doesNotMatch(html, new RegExp(dato), `el correo interno no incluye ${dato}`);
+    assert.doesNotMatch(correoTexto(e), new RegExp(dato));
+  }
+  assert.match(correoTexto(e), /Folio: CON-2026-00012/);
+  assert.equal(asunto(e), "Consulta desde el sitio web: Reclamo o sugerencia [CON-2026-00012]");
+});
+
+test("Comprobante para quien escribe: HTML escapado y su copia de lo enviado", () => {
+  const e = prepararEnvio(consulta);
+  const html = correoHTML(e, { copia: true });
   assert.match(html, /Patricia &lt;b&gt;Vargas&lt;\/b&gt;/);
   assert.doesNotMatch(html, /<b>Vargas/);
-  assert.match(html, /le llega a paty@example.com/);
-  assert.match(html, /https:\/\/sitio.test\/img\/logo-hospital.png/);
   assert.match(html, /Línea 1<br>Línea 2/);
-  assert.match(correoTexto(e), /Folio: CON-2026-00012/);
-  assert.match(asunto(e), /^Consulta desde el sitio web: Reclamo o sugerencia — .* \[CON-2026-00012\]$/);
 });
 
 test("Ficha PDF: válida, con metadatos y sin fallar por caracteres fuera de la fuente", async () => {
@@ -84,7 +94,7 @@ test("Consulta en nombre de otra persona: sección Paciente y línea destacada",
   const e = prepararEnvio(p);
   assert.deepEqual(e.linea, ["En nombre de", "Juan Soto · quien escribe es: hija o hijo"]);
   assert.deepEqual(e.secciones.map((s) => s.titulo), ["Paciente", "Quien escribe"]);
-  assert.match(correoHTML(e), /En nombre de<\/td>\s*<td[^>]*>Juan Soto/);
+  assert.match(correoHTML(e, { copia: true }), /En nombre de<\/td>\s*<td[^>]*>Juan Soto/);
   const doc = await PDFDocument.load(await fichaPDF(e, { logo }));
   assert.equal(doc.getPageCount(), 1);
   // Sobre sí mismo: sin sección Paciente
