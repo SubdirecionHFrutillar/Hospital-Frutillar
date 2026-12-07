@@ -2,6 +2,7 @@
 // correo con el diseño del hospital (HTML + texto) y ficha en PDF para imprimir o archivar.
 // La usa la función submission-created, que Netlify ejecuta con cada envío verificado (no spam).
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
+import fontkit from "@pdf-lib/fontkit";
 
 // ---------- Definición de cada formulario ----------
 
@@ -11,30 +12,62 @@ const porOtra = (d) => /otra persona/i.test(d.consulta_sobre || "");
 
 export const FORMULARIOS = {
   contacto: {
+    // Sigue el "Formulario de registro de requerimiento" oficial de la OIRS
     prefijo: "CON",
-    titulo: "Consulta desde el sitio web",
+    titulo: "Requerimiento OIRS desde el sitio web",
     unidad: "OIRS",
+    tipos: ["Reclamo", "Consulta", "Sugerencia", "Solicitud", "Felicitación"],
+    derivar: (d) => {
+      const otra = porOtra(d);
+      d._establecimiento = "Hospital de Frutillar";
+      d.req_nombre = otra ? d.paciente_nombre : d.nombre;
+      d.req_rut = otra ? d.paciente_rut : d.rut;
+      d.req_telefono = otra ? "" : d.telefono;
+      d.req_correo = otra ? "" : d.email;
+      if (d.pueblo_originario) d.pueblo_originario = d.pueblo_originario.replace(/ \(incluye Huilliche\)/, "-Huilliche");
+    },
     nombre: (d) => d.nombre,
     correo: (d) => d.email,
     etiqueta: (d) => d.asunto || "Consulta",
     linea: (d) => (porOtra(d) ? ["En nombre de", `${d.paciente_nombre || "otra persona"}${d.paciente_relacion ? ` · quien escribe es: ${d.paciente_relacion.toLowerCase()}` : ""}`] : null),
+    lineaEnFicha: false, // en el PDF lo muestran las secciones requirente / solicitante
     secciones: [
       {
-        titulo: "Paciente",
-        soloSi: porOtra,
-        campos: [["paciente_nombre", "Nombre"], ["paciente_rut", "RUT"], ["paciente_relacion", "Quien escribe es"]],
+        titulo: "Institución que recibe el requerimiento y respuesta",
+        campos: [["_establecimiento", "Establecimiento"], ["unidad", "Unidad o servicio"], ["autoriza_correo", "Respuesta por correo"], ["email", "Correo para responder"]],
       },
-      { titulo: "Quien escribe", campos: [["nombre", "Nombre"], ["rut", "RUT"], ["email", "Correo electrónico"], ["telefono", "Teléfono"]] },
+      {
+        titulo: "Identificación de la persona requirente (afectado/a)",
+        campos: [
+          ["req_nombre", "Nombre"], ["nombre_social", "Nombre social"], ["req_rut", "RUT"], ["fecha_nacimiento", "Fecha de nacimiento", fechaNacimiento],
+          ["sexo", "Sexo"], ["genero", "Género"], ["nacionalidad", "Nacionalidad"], ["pueblo_originario", "Pueblo originario"],
+          ["prais", "Usuario(a) PRAIS", SI], ["req_telefono", "Teléfono"], ["req_correo", "Correo electrónico"],
+          ["domicilio", "Domicilio", null, 3], ["comuna", "Comuna"],
+        ],
+      },
+      {
+        titulo: "Identificación de la persona solicitante",
+        soloSi: porOtra,
+        campos: [["nombre", "Nombre"], ["rut", "RUT"], ["paciente_relacion", "Relación"], ["telefono", "Teléfono"]], // su correo va en "Correo para responder"
+      },
     ],
-    texto: { campo: "mensaje", titulo: "Mensaje" },
-    nota: (d) => (/reclamo/i.test(d.asunto || "") ? "Plazo legal de respuesta a reclamos: 15 días hábiles desde su recepción (Ley N° 20.584)." : ""),
+    textos: [
+      { campo: "mensaje", titulo: "Descripción de la situación que origina el requerimiento" },
+      { campo: "peticiones", titulo: "Peticiones concretas" },
+    ],
+    textoAlFinal: true, // primero las personas, luego el relato
+    nota: (d) =>
+      /reclamo/i.test(d.asunto || "")
+        ? "Plazo legal de respuesta a reclamos: 15 días hábiles desde su recepción (Ley N° 20.584). Si no recibe respuesta en ese plazo o no le satisface, puede presentar su reclamo ante la Superintendencia de Salud (www.supersalud.gob.cl)."
+        : "Plazo de respuesta para consultas, sugerencias, solicitudes y felicitaciones: 20 días hábiles desde su recepción (Ley N° 20.584).",
     usoInterno: ["N° de registro OIRS", "Derivado a", "Fecha de respuesta"],
     copia: {
-      titulo: "Recibimos su consulta",
+      titulo: "Recibimos su requerimiento",
       intro: (e) =>
-        `Gracias por escribirnos. Su solicitud (${e.etiqueta.toLowerCase()}) quedó registrada con el folio ${e.folio}. ` +
+        `Gracias por escribirnos. Su ${e.etiqueta.toLowerCase()} quedó registrada con el folio ${e.folio}. ` +
         "La Oficina de Informaciones, Reclamos y Sugerencias (OIRS) del Hospital de Frutillar la revisará y le responderá a este correo o por teléfono.",
     },
+    columnas: 4,
   },
   "actualizacion-datos": {
     prefijo: "ACT",
@@ -50,24 +83,29 @@ export const FORMULARIOS = {
         campos: [["solicitante_nombre", "Nombre"], ["solicitante_rut", "RUT"], ["solicitante_parentesco", "Parentesco"], ["solicitante_telefono", "Teléfono"]],
       },
       {
-        titulo: "Identificación del paciente",
+        titulo: "Identificación y previsión del paciente",
         campos: [
           ["rut", "RUT"], ["nombres", "Nombres"], ["primer_apellido", "Primer apellido"], ["segundo_apellido", "Segundo apellido"],
-          ["nombre_social", "Nombre social"], ["fecha_nacimiento", "Fecha de nacimiento", fechaNacimiento], ["sexo", "Sexo registral"],
-          ["nacionalidad", "Nacionalidad"], ["pueblo_originario", "Pueblo originario"],
+          ["nombre_social", "Nombre social"], ["fecha_nacimiento", "Fecha de nacimiento", fechaNacimiento], ["sexo", "Sexo registral"], ["nacionalidad", "Nacionalidad"],
+          ["pueblo_originario", "Pueblo originario", null, 2], ["prevision", "Previsión"], ["prais", "PRAIS", SI],
         ],
       },
       {
         titulo: "Domicilio",
-        campos: [["direccion", "Calle y número"], ["depto_block", "Depto., block o casa"], ["sector", "Villa, población o sector"], ["comuna", "Comuna"], ["zona", "Zona"], ["referencia_domicilio", "Referencia", null, true]],
+        campos: [
+          ["direccion", "Calle y número", null, 2], ["depto_block", "Depto., block o casa"], ["comuna", "Comuna"],
+          ["sector", "Villa, población o sector"], ["zona", "Zona"], ["referencia_domicilio", "Referencia", null, 2],
+        ],
       },
-      { titulo: "Contacto y previsión", campos: [["telefono_celular", "Teléfono celular"], ["telefono_alternativo", "Otro teléfono"], ["prevision", "Previsión"], ["prais", "PRAIS", SI], ["correo", "Correo electrónico"]] },
+      { titulo: "Contacto", campos: [["telefono_celular", "Teléfono celular"], ["telefono_alternativo", "Otro teléfono"], ["correo", "Correo electrónico", null, 2]] },
       { titulo: "Contacto de emergencia", campos: [["emergencia_nombre", "Nombre"], ["emergencia_parentesco", "Parentesco"], ["emergencia_telefono", "Teléfono"]] },
     ],
-    texto: { campo: "observaciones", titulo: "Observaciones" },
+    textos: [{ campo: "observaciones", titulo: "Observaciones" }],
     linea: (d) => (lista(d.datos_que_cambian).length ? ["Datos que cambiaron", lista(d.datos_que_cambian).join(" · ")] : null),
     nota: () => "",
     usoInterno: ["Actualizado en sistema por", "Fecha", "Firma"],
+    mostrarVacios: true, // la ficha muestra todos los campos, aunque vengan vacíos, para revisar el registro completo
+    declaracion: (d) => (d.declaracion ? "La persona declaró que los datos son verdaderos y autorizó su uso para actualizar el registro del paciente (Ley N° 19.628 y Ley N° 20.584)." : ""),
     copia: {
       titulo: "Recibimos su actualización de datos",
       intro: (e) =>
@@ -110,6 +148,7 @@ export function prepararEnvio(payload) {
   // Netlify puede entregar "datos_que_cambian[]" o "datos_que_cambian", como texto o lista
   const d = {};
   for (const [k, v] of Object.entries(crudo)) d[k.replace(/\[\]$/, "")] = Array.isArray(v) ? v : typeof v === "string" ? v.trim() : v;
+  if (def.derivar) def.derivar(d);
   const fecha = fechaRecepcion(payload.created_at);
   const numero = payload.number ? String(payload.number).padStart(5, "0") : String(payload.id || "").slice(-6).toUpperCase() || "—";
   const secciones = def.secciones
@@ -117,26 +156,33 @@ export function prepararEnvio(payload) {
     .map((s) => ({
       titulo: s.titulo,
       campos: s.campos
-        .map(([k, etiqueta, fmt, ancho]) => ({ etiqueta, valor: String((fmt ? fmt(d[k]) : Array.isArray(d[k]) ? d[k].join(", ") : d[k]) ?? "").trim(), ancho: !!ancho }))
-        .filter((c) => c.valor),
+        // ancho: true = fila completa; un número = cuántas columnas ocupa
+        .map(([k, etiqueta, fmt, ancho]) => ({ etiqueta, valor: String((fmt ? fmt(d[k]) : Array.isArray(d[k]) ? d[k].join(", ") : d[k]) ?? "").trim(), ancho: ancho ?? 1 }))
+        .filter((c) => c.valor || def.mostrarVacios),
     }))
-    .filter((s) => s.campos.length);
+    .filter((s) => s.campos.some((c) => c.valor));
   return {
     formulario: payload.form_name,
     titulo: def.titulo,
     unidad: def.unidad,
+    prefijo: def.prefijo,
+    // folio de respaldo (contador de Netlify); submission-created lo reemplaza por el correlativo anual
     folio: `${def.prefijo}-${fecha.anio}-${numero}`,
     fecha,
     nombre: def.nombre(d) || "Sin nombre",
     correo: def.correo(d) || "",
     etiqueta: def.etiqueta(d),
     linea: def.linea ? def.linea(d) : null,
+    lineaEnFicha: def.lineaEnFicha !== false,
     secciones,
-    texto: d[def.texto.campo] ? { titulo: def.texto.titulo, valor: String(d[def.texto.campo]) } : null,
+    textos: def.textos.filter((t) => String(d[t.campo] ?? "").trim()).map((t) => ({ titulo: t.titulo, valor: String(d[t.campo]) })),
+    tipos: def.tipos || null,
+    declaracion: def.declaracion ? def.declaracion(d) : "",
     nota: def.nota(d),
     usoInterno: def.usoInterno,
     copia: def.copia,
     columnas: def.columnas || 3,
+    textoAlFinal: !!def.textoAlFinal,
   };
 }
 
@@ -164,6 +210,7 @@ export function correoHTML(e, { sitio = "https://hospitalfrutillar.netlify.app",
   const h2 = (t) => `<p style="${F}margin:26px 0 8px;font-size:13px;font-weight:bold;color:#1a1a1a;">${esc(t)}</p>`;
   const tabla = (campos) =>
     `<table role="presentation" cellpadding="0" cellspacing="0" width="100%">${campos
+      .filter((c) => c.valor)
       .map(
         (c) => `<tr>
         <td style="${F}padding:3px 16px 3px 0;width:32%;vertical-align:top;font-size:14px;color:#6b6b6b;">${esc(c.etiqueta)}</td>
@@ -177,7 +224,7 @@ export function correoHTML(e, { sitio = "https://hospitalfrutillar.netlify.app",
   const cuerpo = [
     copia ? p(esc(e.copia.intro(e))) : p(`${esc(e.etiqueta)}, de <strong>${esc(e.nombre)}</strong>.`),
     tabla(datos.map(([etiqueta, valor]) => ({ etiqueta, valor }))),
-    e.texto ? h2(e.texto.titulo) + p(parrafos(e.texto.valor)) : "",
+    ...e.textos.map((t) => h2(t.titulo) + p(parrafos(t.valor))),
     ...e.secciones.map((s) => h2(s.titulo) + tabla(s.campos)),
     nota ? `<p style="${F}margin:24px 0 0;font-size:14px;line-height:1.5;color:#4a4a4a;">${esc(nota)}</p>` : "",
     copia
@@ -218,10 +265,10 @@ export function correoTexto(e, { copia = false, noResponder = false, contacto = 
     : [`${e.titulo.toUpperCase()} — ${e.etiqueta}`, `Folio: ${e.folio}`, `Recibido: ${e.fecha.larga}`];
   if (e.linea) out.push(`${e.linea[0]}: ${e.linea[1]}`);
   out.push("");
-  if (e.texto) out.push(`${e.texto.titulo}:`, e.texto.valor, "");
+  for (const t of e.textos) out.push(`${t.titulo}:`, t.valor, "");
   for (const s of e.secciones) {
     out.push(s.titulo.toUpperCase());
-    for (const c of s.campos) out.push(`  ${c.etiqueta}: ${c.valor}`);
+    for (const c of s.campos) if (c.valor) out.push(`  ${c.etiqueta}: ${c.valor}`);
     out.push("");
   }
   const nota = copia ? e.copia.nota || e.nota : e.nota;
@@ -232,19 +279,31 @@ export function correoTexto(e, { copia = false, noResponder = false, contacto = 
 
 // ---------- Ficha PDF ----------
 
-const NEGRO = rgb(0.1, 0.1, 0.1);
+const NEGRO = rgb(0.13, 0.13, 0.13);
 const GRIS = rgb(0.42, 0.42, 0.42);
-const LINEA = rgb(0.85, 0.85, 0.85);
+const LINEA = rgb(0.86, 0.86, 0.86);
+const BLANCO = rgb(1, 1, 1);
+const BORDE = rgb(0.6, 0.6, 0.6); // borde de las celdas y del recuadro del mensaje
+const AVISO_FONDO = rgb(1, 0.96, 0.88);
 
 /** Ficha en PDF (A4), sobria. comprobante=true: versión para quien envió el formulario (sin uso interno). */
-export async function fichaPDF(e, { logo, comprobante = false } = {}) {
+export async function fichaPDF(e, { logo, fuentes, comprobante = false } = {}) {
   const doc = await PDFDocument.create();
   doc.setTitle(`${comprobante ? "Comprobante — " : ""}${e.titulo} — ${e.folio}`);
   doc.setAuthor("Hospital de Frutillar");
   doc.setSubject(`${e.etiqueta} · ${e.nombre}`);
   doc.setCreator("Sitio web Hospital de Frutillar");
-  const reg = await doc.embedFont(StandardFonts.Helvetica);
-  const neg = await doc.embedFont(StandardFonts.HelveticaBold);
+  // gobCL (tipografía de Gobierno de Chile) si viene; si no, Helvetica
+  let reg, neg;
+  try {
+    if (!fuentes?.regular || !fuentes?.negrita) throw 0;
+    doc.registerFontkit(fontkit);
+    reg = await doc.embedFont(fuentes.regular, { subset: true });
+    neg = await doc.embedFont(fuentes.negrita, { subset: true });
+  } catch {
+    reg = await doc.embedFont(StandardFonts.Helvetica);
+    neg = await doc.embedFont(StandardFonts.HelveticaBold);
+  }
   let img = null;
   try { if (logo) img = await doc.embedPng(logo); } catch { img = null; }
 
@@ -313,33 +372,72 @@ export async function fichaPDF(e, { logo, comprobante = false } = {}) {
   // Título y datos de recepción
   for (const l of envolver(comprobante ? `Comprobante: ${e.titulo.toLowerCase()}` : e.titulo, neg, 15, ANCHO)) { texto(l, M, y, { f: neg, t: 15 }); y -= 20; }
   y -= 6;
-  const meta = [["Recibido", `${e.fecha.larga}, sitio web`], ["Tipo", e.etiqueta], ["Para", e.unidad], ...(e.linea ? [e.linea] : [])];
+  const meta = [["Recibido", `${e.fecha.larga}, sitio web`], ...(e.tipos ? [] : [["Tipo", e.etiqueta]]), ["Para", e.unidad], ...(e.linea && e.lineaEnFicha ? [e.linea] : [])];
+  // Tipo de requerimiento como en el formulario oficial: casillas, con la elegida marcada
+  if (e.tipos) {
+    texto("Tipo", M, y, { t: 10, c: GRIS });
+    const elegido = e.tipos.find((t) => new RegExp(`^${t.slice(0, 5)}`, "i").test(e.etiqueta));
+    let x = M + 110;
+    for (const t of e.tipos) {
+      const marcado = t === elegido;
+      pag.drawRectangle({ x, y: y - 1.5, width: 9, height: 9, borderColor: marcado ? NEGRO : BORDE, borderWidth: 0.8 });
+      if (marcado) {
+        pag.drawLine({ start: { x: x + 1.8, y: y + 0.3 }, end: { x: x + 7.2, y: y + 5.7 }, thickness: 1.1, color: NEGRO });
+        pag.drawLine({ start: { x: x + 1.8, y: y + 5.7 }, end: { x: x + 7.2, y: y + 0.3 }, thickness: 1.1, color: NEGRO });
+      }
+      texto(t, x + 13, y, { t: 10, f: marcado ? neg : reg, c: marcado ? NEGRO : GRIS });
+      x += 13 + ancho(t, marcado ? neg : reg, 10) + 16;
+    }
+    y -= 16;
+  }
   for (const [k, v] of meta) {
     const lineas = envolver(v, reg, 10, ANCHO - 110);
     texto(k, M, y, { t: 10, c: GRIS });
     lineas.forEach((l, i) => texto(l, M + 110, y - i * 14, { t: 10 }));
     y -= 14 * lineas.length + 2;
   }
-  y -= 14;
+  y -= 10;
+
+  // Aviso (p. ej. plazo legal de reclamos): recuadro destacado bajo los datos de recepción
+  const nota = comprobante ? e.copia?.nota || e.nota : e.nota;
+  if (nota) {
+    const lineas = envolver(nota, reg, 9.5, ANCHO - 24);
+    const alto = lineas.length * 13 + 14;
+    pag.drawRectangle({ x: M, y: y - alto + 10, width: ANCHO, height: alto, color: AVISO_FONDO });
+    lineas.forEach((l, i) => texto(l, M + 12, y - 3 - i * 13, { t: 9.5 }));
+    y -= alto + 14;
+  } else y -= 4;
 
   const titulo = (t) => {
     asegurar(40);
     texto(t, M, y, { f: neg, t: 10.5 });
-    y -= 7;
+    y -= 6;
     regla(y);
-    y -= 16;
+    y -= 9;
   };
 
-  // Mensaje u observaciones, en texto corrido
-  if (e.texto) {
-    titulo(e.texto.titulo);
-    for (const l of envolver(e.texto.valor, reg, 10.5, ANCHO)) {
-      asegurar(15);
-      texto(l, M, y, { t: 10.5 });
-      y -= 15;
+  // Mensaje u observaciones: dentro de un recuadro gris con franja azul, para que no quede como texto suelto.
+  // Si no cabe en la página, el recuadro se corta y sigue en la siguiente.
+  const mensaje = () => e.textos.forEach(bloqueTexto);
+  function bloqueTexto(tx) {
+    titulo(tx.titulo);
+    y += 4;
+    const PAD = 10, LH = 15;
+    let pendientes = envolver(tx.valor, reg, 10.5, ANCHO - 2 * PAD);
+    while (pendientes.length) {
+      if (y - (PAD * 2 + LH) < FONDO) nuevaPagina(false);
+      const caben = Math.max(1, Math.floor((y - FONDO - 2 * PAD) / LH));
+      const trozo = pendientes.slice(0, caben);
+      pendientes = pendientes.slice(caben);
+      const alto = trozo.length * LH + 2 * PAD - 4;
+      pag.drawRectangle({ x: M, y: y - alto, width: ANCHO, height: alto, color: BLANCO, borderColor: BORDE, borderWidth: 0.75 });
+      trozo.forEach((l, i) => texto(l, M + PAD, y - PAD - 7 - i * LH, { t: 10.5 }));
+      y -= alto;
+      if (pendientes.length) nuevaPagina(false);
     }
-    y -= 14;
+    y -= 16;
   }
+  if (!e.textoAlFinal) mensaje();
 
   // Secciones: etiqueta arriba, valor abajo, en columnas
   const N = e.columnas, GAP = 18;
@@ -348,36 +446,53 @@ export async function fichaPDF(e, { logo, comprobante = false } = {}) {
     titulo(s.titulo);
     const campos = [...s.campos];
     while (campos.length) {
+      // arma la fila según cuántas columnas ocupa cada dato
+      const span = (c) => (c.ancho === true ? N : Math.min(N, Number(c.ancho) || 1));
       const fila = [];
-      if (campos[0].ancho) fila.push(campos.shift());
-      else while (fila.length < N && campos.length && !campos[0].ancho) fila.push(campos.shift());
-      const w = fila[0].ancho ? ANCHO : COL;
-      const bloques = fila.map((c) => envolver(c.valor, reg, 10, w));
-      const alto = 12 + Math.max(...bloques.map((b) => b.length)) * 13;
+      let usadas = 0;
+      while (campos.length && usadas + span(campos[0]) <= N) { usadas += span(campos[0]); fila.push(campos.shift()); }
+      if (!fila.length) fila.push(campos.shift());
+      const anchoDe = (c) => span(c) * COL + (span(c) - 1) * GAP;
+      const xs = [];
+      fila.reduce((col, c) => (xs.push(M + col * (COL + GAP)), col + span(c)), 0);
+      const P = 7, LH = 12, T = 9.5; // relleno lateral, interlineado y tamaño del dato
+      const bloques = fila.map((c) => envolver(c.valor, reg, T, anchoDe(c) - 2 * P));
+      const nl = Math.max(...bloques.map((b) => b.length));
+      const caja = nl * LH + 10;
+      const alto = 5 + caja; // la etiqueta va sobre el borde superior (estilo campo de formulario)
       asegurar(alto);
       fila.forEach((c, i) => {
-        const x = M + i * (COL + GAP);
-        texto(c.etiqueta, x, y, { t: 8, c: GRIS });
-        bloques[i].forEach((l, j) => texto(l, x, y - 12 - j * 13, { t: 10 }));
+        const x = xs[i], w = anchoDe(c);
+        const techo = y - 5;
+        pag.drawRectangle({ x, y: techo - caja, width: w, height: caja, color: BLANCO, borderColor: BORDE, borderWidth: 0.75 });
+        // etiqueta "cortando" el borde: un fondo blanco detrás del texto
+        const et = ancho(c.etiqueta, reg, 8);
+        pag.drawRectangle({ x: x + 7, y: techo - 2, width: et + 6, height: 4, color: BLANCO });
+        texto(c.etiqueta, x + 10, techo - 2.5, { t: 8, c: GRIS });
+        // dato centrado en lo vertical, alineado a la izquierda
+        const cap = T * 0.7;
+        const yIni = techo - caja / 2 + ((bloques[i].length - 1) * LH) / 2 - cap / 2 - 1;
+        bloques[i].forEach((l, j) => texto(l, x + P, yIni - j * LH, { t: T }));
       });
-      y -= alto + 8;
+      y -= alto + 7;
     }
-    y -= 8;
+    y -= 11;
   }
 
-  const nota = comprobante ? e.copia?.nota || e.nota : e.nota;
-  if (nota) {
-    const lineas = envolver(nota, reg, 9, ANCHO);
-    asegurar(lineas.length * 12 + 8);
-    lineas.forEach((l) => { texto(l, M, y, { t: 9, c: GRIS }); y -= 12; });
-    y -= 14;
+  if (e.textoAlFinal) mensaje();
+
+  if (e.declaracion) {
+    const lineas = envolver(e.declaracion, reg, 8.5, ANCHO);
+    asegurar(lineas.length * 11 + 6);
+    lineas.forEach((l) => { texto(l, M, y, { t: 8.5, c: GRIS }); y -= 11; });
+    y -= 8;
   }
 
   // Uso interno: líneas para completar a mano (el comprobante no lo lleva)
   if (!comprobante) {
-    asegurar(56);
+    asegurar(38);
     texto(`Uso interno ${e.unidad}`, M, y, { f: neg, t: 9, c: GRIS });
-    y -= 30;
+    y -= 24;
     const colI = (ANCHO - GAP * (e.usoInterno.length - 1)) / e.usoInterno.length;
     e.usoInterno.forEach((c, i) => {
       const x = M + i * (colI + GAP);
