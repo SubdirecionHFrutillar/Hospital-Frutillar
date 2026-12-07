@@ -2,6 +2,7 @@
 // correo con el diseño del hospital (HTML + texto) y ficha en PDF para imprimir o archivar.
 // La usa la función submission-created, que Netlify ejecuta con cada envío verificado (no spam).
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
+import fontkit from "@pdf-lib/fontkit";
 
 // ---------- Definición de cada formulario ----------
 
@@ -235,24 +236,33 @@ export function correoTexto(e, { copia = false, noResponder = false, contacto = 
 
 // ---------- Ficha PDF ----------
 
-const NEGRO = rgb(0.1, 0.1, 0.1);
-const GRIS = rgb(0.42, 0.42, 0.42);
-const LINEA = rgb(0.85, 0.85, 0.85);
+const NEGRO = rgb(0.09, 0.17, 0.29); // azul marino oscuro: armoniza con los fondos azul claro
+const GRIS = rgb(0.4, 0.46, 0.55); // gris azulado para etiquetas
+const LINEA = rgb(0.84, 0.87, 0.91);
 const SUAVE = rgb(0.93, 0.955, 0.985); // azul claro: recuadro del mensaje
 const CELDA = rgb(0.955, 0.965, 0.98); // fondo de cada dato
-const CELDA_BORDE = rgb(0.82, 0.86, 0.92);
+const CELDA_BORDE = rgb(0.83, 0.87, 0.93);
 const AVISO_FONDO = rgb(1, 0.96, 0.88);
 const AVISO_BORDE = rgb(0.85, 0.55, 0.1);
 
 /** Ficha en PDF (A4), sobria. comprobante=true: versión para quien envió el formulario (sin uso interno). */
-export async function fichaPDF(e, { logo, comprobante = false } = {}) {
+export async function fichaPDF(e, { logo, fuentes, comprobante = false } = {}) {
   const doc = await PDFDocument.create();
   doc.setTitle(`${comprobante ? "Comprobante — " : ""}${e.titulo} — ${e.folio}`);
   doc.setAuthor("Hospital de Frutillar");
   doc.setSubject(`${e.etiqueta} · ${e.nombre}`);
   doc.setCreator("Sitio web Hospital de Frutillar");
-  const reg = await doc.embedFont(StandardFonts.Helvetica);
-  const neg = await doc.embedFont(StandardFonts.HelveticaBold);
+  // gobCL (tipografía de Gobierno de Chile) si viene; si no, Helvetica
+  let reg, neg;
+  try {
+    if (!fuentes?.regular || !fuentes?.negrita) throw 0;
+    doc.registerFontkit(fontkit);
+    reg = await doc.embedFont(fuentes.regular, { subset: true });
+    neg = await doc.embedFont(fuentes.negrita, { subset: true });
+  } catch {
+    reg = await doc.embedFont(StandardFonts.Helvetica);
+    neg = await doc.embedFont(StandardFonts.HelveticaBold);
+  }
   let img = null;
   try { if (logo) img = await doc.embedPng(logo); } catch { img = null; }
 
@@ -383,17 +393,20 @@ export async function fichaPDF(e, { logo, comprobante = false } = {}) {
       if (campos[0].ancho) fila.push(campos.shift());
       else while (fila.length < N && campos.length && !campos[0].ancho) fila.push(campos.shift());
       const w = fila[0].ancho ? ANCHO : COL;
-      const P = 5; // relleno interior de la celda
-      const bloques = fila.map((c) => envolver(c.valor, reg, 9.5, w - 2 * P));
+      const P = 6, LH = 12, T = 9.5; // relleno, interlineado y tamaño del dato
+      const bloques = fila.map((c) => envolver(c.valor, reg, T, w - 2 * P));
       const nl = Math.max(...bloques.map((b) => b.length));
-      const caja = nl * 12 + 2 * P - 1;
+      const caja = nl * LH + 2 * P;
       const alto = 10 + caja;
       asegurar(alto);
       fila.forEach((c, i) => {
         const x = M + i * (COL + GAP);
         texto(c.etiqueta, x, y, { t: 8, c: GRIS });
         pag.drawRectangle({ x, y: y - 4 - caja, width: w, height: caja, color: CELDA, borderColor: CELDA_BORDE, borderWidth: 0.5 });
-        bloques[i].forEach((l, j) => texto(l, x + P, y - 4 - P - 7.5 - j * 12, { t: 9.5 }));
+        // dato centrado en su celda, en lo horizontal y en lo vertical
+        const cap = T * 0.7; // altura aproximada de mayúsculas
+        const yIni = y - 4 - caja / 2 + ((bloques[i].length - 1) * LH) / 2 - cap / 2;
+        bloques[i].forEach((l, j) => texto(l, x + (w - ancho(l, reg, T)) / 2, yIni - j * LH, { t: T }));
       });
       y -= alto + 8;
     }

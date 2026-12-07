@@ -23,7 +23,7 @@ const correoValido = (c) => /^[^@\s<>,;"()\\]+@[^@\s<>,;"()\\]+\.[^@\s<>,;"()\\]
 // Un asunto nunca debe tener saltos de línea (los agregaría quien llena el formulario)
 const unaLinea = (t) => String(t).replace(/[\r\n\t]+/g, " ").slice(0, 200);
 
-export async function enviarFicha(payload, { transporte, sitio = env("URL") || "https://hospitalfrutillar.netlify.app", logo } = {}) {
+export async function enviarFicha(payload, { transporte, sitio = env("URL") || "https://hospitalfrutillar.netlify.app", logo, fuentes } = {}) {
   const e = prepararEnvio(payload);
   if (!e) return { omitido: `formulario desconocido: ${payload?.form_name}` };
 
@@ -35,7 +35,17 @@ export async function enviarFicha(payload, { transporte, sitio = env("URL") || "
       logo = null;
     }
   }
-  const pdf = await fichaPDF(e, { logo });
+  // Tipografía institucional gobCL (la misma del sitio); si no se puede descargar, el PDF usa Helvetica.
+  if (fuentes === undefined) {
+    try {
+      const bajar = async (n) => { const r = await fetch(`${sitio}/assets/fonts/pdf/${n}`); return r.ok ? new Uint8Array(await r.arrayBuffer()) : null; };
+      const [regular, negrita] = await Promise.all([bajar("gobcl-400.ttf"), bajar("gobcl-700.ttf")]);
+      fuentes = regular && negrita ? { regular, negrita } : null;
+    } catch {
+      fuentes = null;
+    }
+  }
+  const pdf = await fichaPDF(e, { logo, fuentes });
 
   transporte ??= env("SMTP_HOST")
     ? nodemailer.createTransport({
@@ -63,7 +73,7 @@ export async function enviarFicha(payload, { transporte, sitio = env("URL") || "
   // Confirmación a quien completó el formulario, con su comprobante (sin recuadro de uso interno)
   if (correoValido(e.correo) && env("COPIA_AL_REMITENTE").toLowerCase() !== "no") {
     try {
-      const comprobante = await fichaPDF(e, { logo, comprobante: true });
+      const comprobante = await fichaPDF(e, { logo, fuentes, comprobante: true });
       const noResponder = /^(si|sí|true|1)$/i.test(env("COPIA_NO_RESPONDER"));
       const opciones = { copia: true, noResponder, contacto: env("CORREO_PARA_SEGUIMIENTO") };
       const copia = await transporte.sendMail({
