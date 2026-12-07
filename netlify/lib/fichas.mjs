@@ -27,6 +27,7 @@ export const FORMULARIOS = {
       { titulo: "Quien escribe", campos: [["nombre", "Nombre"], ["rut", "RUT"], ["email", "Correo electrónico"], ["telefono", "Teléfono"]] },
     ],
     texto: { campo: "mensaje", titulo: "Mensaje" },
+    columnas: 4,
     nota: (d) => (/reclamo/i.test(d.asunto || "") ? "Plazo legal de respuesta a reclamos: 15 días hábiles desde su recepción (Ley N° 20.584)." : ""),
     usoInterno: ["N° de registro OIRS", "Derivado a", "Fecha de respuesta"],
     copia: {
@@ -235,6 +236,10 @@ export function correoTexto(e, { copia = false, noResponder = false, contacto = 
 const NEGRO = rgb(0.1, 0.1, 0.1);
 const GRIS = rgb(0.42, 0.42, 0.42);
 const LINEA = rgb(0.85, 0.85, 0.85);
+const SUAVE = rgb(0.96, 0.965, 0.97); // fondo del recuadro del mensaje
+const ACENTO = rgb(0.0, 0.32, 0.6); // franja lateral (azul institucional)
+const AVISO_FONDO = rgb(1, 0.96, 0.88);
+const AVISO_BORDE = rgb(0.85, 0.55, 0.1);
 
 /** Ficha en PDF (A4), sobria. comprobante=true: versión para quien envió el formulario (sin uso interno). */
 export async function fichaPDF(e, { logo, comprobante = false } = {}) {
@@ -320,7 +325,18 @@ export async function fichaPDF(e, { logo, comprobante = false } = {}) {
     lineas.forEach((l, i) => texto(l, M + 110, y - i * 14, { t: 10 }));
     y -= 14 * lineas.length + 2;
   }
-  y -= 14;
+  y -= 10;
+
+  // Aviso (p. ej. plazo legal de reclamos): recuadro destacado bajo los datos de recepción
+  const nota = comprobante ? e.copia?.nota || e.nota : e.nota;
+  if (nota) {
+    const lineas = envolver(nota, reg, 9.5, ANCHO - 24);
+    const alto = lineas.length * 13 + 14;
+    pag.drawRectangle({ x: M, y: y - alto + 10, width: ANCHO, height: alto, color: AVISO_FONDO });
+    pag.drawRectangle({ x: M, y: y - alto + 10, width: 3, height: alto, color: AVISO_BORDE });
+    lineas.forEach((l, i) => texto(l, M + 14, y - 3 - i * 13, { t: 9.5 }));
+    y -= alto + 14;
+  } else y -= 4;
 
   const titulo = (t) => {
     asegurar(40);
@@ -330,15 +346,26 @@ export async function fichaPDF(e, { logo, comprobante = false } = {}) {
     y -= 16;
   };
 
-  // Mensaje u observaciones, en texto corrido
+  // Mensaje u observaciones: dentro de un recuadro gris con franja azul, para que no quede como texto suelto.
+  // Si no cabe en la página, el recuadro se corta y sigue en la siguiente.
   if (e.texto) {
     titulo(e.texto.titulo);
-    for (const l of envolver(e.texto.valor, reg, 10.5, ANCHO)) {
-      asegurar(15);
-      texto(l, M, y, { t: 10.5 });
-      y -= 15;
+    y += 4;
+    const PAD = 12, LH = 15;
+    let pendientes = envolver(e.texto.valor, reg, 10.5, ANCHO - 2 * PAD - 3);
+    while (pendientes.length) {
+      if (y - (PAD * 2 + LH) < FONDO) nuevaPagina(false);
+      const caben = Math.max(1, Math.floor((y - FONDO - 2 * PAD) / LH));
+      const trozo = pendientes.slice(0, caben);
+      pendientes = pendientes.slice(caben);
+      const alto = trozo.length * LH + 2 * PAD - 4;
+      pag.drawRectangle({ x: M, y: y - alto, width: ANCHO, height: alto, color: SUAVE });
+      pag.drawRectangle({ x: M, y: y - alto, width: 3, height: alto, color: ACENTO });
+      trozo.forEach((l, i) => texto(l, M + PAD + 3, y - PAD - 7 - i * LH, { t: 10.5 }));
+      y -= alto;
+      if (pendientes.length) nuevaPagina(false);
     }
-    y -= 14;
+    y -= 22;
   }
 
   // Secciones: etiqueta arriba, valor abajo, en columnas
@@ -363,14 +390,6 @@ export async function fichaPDF(e, { logo, comprobante = false } = {}) {
       y -= alto + 8;
     }
     y -= 8;
-  }
-
-  const nota = comprobante ? e.copia?.nota || e.nota : e.nota;
-  if (nota) {
-    const lineas = envolver(nota, reg, 9, ANCHO);
-    asegurar(lineas.length * 12 + 8);
-    lineas.forEach((l) => { texto(l, M, y, { t: 9, c: GRIS }); y -= 12; });
-    y -= 14;
   }
 
   // Uso interno: líneas para completar a mano (el comprobante no lo lleva)
