@@ -55,6 +55,16 @@ test("Intranet: publicar con adjunto, listar, ver, descargar y permisos", async 
   r = await archivos(req("/api/intranet/archivos", { metodo: "POST", cookie: cEditor, headers: { "content-type": "text/html", "x-nombre": "x.html" }, cuerpo: "<script>" }), { params: {} });
   assert.equal(r.status, 415);
 
+  // Un PDF con algunos bytes antes de la firma (permitido por la norma) se acepta
+  r = await archivos(req("/api/intranet/archivos", { metodo: "POST", cookie: cEditor, headers: { "content-type": "application/pdf", "x-nombre": "escaneado.pdf" }, cuerpo: new Uint8Array([0xef, 0xbb, 0xbf, 37, 80, 68, 70, 45]) }), { params: {} });
+  assert.equal(r.status, 201);
+
+  // Contenido disfrazado: HTML declarado como PDF o como imagen se rechaza
+  for (const tipo of ["application/pdf", "image/png", "image/jpeg"]) {
+    r = await archivos(req("/api/intranet/archivos", { metodo: "POST", cookie: cEditor, headers: { "content-type": tipo, "x-nombre": "x" }, cuerpo: "<html><script>alert(1)</script>" }), { params: {} });
+    assert.equal(r.status, 415, `HTML disfrazado de ${tipo}`);
+  }
+
   // Editor sube PDF y publica
   r = await archivos(req("/api/intranet/archivos", { metodo: "POST", cookie: cEditor, headers: { "content-type": "application/pdf", "x-nombre": encodeURIComponent("Menú octubre.pdf") }, cuerpo: new Uint8Array([37, 80, 68, 70, 45]) }), { params: {} });
   assert.equal(r.status, 201);
@@ -135,7 +145,7 @@ test("Noticias del sitio: solo Comunicaciones/Admin publican; API pública y arc
     assert.equal((await noticias(req("/api/noticias", { metodo: "POST", cookie: ck, datos: { titulo: "x", resumen: "y" } }), { params: {} })).status, 403);
   }
   // Comunicaciones sube imagen y publica
-  let r = await narch(req("/api/noticias-archivos", { metodo: "POST", cookie: c, headers: { "content-type": "image/png", "x-nombre": "foto.png" }, cuerpo: new Uint8Array([137, 80, 78, 71]) }), { params: {} });
+  let r = await narch(req("/api/noticias-archivos", { metodo: "POST", cookie: c, headers: { "content-type": "image/png", "x-nombre": "foto.png" }, cuerpo: new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]) }), { params: {} });
   assert.equal(r.status, 201);
   const foto = (await r.json()).archivo;
   r = await noticias(req("/api/noticias", { metodo: "POST", cookie: c, datos: { titulo: "Llega nueva ambulancia a la base SAMU", resumen: "La base SAMU Frutillar recibe una ambulancia de alta tecnología.", categoria: "Institucional", cuerpo: "Texto", destacada: true, adjuntos: [foto.id] } }), { params: {} });
@@ -184,6 +194,7 @@ test("Archivos grandes: subida por partes y descarga completa", async () => {
   let r;
   for (let i = 0; i < total; i++) {
     const parte = new Uint8Array(i === total - 1 ? 1000 : tam).fill(65 + i);
+    if (i === 0) parte.set([37, 80, 68, 70, 45]); // el archivo empieza con la firma de un PDF ("%PDF-")
     r = await archivos(req("/api/intranet/archivos", { metodo: "POST", cookie: cEditor, headers: { "content-type": "application/pdf", "x-nombre": "Boletin.pdf", "x-subida": subida, "x-parte": String(i), "x-partes": String(total) }, cuerpo: parte }), { params: {} });
     assert.equal(r.status, i < total - 1 ? 202 : 201);
   }
@@ -192,7 +203,8 @@ test("Archivos grandes: subida por partes y descarga completa", async () => {
   r = await archivos(req(`/api/intranet/archivos/${a.id}`, { cookie: cFunc }), { params: { id: a.id } });
   const bytes = new Uint8Array(await r.arrayBuffer());
   assert.equal(bytes.length, 2 * tam + 1000);
-  assert.equal(bytes[0], 65);
+  assert.equal(bytes[0], 37);
+  assert.equal(bytes[10], 65);
   assert.equal(bytes[tam], 66);
   assert.equal(bytes.at(-1), 67);
   // Parte inválida
@@ -206,6 +218,7 @@ test("Archivos grandes: subida por partes y descarga completa", async () => {
 test("Miniaturas de imágenes: solo editores las suben; el listado las usa y cae al original si faltan", async () => {
   const { cEditor, cFunc } = await preparar();
   const foto = new Uint8Array(2000).fill(7);
+  foto.set([255, 216, 255]); // firma JPEG
   let r = await archivos(req("/api/intranet/archivos", { metodo: "POST", cookie: cEditor, headers: { "content-type": "image/jpeg", "x-nombre": "foto.jpg" }, cuerpo: foto }), { params: {} });
   const { archivo } = await r.json();
   const p = { id: archivo.id };
@@ -213,6 +226,7 @@ test("Miniaturas de imágenes: solo editores las suben; el listado las usa y cae
   // Sin miniatura: ?tam=min entrega el original con caché corta
   r = await archivos(req(`/api/intranet/archivos/${archivo.id}?tam=min`, { cookie: cFunc }), { params: p });
   assert.equal(r.status, 200);
+  assert.match(r.headers.get("content-security-policy") || "", /sandbox/, "las imágenes se entregan sin poder ejecutar nada");
   assert.equal((await r.arrayBuffer()).byteLength, 2000);
   assert.match(r.headers.get("cache-control"), /max-age=3600/);
 
@@ -221,7 +235,8 @@ test("Miniaturas de imágenes: solo editores las suben; el listado las usa y cae
   assert.equal((await mini(cFunc, "image/webp", new Uint8Array(10))).status, 403);
   assert.equal((await mini(cEditor, "image/png", new Uint8Array(10))).status, 415);
   assert.equal((await mini(cEditor, "image/webp", new Uint8Array(400 * 1024))).status, 413);
-  assert.equal((await mini(cEditor, "image/webp", new Uint8Array(300))).status, 201);
+  assert.equal((await mini(cEditor, "image/webp", new Uint8Array(300))).status, 404, "contenido que no es WebP");
+  assert.equal((await mini(cEditor, "image/webp", Object.assign(new Uint8Array(300), { 0: 82, 1: 73, 2: 70, 3: 70, 8: 87, 9: 69, 10: 66, 11: 80 }))).status, 201);
 
   r = await archivos(req(`/api/intranet/archivos/${archivo.id}?tam=min`, { cookie: cFunc }), { params: p });
   assert.equal((await r.arrayBuffer()).byteLength, 300);
@@ -232,7 +247,7 @@ test("Miniaturas de imágenes: solo editores las suben; el listado las usa y cae
   r = await archivos(req("/api/intranet/archivos", { metodo: "POST", cookie: cEditor, headers: { "content-type": "application/pdf", "x-nombre": "a.pdf" }, cuerpo: new Uint8Array([37, 80, 68, 70]) }), { params: {} });
   const pdf = (await r.json()).archivo;
   // Un PDF sí acepta miniatura (su primera página, para la vista previa del muro)
-  r = await archivos(req(`/api/intranet/archivos/${pdf.id}/miniatura`, { metodo: "POST", cookie: cEditor, headers: { "content-type": "image/webp" }, cuerpo: new Uint8Array(10) }), { params: { id: pdf.id, accion: "miniatura" } });
+  r = await archivos(req(`/api/intranet/archivos/${pdf.id}/miniatura`, { metodo: "POST", cookie: cEditor, headers: { "content-type": "image/webp" }, cuerpo: Object.assign(new Uint8Array(16), { 0: 82, 1: 73, 2: 70, 3: 70, 8: 87, 9: 69, 10: 66, 11: 80 }) }), { params: { id: pdf.id, accion: "miniatura" } });
   assert.equal(r.status, 201);
   r = await archivos(req(`/api/intranet/archivos/${pdf.id}?tam=min`, { cookie: cEditor }), { params: { id: pdf.id } });
   assert.equal(r.headers.get("content-type"), "image/webp");

@@ -21,6 +21,31 @@ export const TIPOS_PERMITIDOS = {
   "application/vnd.openxmlformats-officedocument.presentationml.presentation": "pptx",
 };
 
+/**
+ * ¿Los primeros bytes del archivo corresponden al tipo declarado? El navegador informa el tipo,
+ * pero quien sube podría mentir; esto revisa la "firma" real (PDF, imágenes, Office nuevo = ZIP, Office antiguo = OLE).
+ */
+export function contenidoCoincide(tipo, datos) {
+  const todo = datos instanceof Uint8Array ? datos : new Uint8Array(datos);
+  const b = todo.subarray(0, 16);
+  const empieza = (...bytes) => bytes.every((x, i) => b[i] === x);
+  const ascii = (txt, desde = 0) => [...txt].every((c, i) => b[desde + i] === c.charCodeAt(0));
+  const ext = TIPOS_PERMITIDOS[tipo];
+  if (ext === "pdf") {
+    // La norma permite algunos bytes antes de "%PDF" (dentro del primer kilobyte)
+    const inicio = String.fromCharCode(...todo.subarray(0, 1024));
+    return inicio.includes("%PDF");
+  }
+  if (ext === "jpg") return empieza(0xff, 0xd8, 0xff);
+  if (ext === "png") return empieza(0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a);
+  if (ext === "gif") return ascii("GIF87a") || ascii("GIF89a");
+  if (ext === "webp") return ascii("RIFF") && ascii("WEBP", 8);
+  if (ext === "docx" || ext === "xlsx" || ext === "pptx") return empieza(0x50, 0x4b, 0x03, 0x04);
+  if (ext === "doc" || ext === "xls" || ext === "ppt") return empieza(0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1);
+  return false;
+}
+const NO_COINCIDE = { status: 415, cuerpo: { error: "El contenido del archivo no corresponde a su tipo. Vuelva a guardarlo o expórtelo de nuevo e intente otra vez." } };
+
 export const nuevoId = () => randomUUID().replace(/-/g, "").slice(0, 16);
 export const esId = (id) => typeof id === "string" && /^[a-f0-9]{16}$/.test(id);
 export const texto = (v, max) => (typeof v === "string" ? v.trim().slice(0, max) : "");
@@ -73,6 +98,7 @@ export function repoArchivos(nombreAlmacen) {
       const st = await almacen();
       const m = (await st.getMetadata(`archivos/${id}`))?.metadata;
       if (!m || !(m.tipo?.startsWith("image/") || m.tipo === "application/pdf")) return false; // PDF: primera página como imagen
+      if (!contenidoCoincide(tipo, datos)) return false;
       await st.set(`miniaturas/${id}`, datos, { metadata: { nombre: m.nombre, tipo, tamano: datos.byteLength } });
       return true;
     },
@@ -94,6 +120,8 @@ export function repoArchivos(nombreAlmacen) {
         tamano += m.metadata.tamano || 0;
       }
       if (tamano > MAX_ARCHIVO_PARTES_MB * 1024 * 1024) return null;
+      const inicio = await st.get(`partes/${subida}/0`, { type: "arrayBuffer" });
+      if (!inicio || !contenidoCoincide(tipo, inicio)) return null;
       const id = nuevoId();
       const metadata = {
         nombre: texto(nombre, 200).replace(/[\\/\r\n"]/g, "_") || "archivo",
@@ -131,6 +159,7 @@ export async function recibirArchivo(req, repo, subidoPor) {
   const subida = req.headers.get("x-subida");
   if (!subida) {
     if (datos.byteLength > MAX_ARCHIVO_MB * 1024 * 1024) return { status: 413, cuerpo: { error: `El archivo supera los ${MAX_ARCHIVO_MB} MB.` } };
+    if (!contenidoCoincide(tipo, datos)) return NO_COINCIDE;
     return { status: 201, cuerpo: { archivo: await repo.guardar({ datos, nombre, tipo, subidoPor }) } };
   }
   const parte = Number(req.headers.get("x-parte"));
@@ -140,6 +169,7 @@ export async function recibirArchivo(req, repo, subidoPor) {
     return { status: 400, cuerpo: { error: "Subida por partes inválida." } };
   }
   if (datos.byteLength > MAX_PARTE_MB * 1024 * 1024) return { status: 413, cuerpo: { error: "Parte demasiado grande." } };
+  if (parte === 0 && !contenidoCoincide(tipo, datos)) return NO_COINCIDE; // la firma está al comienzo del archivo
   await repo.guardarParte({ subida, parte, datos });
   if (parte < total - 1) return { status: 202, cuerpo: { parte } };
   const archivo = await repo.finalizar({ subida, total, nombre, tipo, subidoPor });
@@ -160,6 +190,8 @@ export function respuestaArchivo(r, cache) {
       "content-type": tipo,
       "content-disposition": `${enLinea ? "inline" : "attachment"}; filename*=UTF-8''${encodeURIComponent(nombre)}`,
       "x-content-type-options": "nosniff",
+      // Aunque alguien lograra subir algo dañino, el navegador no ejecuta nada de lo que se entrega aquí
+      ...(tipo === "application/pdf" ? {} : { "content-security-policy": "default-src 'none'; sandbox" }),
       ...cache,
     },
   });

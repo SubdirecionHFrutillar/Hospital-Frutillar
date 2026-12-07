@@ -19,7 +19,9 @@ import { prepararEnvio, asunto, asuntoCopia, correoHTML, correoTexto, fichaPDF }
 const DESTINO_POR_DEFECTO = "pablo.merino@ssdr.gob.cl";
 const POR_FORMULARIO = { contacto: "CORREO_CONTACTO", "actualizacion-datos": "CORREO_ACTUALIZACION" };
 const env = (k) => process.env[k] || "";
-const correoValido = (c) => /^[^@\s<>]+@[^@\s<>]+\.[^@\s<>]+$/.test(c || "");
+const correoValido = (c) => /^[^@\s<>,;"()\\]+@[^@\s<>,;"()\\]+\.[^@\s<>,;"()\\]+$/.test(c || "") && String(c).length <= 120;
+// Un asunto nunca debe tener saltos de línea (los agregaría quien llena el formulario)
+const unaLinea = (t) => String(t).replace(/[\r\n\t]+/g, " ").slice(0, 200);
 
 export async function enviarFicha(payload, { transporte, sitio = env("URL") || "https://hospitalfrutillar.netlify.app", logo } = {}) {
   const e = prepararEnvio(payload);
@@ -50,8 +52,8 @@ export async function enviarFicha(payload, { transporte, sitio = env("URL") || "
   const info = await transporte.sendMail({
     from: remitente,
     to: para,
-    replyTo: e.correo || undefined,
-    subject: asunto(e),
+    replyTo: correoValido(e.correo) ? e.correo : undefined, // solo una dirección bien formada
+    subject: unaLinea(asunto(e)),
     text: correoTexto(e),
     html: correoHTML(e, { sitio }),
     attachments: [{ filename: `${e.folio}.pdf`, content: Buffer.from(pdf), contentType: "application/pdf" }],
@@ -68,7 +70,7 @@ export async function enviarFicha(payload, { transporte, sitio = env("URL") || "
         from: remitente,
         to: e.correo,
         replyTo: noResponder ? undefined : env("CORREO_RESPONDER_A") || para,
-        subject: asuntoCopia(e),
+        subject: unaLinea(asuntoCopia(e)),
         text: correoTexto(e, opciones),
         html: correoHTML(e, { sitio, ...opciones }),
         attachments: [{ filename: `${e.folio}.pdf`, content: Buffer.from(comprobante), contentType: "application/pdf" }],

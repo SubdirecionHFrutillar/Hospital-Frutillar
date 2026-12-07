@@ -3,3 +3,9 @@ _site/
 
 # Espacio de trabajo local de Claude (no publicar ni compilar)
 .superpowers/
+
+# Variables de entorno y claves: nunca al repositorio (se configuran en Netlify)
+.env
+.env.*
+*.pem
+*.key
