@@ -6,7 +6,14 @@ import { manejador, leerJSON, json, error, env } from "../lib/http.mjs";
 
 const INVALIDO = "RUT o contraseña incorrectos.";
 
-export default manejador(["POST"], async (req) => {
+export default manejador(["POST"], async (req, ctx) => {
+  const ip = ctx?.ip || null; // dirección del visitante (la entrega Netlify)
+  const ipHasta = await U.ipBloqueada(ip);
+  if (ipHasta) {
+    const min = Math.ceil((ipHasta - Date.now()) / 60000);
+    return error(`Demasiados intentos fallidos desde esta conexión. Intente nuevamente en ${min} minuto(s).`, 429);
+  }
+
   const { rut: rutIn, clave } = await leerJSON(req);
   const rut = normalizarRut(rutIn);
   if (!rut || typeof clave !== "string" || !clave) {
@@ -22,6 +29,7 @@ export default manejador(["POST"], async (req) => {
   const u = await U.obtener(rut);
   const ok = u ? await U.verificarClave(clave, u.hash) : (await U.gastarTiempo(clave), false);
   if (!ok || !u.activo) {
+    await U.registrarFalloIp(ip);
     const i = await U.registrarFallo(rut);
     if (i.bloqueadoHasta) return error(`Demasiados intentos fallidos. Cuenta bloqueada por ${U.BLOQUEO_MIN} minutos.`, 429);
     return error(INVALIDO, 401);

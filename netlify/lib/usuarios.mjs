@@ -2,7 +2,7 @@
 // No requiere base de datos externa. Claves:
 //   usuarios/<rut>   → { rut, nombre, cargo, rol, activo, hash, sv, debeCambiarClave, ... }
 //   intentos/<rut>   → { fallos, bloqueadoHasta }
-import { scrypt as scryptCb, randomBytes, timingSafeEqual, randomInt } from "node:crypto";
+import { scrypt as scryptCb, randomBytes, timingSafeEqual, randomInt, createHash } from "node:crypto";
 import { promisify } from "node:util";
 import { abrirAlmacen, _reiniciarAlmacenesPrueba } from "./almacen.mjs";
 
@@ -16,6 +16,8 @@ export const PUEDEN_PUBLICAR = ["editor", "comunicaciones", "admin"];
 export const PUEDEN_PUBLICAR_SITIO = ["comunicaciones", "admin"];
 export const MAX_FALLOS = 5;
 export const BLOQUEO_MIN = 15;
+/** Intentos fallidos permitidos desde una misma dirección IP (sumando todos los RUT) antes de bloquearla. */
+export const MAX_FALLOS_IP = 40; // holgado: en el hospital muchos equipos comparten una misma IP de salida
 /** Horas que dura una clave inicial o temporal antes de vencer si no se ha cambiado. */
 export const VIGENCIA_TEMPORAL_HORAS = 72;
 
@@ -170,4 +172,23 @@ export async function registrarFallo(rut, ahora = Date.now()) {
 }
 export async function limpiarFallos(rut) {
   await (await almacen()).delete(kI(rut));
+}
+
+// ── Bloqueo por dirección IP ───────────────────────────────────────────────
+// Evita que alguien pruebe una misma clave en muchos RUT distintos, o bloquee cuentas ajenas en masa.
+// La IP no se guarda: solo su huella (SHA-256), y el registro se descarta solo al vencer.
+const kIp = (ip) => `intentos-ip/${createHash("sha256").update(`hf-ip:${ip}`).digest("hex").slice(0, 32)}`;
+export async function ipBloqueada(ip, ahora = Date.now()) {
+  if (!ip) return null;
+  const i = await (await almacen()).get(kIp(ip), { type: "json" });
+  return i?.bloqueadoHasta && i.bloqueadoHasta > ahora ? i.bloqueadoHasta : null;
+}
+export async function registrarFalloIp(ip, ahora = Date.now()) {
+  if (!ip) return;
+  const st = await almacen();
+  let i = (await st.get(kIp(ip), { type: "json" })) || { fallos: 0, desde: ahora };
+  if (ahora - i.desde > BLOQUEO_MIN * 60_000) i = { fallos: 0, desde: ahora }; // ventana de 15 minutos
+  i.fallos += 1;
+  i.bloqueadoHasta = i.fallos >= MAX_FALLOS_IP ? ahora + BLOQUEO_MIN * 60_000 : null;
+  await st.setJSON(kIp(ip), i);
 }

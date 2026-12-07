@@ -16,6 +16,8 @@
     Referrer-Policy = "strict-origin-when-cross-origin"
     X-Frame-Options = "SAMEORIGIN"
     Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+    # El navegador recuerda por un año que el sitio solo funciona con HTTPS
+    Strict-Transport-Security = "max-age=31536000"
 
 # CSS/JS: un día de caché (el HTML las pide con ?v=<build> tras cada publicación)
 [[headers]]

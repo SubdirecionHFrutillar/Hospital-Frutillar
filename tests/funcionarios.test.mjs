@@ -102,6 +102,21 @@ test("Bloqueo tras 5 intentos fallidos", async () => {
   assert.equal((await login(ADMIN.rut, ADMIN.clave)).status, 429, "bloqueado aunque la clave sea correcta");
 });
 
+test("Bloqueo por IP: muchos RUT distintos desde la misma conexión", async () => {
+  await crearAdmin();
+  const ctx = { ip: "203.0.113.7" };
+  const intento = (rut, clave = "mala") => ingresar(req("/api/auth/ingresar", { metodo: "POST", datos: { rut, clave } }), ctx);
+  // Un RUT válido distinto por intento (dígito verificador calculado), como haría quien prueba una clave en muchas cuentas
+  const dv = (n) => { let s = 0, m = 2; for (const d of String(n).split("").reverse()) { s += d * m; m = m === 7 ? 2 : m + 1; } const r = 11 - (s % 11); return r === 11 ? "0" : r === 10 ? "K" : String(r); };
+  for (let i = 0; i < U.MAX_FALLOS_IP; i++) {
+    const n = 15000000 + i;
+    assert.equal((await intento(`${n}-${dv(n)}`)).status, 401);
+  }
+  assert.equal((await intento(ADMIN.rut, ADMIN.clave)).status, 429, "la IP queda bloqueada aunque la clave sea correcta");
+  // Desde otra conexión, la cuenta sigue funcionando
+  assert.equal((await ingresar(req("/api/auth/ingresar", { metodo: "POST", datos: { rut: ADMIN.rut, clave: ADMIN.clave } }), { ip: "198.51.100.2" })).status, 200);
+});
+
 test("CSRF: rechaza POST desde otro origen", async () => {
   await crearAdmin();
   const r = await ingresar(req("/api/auth/ingresar", { metodo: "POST", datos: { rut: ADMIN.rut, clave: ADMIN.clave }, origen: "https://malicioso.test" }));
@@ -273,7 +288,7 @@ test("Foto de perfil: propia, de otros solo el administrador, y se borra con la 
   await crearAdmin();
   const cAdmin = cookieDe(await login(ADMIN.rut, ADMIN.clave));
   await admin(req("/api/admin/usuarios", { metodo: "POST", cookie: cAdmin, datos: { rut: "12.345.678-5", nombre: "Ana Pérez" } }));
-  const imagen = (cookie, ruta = "/api/perfil/foto", tipo = "image/webp", cuerpo = new Uint8Array([1, 2, 3])) =>
+  const imagen = (cookie, ruta = "/api/perfil/foto", tipo = "image/webp", cuerpo = new Uint8Array([82, 73, 70, 70, 0, 0, 0, 0, 87, 69, 66, 80])) =>
     new Request(BASE + ruta, { method: "PUT", headers: { cookie, origin: BASE, "content-type": tipo }, body: cuerpo });
   const rutaAna = "/api/perfil/foto/12345678-5";
   const params = { params: { rut: "12345678-5" } };

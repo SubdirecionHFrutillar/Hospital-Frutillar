@@ -6,6 +6,7 @@
 // El navegador la recorta y achica a 256 × 256 antes de subirla (≤ 300 KB).
 import { normalizarRut } from "../lib/rut.mjs";
 import * as U from "../lib/usuarios.mjs";
+import { contenidoCoincide } from "../lib/archivos.mjs";
 import { manejador, sesionActual, json, error } from "../lib/http.mjs";
 
 export default manejador(["GET", "PUT", "DELETE"], async (req, ctx) => {
@@ -45,6 +46,7 @@ export default manejador(["GET", "PUT", "DELETE"], async (req, ctx) => {
   const datos = await req.arrayBuffer();
   if (!datos.byteLength) return error("No llegó la imagen.");
   if (datos.byteLength > U.MAX_FOTO_KB * 1024) return error(`La foto no puede pesar más de ${U.MAX_FOTO_KB} KB.`, 413);
+  if (!contenidoCoincide(tipo, datos)) return error("El archivo no es una imagen JPG, PNG o WebP válida.", 415);
   await U.guardarFoto(rut, datos, tipo);
   u.foto = Date.now().toString(36);
   await U.guardar(u);
