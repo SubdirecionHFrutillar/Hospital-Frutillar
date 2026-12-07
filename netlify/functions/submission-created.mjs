@@ -32,7 +32,7 @@ export async function enviarFicha(payload, { transporte, sitio = env("URL") || "
   // Folio correlativo por año (CON-2027-00001…). Si el almacén falla, queda el folio de respaldo de Netlify.
   let conAlmacen = false;
   try {
-    const f = await asignarFolio({ id: payload.id, prefijo: e.prefijo, anio: e.fecha.anio }, { almacen });
+    const f = await asignarFolio({ id: payload.id, prefijo: e.prefijo, anio: e.fecha.anio, numeroNetlify: Number(payload.number) || 0 }, { almacen });
     if (f.enviado) return { omitido: "envío ya despachado (reintento de Netlify)", folio: f.folio };
     e.folio = f.folio;
     conAlmacen = true;

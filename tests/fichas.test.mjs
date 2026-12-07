@@ -165,12 +165,13 @@ test("Folios: correlativo por año, mismo folio en reintentos y sin reenviar cor
   const espia = { sendMail: async (m) => { enviados.push(m); return { messageId: `m${enviados.length}` }; } };
   const env = (id, fecha, numero = 900) => ({ ...consulta, id, number: numero, created_at: fecha });
 
-  const a = await enviarFicha(env("a1", "2026-12-30T15:00:00Z"), { transporte: espia, logo });
-  const b = await enviarFicha(env("b2", "2026-12-31T15:00:00Z"), { transporte: espia, logo });
-  assert.equal(a.folio, "CON-2026-00001");
-  assert.equal(b.folio, "CON-2026-00002");
+  // Primer envío con el contador nuevo: sigue desde el número que llevaba Netlify (último usado: 899)
+  const a = await enviarFicha(env("a1", "2026-12-30T15:00:00Z", 900), { transporte: espia, logo });
+  const b = await enviarFicha(env("b2", "2026-12-31T15:00:00Z", 901), { transporte: espia, logo });
+  assert.equal(a.folio, "CON-2026-00900");
+  assert.equal(b.folio, "CON-2026-00901");
   // Año nuevo (hora de Chile): vuelve a 1
-  const c = await enviarFicha(env("c3", "2027-01-01T04:00:00Z"), { transporte: espia, logo });
+  const c = await enviarFicha(env("c3", "2027-01-01T04:00:00Z", 902), { transporte: espia, logo });
   assert.equal(c.folio, "CON-2027-00001");
   // El otro formulario lleva su propio contador
   const d = await enviarFicha({ ...datos, id: "d4", created_at: "2027-01-02T15:00:00Z" }, { transporte: espia, logo });
