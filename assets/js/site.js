@@ -164,6 +164,7 @@
     if (apto) {
       var boton = document.querySelector(".hero-pausa");
       var arrancar = function () {
+        video.disablePictureInPicture = true; // sin botón de "imagen en imagen" del navegador
         video.src = video.getAttribute("data-src");
         var p = video.play();
         if (p && p.catch) p.catch(function () {});
