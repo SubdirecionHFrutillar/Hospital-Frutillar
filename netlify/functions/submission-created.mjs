@@ -14,7 +14,9 @@
 //                          (sin Reply-To; usar como SMTP_USER un buzón "no responder")
 //   CORREO_PARA_SEGUIMIENTO  correo que se indica en esa confirmación para agregar información (p. ej. el de la OIRS)
 import nodemailer from "nodemailer";
+import { connectLambda } from "@netlify/blobs";
 import { prepararEnvio, asunto, asuntoCopia, correoHTML, correoTexto, fichaPDF } from "../lib/fichas.mjs";
+import { asignarFolio, marcarEnviado } from "../lib/folios.mjs";
 
 const DESTINO_POR_DEFECTO = "pablo.merino@ssdr.gob.cl";
 const POR_FORMULARIO = { contacto: "CORREO_CONTACTO", "actualizacion-datos": "CORREO_ACTUALIZACION" };
@@ -23,9 +25,20 @@ const correoValido = (c) => /^[^@\s<>,;"()\\]+@[^@\s<>,;"()\\]+\.[^@\s<>,;"()\\]
 // Un asunto nunca debe tener saltos de línea (los agregaría quien llena el formulario)
 const unaLinea = (t) => String(t).replace(/[\r\n\t]+/g, " ").slice(0, 200);
 
-export async function enviarFicha(payload, { transporte, sitio = env("URL") || "https://hospitalfrutillar.netlify.app", logo, fuentes } = {}) {
+export async function enviarFicha(payload, { transporte, sitio = env("URL") || "https://hospitalfrutillar.netlify.app", logo, fuentes, almacen } = {}) {
   const e = prepararEnvio(payload);
   if (!e) return { omitido: `formulario desconocido: ${payload?.form_name}` };
+
+  // Folio correlativo por año (CON-2027-00001…). Si el almacén falla, queda el folio de respaldo de Netlify.
+  let conAlmacen = false;
+  try {
+    const f = await asignarFolio({ id: payload.id, prefijo: e.prefijo, anio: e.fecha.anio }, { almacen });
+    if (f.enviado) return { omitido: "envío ya despachado (reintento de Netlify)", folio: f.folio };
+    e.folio = f.folio;
+    conAlmacen = true;
+  } catch (err) {
+    console.warn("[formularios] folio de respaldo:", err.message);
+  }
 
   if (logo === undefined) {
     try {
@@ -69,6 +82,7 @@ export async function enviarFicha(payload, { transporte, sitio = env("URL") || "
     attachments: [{ filename: `${e.folio}.pdf`, content: Buffer.from(pdf), contentType: "application/pdf" }],
   });
   const resultado = { enviado: info.messageId, para, folio: e.folio };
+  if (conAlmacen) await marcarEnviado(payload.id, e.folio, { almacen }).catch(() => {});
 
   // Confirmación a quien completó el formulario, con su comprobante (sin recuadro de uso interno)
   if (correoValido(e.correo) && env("COPIA_AL_REMITENTE").toLowerCase() !== "no") {
@@ -95,6 +109,7 @@ export async function enviarFicha(payload, { transporte, sitio = env("URL") || "
 
 export const handler = async (event) => {
   try {
+    try { connectLambda(event); } catch { /* sin Blobs: se usa el folio de respaldo */ }
     const { payload } = JSON.parse(event.body || "{}");
     const r = await enviarFicha(payload);
     console.log("[formularios]", JSON.stringify(r));

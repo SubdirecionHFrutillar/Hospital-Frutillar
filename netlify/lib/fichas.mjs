@@ -128,6 +128,8 @@ export function prepararEnvio(payload) {
     formulario: payload.form_name,
     titulo: def.titulo,
     unidad: def.unidad,
+    prefijo: def.prefijo,
+    // folio de respaldo (contador de Netlify); submission-created lo reemplaza por el correlativo anual
     folio: `${def.prefijo}-${fecha.anio}-${numero}`,
     fecha,
     nombre: def.nombre(d) || "Sin nombre",
@@ -236,12 +238,11 @@ export function correoTexto(e, { copia = false, noResponder = false, contacto = 
 
 // ---------- Ficha PDF ----------
 
-const NEGRO = rgb(0.09, 0.17, 0.29); // azul marino oscuro: armoniza con los fondos azul claro
-const GRIS = rgb(0.4, 0.46, 0.55); // gris azulado para etiquetas
-const LINEA = rgb(0.84, 0.87, 0.91);
-const SUAVE = rgb(0.93, 0.955, 0.985); // azul claro: recuadro del mensaje
-const CELDA = rgb(0.955, 0.965, 0.98); // fondo de cada dato
-const CELDA_BORDE = rgb(0.83, 0.87, 0.93);
+const NEGRO = rgb(0.13, 0.13, 0.13);
+const GRIS = rgb(0.42, 0.42, 0.42);
+const LINEA = rgb(0.86, 0.86, 0.86);
+const BLANCO = rgb(1, 1, 1);
+const BORDE = rgb(0.6, 0.6, 0.6); // borde de las celdas y del recuadro del mensaje
 const AVISO_FONDO = rgb(1, 0.96, 0.88);
 const AVISO_BORDE = rgb(0.85, 0.55, 0.1);
 
@@ -373,7 +374,7 @@ export async function fichaPDF(e, { logo, fuentes, comprobante = false } = {}) {
       const trozo = pendientes.slice(0, caben);
       pendientes = pendientes.slice(caben);
       const alto = trozo.length * LH + 2 * PAD - 4;
-      pag.drawRectangle({ x: M, y: y - alto, width: ANCHO, height: alto, color: SUAVE });
+      pag.drawRectangle({ x: M, y: y - alto, width: ANCHO, height: alto, color: BLANCO, borderColor: BORDE, borderWidth: 0.75 });
       trozo.forEach((l, i) => texto(l, M + PAD, y - PAD - 7 - i * LH, { t: 10.5 }));
       y -= alto;
       if (pendientes.length) nuevaPagina(false);
@@ -393,24 +394,28 @@ export async function fichaPDF(e, { logo, fuentes, comprobante = false } = {}) {
       if (campos[0].ancho) fila.push(campos.shift());
       else while (fila.length < N && campos.length && !campos[0].ancho) fila.push(campos.shift());
       const w = fila[0].ancho ? ANCHO : COL;
-      const P = 6, LH = 12, T = 9.5; // relleno, interlineado y tamaño del dato
+      const P = 7, LH = 12, T = 9.5; // relleno lateral, interlineado y tamaño del dato
       const bloques = fila.map((c) => envolver(c.valor, reg, T, w - 2 * P));
       const nl = Math.max(...bloques.map((b) => b.length));
-      const caja = nl * LH + 2 * P;
-      const alto = 10 + caja;
+      const caja = nl * LH + 12;
+      const alto = 5 + caja; // la etiqueta va sobre el borde superior (estilo campo de formulario)
       asegurar(alto);
       fila.forEach((c, i) => {
         const x = M + i * (COL + GAP);
-        texto(c.etiqueta, x, y, { t: 8, c: GRIS });
-        pag.drawRectangle({ x, y: y - 4 - caja, width: w, height: caja, color: CELDA, borderColor: CELDA_BORDE, borderWidth: 0.5 });
-        // dato centrado en su celda, en lo horizontal y en lo vertical
-        const cap = T * 0.7; // altura aproximada de mayúsculas
-        const yIni = y - 4 - caja / 2 + ((bloques[i].length - 1) * LH) / 2 - cap / 2;
-        bloques[i].forEach((l, j) => texto(l, x + (w - ancho(l, reg, T)) / 2, yIni - j * LH, { t: T }));
+        const techo = y - 5;
+        pag.drawRectangle({ x, y: techo - caja, width: w, height: caja, color: BLANCO, borderColor: BORDE, borderWidth: 0.75 });
+        // etiqueta "cortando" el borde: un fondo blanco detrás del texto
+        const et = ancho(c.etiqueta, reg, 8);
+        pag.drawRectangle({ x: x + 7, y: techo - 2, width: et + 6, height: 4, color: BLANCO });
+        texto(c.etiqueta, x + 10, techo - 2.5, { t: 8, c: GRIS });
+        // dato centrado en lo vertical, alineado a la izquierda
+        const cap = T * 0.7;
+        const yIni = techo - caja / 2 + ((bloques[i].length - 1) * LH) / 2 - cap / 2 - 1;
+        bloques[i].forEach((l, j) => texto(l, x + P, yIni - j * LH, { t: T }));
       });
-      y -= alto + 8;
+      y -= alto + 9;
     }
-    y -= 8;
+    y -= 12;
   }
 
   if (e.textoAlFinal) mensaje();

@@ -145,3 +145,39 @@ test("Confirmación desde buzón 'no responder': sin Reply-To e indica a dónde 
   assert.match(copia.text, /no recibe respuestas/);
   assert.equal(enviados[0].replyTo, "paty@example.com", "el correo interno sigue respondiendo a quien escribió");
 });
+
+test("Folios: correlativo por año, mismo folio en reintentos y sin reenviar correos", async () => {
+  process.env.FUNCIONARIOS_STORE = "memoria";
+  const { _reiniciarAlmacenesPrueba } = await import("../netlify/lib/almacen.mjs");
+  const { asignarFolio } = await import("../netlify/lib/folios.mjs");
+  _reiniciarAlmacenesPrueba();
+  const enviados = [];
+  const espia = { sendMail: async (m) => { enviados.push(m); return { messageId: `m${enviados.length}` }; } };
+  const env = (id, fecha, numero = 900) => ({ ...consulta, id, number: numero, created_at: fecha });
+
+  const a = await enviarFicha(env("a1", "2026-12-30T15:00:00Z"), { transporte: espia, logo });
+  const b = await enviarFicha(env("b2", "2026-12-31T15:00:00Z"), { transporte: espia, logo });
+  assert.equal(a.folio, "CON-2026-00001");
+  assert.equal(b.folio, "CON-2026-00002");
+  // Año nuevo (hora de Chile): vuelve a 1
+  const c = await enviarFicha(env("c3", "2027-01-01T04:00:00Z"), { transporte: espia, logo });
+  assert.equal(c.folio, "CON-2027-00001");
+  // El otro formulario lleva su propio contador
+  const d = await enviarFicha({ ...datos, id: "d4", created_at: "2027-01-02T15:00:00Z" }, { transporte: espia, logo });
+  assert.equal(d.folio, "ACT-2027-00001");
+  assert.match(enviados.at(-1).subject ?? enviados.find((m) => /ACT-2027-00001/.test(m.subject)).subject, /ACT-2027-00001/);
+
+  // Reintento de Netlify del mismo envío: no se reenvía ni se gasta un número
+  const antes = enviados.length;
+  const r = await enviarFicha(env("a1", "2026-12-30T15:00:00Z"), { transporte: espia, logo });
+  assert.match(r.omitido, /ya despachado/);
+  assert.equal(enviados.length, antes);
+
+  // Dos envíos simultáneos no comparten número
+  const [x, y] = await Promise.all([
+    asignarFolio({ id: "x", prefijo: "CON", anio: "2027" }),
+    asignarFolio({ id: "y", prefijo: "CON", anio: "2027" }),
+  ]);
+  assert.notEqual(x.folio, y.folio);
+  delete process.env.FUNCIONARIOS_STORE;
+});
