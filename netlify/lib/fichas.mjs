@@ -27,6 +27,7 @@ export const FORMULARIOS = {
       { titulo: "Quien escribe", campos: [["nombre", "Nombre"], ["rut", "RUT"], ["email", "Correo electrónico"], ["telefono", "Teléfono"]] },
     ],
     texto: { campo: "mensaje", titulo: "Mensaje" },
+    textoAlFinal: true, // primero paciente y quien escribe, luego el mensaje
     columnas: 4,
     nota: (d) => (/reclamo/i.test(d.asunto || "") ? "Plazo legal de respuesta a reclamos: 15 días hábiles desde su recepción (Ley N° 20.584)." : ""),
     usoInterno: ["N° de registro OIRS", "Derivado a", "Fecha de respuesta"],
@@ -138,6 +139,7 @@ export function prepararEnvio(payload) {
     usoInterno: def.usoInterno,
     copia: def.copia,
     columnas: def.columnas || 3,
+    textoAlFinal: !!def.textoAlFinal,
   };
 }
 
@@ -236,8 +238,9 @@ export function correoTexto(e, { copia = false, noResponder = false, contacto = 
 const NEGRO = rgb(0.1, 0.1, 0.1);
 const GRIS = rgb(0.42, 0.42, 0.42);
 const LINEA = rgb(0.85, 0.85, 0.85);
-const SUAVE = rgb(0.96, 0.965, 0.97); // fondo del recuadro del mensaje
-const ACENTO = rgb(0.0, 0.32, 0.6); // franja lateral (azul institucional)
+const SUAVE = rgb(0.93, 0.955, 0.985); // azul claro: recuadro del mensaje
+const CELDA = rgb(0.955, 0.965, 0.98); // fondo de cada dato
+const CELDA_BORDE = rgb(0.82, 0.86, 0.92);
 const AVISO_FONDO = rgb(1, 0.96, 0.88);
 const AVISO_BORDE = rgb(0.85, 0.55, 0.1);
 
@@ -348,11 +351,12 @@ export async function fichaPDF(e, { logo, comprobante = false } = {}) {
 
   // Mensaje u observaciones: dentro de un recuadro gris con franja azul, para que no quede como texto suelto.
   // Si no cabe en la página, el recuadro se corta y sigue en la siguiente.
-  if (e.texto) {
+  const mensaje = () => {
+    if (!e.texto) return;
     titulo(e.texto.titulo);
     y += 4;
     const PAD = 12, LH = 15;
-    let pendientes = envolver(e.texto.valor, reg, 10.5, ANCHO - 2 * PAD - 3);
+    let pendientes = envolver(e.texto.valor, reg, 10.5, ANCHO - 2 * PAD);
     while (pendientes.length) {
       if (y - (PAD * 2 + LH) < FONDO) nuevaPagina(false);
       const caben = Math.max(1, Math.floor((y - FONDO - 2 * PAD) / LH));
@@ -360,13 +364,13 @@ export async function fichaPDF(e, { logo, comprobante = false } = {}) {
       pendientes = pendientes.slice(caben);
       const alto = trozo.length * LH + 2 * PAD - 4;
       pag.drawRectangle({ x: M, y: y - alto, width: ANCHO, height: alto, color: SUAVE });
-      pag.drawRectangle({ x: M, y: y - alto, width: 3, height: alto, color: ACENTO });
-      trozo.forEach((l, i) => texto(l, M + PAD + 3, y - PAD - 7 - i * LH, { t: 10.5 }));
+      trozo.forEach((l, i) => texto(l, M + PAD, y - PAD - 7 - i * LH, { t: 10.5 }));
       y -= alto;
       if (pendientes.length) nuevaPagina(false);
     }
     y -= 22;
-  }
+  };
+  if (!e.textoAlFinal) mensaje();
 
   // Secciones: etiqueta arriba, valor abajo, en columnas
   const N = e.columnas, GAP = 18;
@@ -379,18 +383,24 @@ export async function fichaPDF(e, { logo, comprobante = false } = {}) {
       if (campos[0].ancho) fila.push(campos.shift());
       else while (fila.length < N && campos.length && !campos[0].ancho) fila.push(campos.shift());
       const w = fila[0].ancho ? ANCHO : COL;
-      const bloques = fila.map((c) => envolver(c.valor, reg, 10, w));
-      const alto = 12 + Math.max(...bloques.map((b) => b.length)) * 13;
+      const P = 5; // relleno interior de la celda
+      const bloques = fila.map((c) => envolver(c.valor, reg, 9.5, w - 2 * P));
+      const nl = Math.max(...bloques.map((b) => b.length));
+      const caja = nl * 12 + 2 * P - 1;
+      const alto = 10 + caja;
       asegurar(alto);
       fila.forEach((c, i) => {
         const x = M + i * (COL + GAP);
         texto(c.etiqueta, x, y, { t: 8, c: GRIS });
-        bloques[i].forEach((l, j) => texto(l, x, y - 12 - j * 13, { t: 10 }));
+        pag.drawRectangle({ x, y: y - 4 - caja, width: w, height: caja, color: CELDA, borderColor: CELDA_BORDE, borderWidth: 0.5 });
+        bloques[i].forEach((l, j) => texto(l, x + P, y - 4 - P - 7.5 - j * 12, { t: 9.5 }));
       });
       y -= alto + 8;
     }
     y -= 8;
   }
+
+  if (e.textoAlFinal) mensaje();
 
   // Uso interno: líneas para completar a mano (el comprobante no lo lleva)
   if (!comprobante) {
