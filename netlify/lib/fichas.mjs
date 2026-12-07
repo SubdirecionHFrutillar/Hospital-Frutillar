@@ -355,9 +355,9 @@ export async function fichaPDF(e, { logo, fuentes, comprobante = false } = {}) {
   const titulo = (t) => {
     asegurar(40);
     texto(t, M, y, { f: neg, t: 10.5 });
-    y -= 7;
+    y -= 6;
     regla(y);
-    y -= 16;
+    y -= 9;
   };
 
   // Mensaje u observaciones: dentro de un recuadro gris con franja azul, para que no quede como texto suelto.
@@ -379,7 +379,7 @@ export async function fichaPDF(e, { logo, fuentes, comprobante = false } = {}) {
       y -= alto;
       if (pendientes.length) nuevaPagina(false);
     }
-    y -= 22;
+    y -= 16;
   };
   if (!e.textoAlFinal) mensaje();
 
@@ -413,9 +413,9 @@ export async function fichaPDF(e, { logo, fuentes, comprobante = false } = {}) {
         const yIni = techo - caja / 2 + ((bloques[i].length - 1) * LH) / 2 - cap / 2 - 1;
         bloques[i].forEach((l, j) => texto(l, x + P, yIni - j * LH, { t: T }));
       });
-      y -= alto + 9;
+      y -= alto + 7;
     }
-    y -= 12;
+    y -= 11;
   }
 
   if (e.textoAlFinal) mensaje();
