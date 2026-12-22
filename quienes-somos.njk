@@ -1,12 +1,12 @@
 ---
 layout: base.njk
 title: Quiénes Somos
-description: "Misión, visión, historia y autoridades del Hospital de Frutillar."
+description: "Misión, visión, valores, historia y autoridades del Hospital de Frutillar."
 permalink: quienes-somos.html
 ---
 {% import "componentes.njk" as ui with context %}
 
-{{ ui.banner("Quiénes Somos", "Misión, visión, historia y autoridades del Hospital de Frutillar", "groups", [{ label: "Quiénes Somos" }]) }}
+{{ ui.banner("Quiénes Somos", "Misión, visión, valores, historia y autoridades del Hospital de Frutillar", "groups", [{ label: "Quiénes Somos" }]) }}
 
 <div class="container mx-auto px-4 py-8 flex flex-col gap-7">
     {# Misión y visión lado a lado en computador; la página no lleva barra lateral #}
@@ -19,6 +19,12 @@ permalink: quienes-somos.html
       <p class="text-gray-700 leading-relaxed text-sm">{{ quienes_somos.vision }}</p>
     {% endcall %}
     </div>
+
+    {% call ui.seccion("Valores", "favorite", "valores", padding="px-6 py-5") %}
+      <ul class="flex flex-wrap gap-x-8 gap-y-2 text-sm font-semibold text-primary-deep">
+        {% for v in quienes_somos.valores %}<li class="flex items-center gap-2"><span aria-hidden="true" class="w-1.5 h-1.5 rounded-full bg-primary-light"></span>{{ v }}</li>{% endfor %}
+      </ul>
+    {% endcall %}
 
     {% call ui.seccion("Historia del Hospital", "history_edu", "historia") %}
       <div class="prose max-w-none lg:columns-2 lg:gap-10 text-sm text-gray-700 leading-relaxed">{{ quienes_somos.historia | markdown | safe }}</div>
