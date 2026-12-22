@@ -9,8 +9,28 @@ scripts: ["/assets/js/formularios.mjs"]
 
 {{ ui.banner("Contacto y Cómo Llegar", "Formulario de consultas, actualización de datos, dirección y cómo llegar", "location_on", [{ label: "Contacto" }]) }}
 
-{% call ui.dosColumnas() %}
+{% call ui.unaColumna() %}
   <div class="min-w-0 flex flex-col gap-6">
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {% set tarjetas = [
+        { icono: "call", titulo: "Teléfonos", html: 'Central: <a href="' + site.telefonoCentralHref + '" class="text-primary font-bold hover:underline whitespace-nowrap">' + site.telefonoCentral + '</a><br>' + site.telefonoLabel + ' (24 horas): <a href="' + site.telefonoHref + '" class="text-primary font-bold hover:underline whitespace-nowrap">' + site.telefono + '</a>' },
+        { icono: "emergency", titulo: "Urgencias", html: "Abierto <strong>24 horas</strong>, todos los días del año" },
+        { icono: "event", titulo: "Horas y trámites", html: 'En persona, en Admisión (SOME). <a href="/horarios.html" class="text-primary font-bold hover:underline">Ver horarios</a>' },
+        { icono: "location_on", titulo: "Dirección y cómo llegar", html: site.direccion + ". Buses desde Puerto Montt, Puerto Varas y Osorno; parada en Av. Philippi." }
+      ] %}
+      {% for t in tarjetas %}
+      <div class="info-card bg-white border border-gray-200 rounded-custom shadow-sm p-5 flex items-start gap-4">
+        <div class="w-11 h-11 bg-primary-bg rounded-full flex items-center justify-center flex-shrink-0">
+          <span aria-hidden="true" class="material-symbols-outlined text-primary text-xl">{{ t.icono }}</span>
+        </div>
+        <div>
+          <h2 class="font-bold text-gray-800 text-sm mb-1">{{ t.titulo }}</h2>
+          <p class="text-sm text-gray-600">{{ t.html | safe }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
 
     {% call ui.seccion("Formulario de consultas", "mail", oscuro=true, padding="") %}
       {# Netlify Forms: los envíos quedan en Netlify → Forms → contacto y se notifican por correo (ver README). #}
@@ -184,26 +204,6 @@ scripts: ["/assets/js/formularios.mjs"]
       </div>
     </details>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-      {% set tarjetas = [
-        { icono: "location_on", titulo: "Dirección", html: site.direccion + "<br>" + site.region + ", Chile" },
-        { icono: "call", titulo: "Teléfonos", html: 'Central: <a href="' + site.telefonoCentralHref + '" class="text-primary font-bold hover:underline">' + site.telefonoCentral + '</a><br><a href="' + site.telefonoHref + '" class="text-primary font-bold hover:underline">' + site.telefono + '</a> <span class="text-xs text-gray-500">' + site.telefonoLabel + ' (24 hrs)</span>' },
-        { icono: "schedule", titulo: "Urgencias", html: "Abierto <strong>24 horas</strong><br>todos los días del año" },
-        { icono: "directions_bus", titulo: "Cómo llegar", html: "Buses desde Puerto Montt, Puerto Varas y Osorno. Parada frente al hospital en Av. Philippi." }
-      ] %}
-      {% for t in tarjetas %}
-      <div class="info-card bg-white border border-gray-200 rounded-custom shadow-sm p-5 flex items-start gap-4">
-        <div class="w-11 h-11 bg-primary-bg rounded-full flex items-center justify-center flex-shrink-0">
-          <span aria-hidden="true" class="material-symbols-outlined text-primary text-xl">{{ t.icono }}</span>
-        </div>
-        <div>
-          <h2 class="font-bold text-gray-800 text-sm mb-1">{{ t.titulo }}</h2>
-          <p class="text-sm text-gray-600">{{ t.html | safe }}</p>
-        </div>
-      </div>
-      {% endfor %}
-    </div>
-
     <div class="bg-primary-bg border border-primary-pale rounded-custom p-5 flex items-start gap-3">
       <span aria-hidden="true" class="material-symbols-outlined text-primary mt-0.5 flex-shrink-0">support_agent</span>
       <div>
@@ -224,30 +224,4 @@ scripts: ["/assets/js/formularios.mjs"]
     {% endcall %}
 
   </div>
-
-  <aside class="flex flex-col gap-5">
-    <div class="bg-white border border-gray-200 rounded-custom shadow-sm overflow-hidden">
-      <div class="bg-primary-dark text-white text-xs font-bold uppercase tracking-widest px-4 py-2.5">Directorio</div>
-      <ul class="flex flex-col divide-y divide-gray-100">
-        {#- Solo texto, como los menús laterales; el rojo queda para Urgencias -#}
-        {% for d in [
-          { t: "Urgencias", s: "24 horas · acceso directo", urgente: true },
-          { t: "Central del hospital", s: site.telefonoCentral, href: site.telefonoCentralHref },
-          { t: site.telefonoLabel, s: site.telefono + " · 24 horas", href: site.telefonoHref },
-          { t: "OIRS", s: "Oficina de Información, Reclamos y Sugerencias" },
-          { t: "Admisión y SOME", s: "Solicitud de horas y trámites" }
-        ] %}
-        <li class="px-4 py-3">
-          <strong class="text-sm {{ 'text-red-700' if d.urgente else 'text-primary' }} block">{{ d.t }}</strong>
-          {% if d.href %}<a href="{{ d.href }}" class="text-xs text-primary font-bold hover:underline">{{ d.s }}</a>{% else %}<span class="block text-xs text-gray-500 leading-snug">{{ d.s }}</span>{% endif %}
-        </li>
-        {% endfor %}
-      </ul>
-    </div>
-    <div class="flex flex-col gap-2.5">
-      {{ ui.botonTarjeta("/horarios.html", "Horarios de Atención") }}
-      {{ ui.botonTarjeta("/faq.html", "Preguntas Frecuentes") }}
-      {{ ui.botonTarjeta("/transparencia.html#solicitud", "Solicitud de Información") }}
-    </div>
-  </aside>
 {% endcall %}

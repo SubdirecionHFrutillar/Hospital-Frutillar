@@ -9,11 +9,12 @@ permalink: visitas.html
 {% set infoNav = nav | buscar("id", "info") %}
 {{ ui.banner(d.titulo, "Horario, recomendaciones e información clínica", "groups", [{ label: "Información al Usuario", url: "/horarios.html" }, { label: "Visitas" }]) }}
 
-{% call ui.dosColumnas() %}
+{% call ui.unaColumna() %}
   <div class="min-w-0 flex flex-col gap-6">
     {{ ui.aviso(d.intro | comoCampo("visitas:intro")) }}
     <p data-c-ocultar-vacio{% if not (d.revisado | cv("visitas:revisado")) %} hidden{% endif %} class="-mt-3 text-xs text-gray-500 flex items-center gap-1"><span aria-hidden="true" class="material-symbols-outlined text-sm">event_available</span>Última revisión: {% campo "visitas:revisado", d.revisado or "" %}</p>
 
+    <div class="grid lg:grid-cols-[1fr_2fr] gap-6 items-start">
     {% call ui.seccion("Horario de visita", "schedule") %}
       <ul class="flex flex-col gap-3">
         {% for h in d.horario %}
@@ -42,6 +43,7 @@ permalink: visitas.html
         {% endfor %}
       </ul>
     {% endcall %}
+    </div>
 
     <div class="grid md:grid-cols-2 gap-6">
       {% call ui.seccion("Información clínica", "medical_information") %}
@@ -51,10 +53,7 @@ permalink: visitas.html
         {% campoMd "visitas:acompanamiento", d.acompanamiento, "prose max-w-none text-sm text-gray-700 leading-relaxed" %}
       {% endcall %}
     </div>
-  </div>
 
-  <aside class="flex flex-col gap-5">
-    {{ ui.menuLateral("Información al Usuario", infoNav.items) }}
-    {{ ui.saludResponde() }}
-  </aside>
+    {{ ui.masInformacion((nav | buscar("id", "info")).items) }}
+  </div>
 {% endcall %}

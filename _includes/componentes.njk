@@ -93,20 +93,24 @@
 </a>
 {% endmacro %}
 
-{# Tarjeta Salud Responde. #}
-{% macro saludResponde() %}
-<a href="{{ site.telefonoHref }}" class="gob-stripe bg-gray-50 border border-gray-200 rounded-custom px-5 py-4 shadow-sm hover:shadow-md transition-all flex items-center gap-4 min-h-[64px]">
-  <div class="bg-primary text-white p-2 rounded-full flex-shrink-0">
-    <span aria-hidden="true" class="material-symbols-outlined text-xl">call</span>
-  </div>
-  <div>
-    <span class="text-[10px] font-bold text-gray-500 uppercase tracking-widest block">{{ site.telefonoLabel }}</span>
-    <span class="text-primary text-xl font-black leading-none">{{ site.telefono }}</span>
-  </div>
-</a>
+{# Cierre de las páginas de "Información al Usuario": enlaces a las otras páginas de la sección. #}
+{% macro masInformacion(items) %}
+<nav aria-labelledby="mas-informacion" class="border-t border-gray-200 pt-5">
+  <h2 id="mas-informacion" class="text-sm font-bold text-primary-deep mb-3">Más información al usuario</h2>
+  <ul class="flex flex-wrap gap-2">
+    {% for it in items %}{% if it.url != page.url %}
+    <li><a href="{{ it.url }}" class="inline-flex items-center min-h-[40px] bg-white border border-gray-200 rounded-custom px-4 py-2 text-sm font-semibold text-primary hover:border-primary">{{ it.label }}</a></li>
+    {% endif %}{% endfor %}
+  </ul>
+</nav>
 {% endmacro %}
 
-{# Diseño de dos columnas (contenido + barra lateral 300px). #}
+{# Diseño de una columna: el de todas las páginas interiores (sin barra lateral). #}
+{% macro unaColumna() %}
+<div class="container mx-auto px-4 py-8">{{ caller() }}</div>
+{% endmacro %}
+
+{# Diseño de dos columnas (contenido + barra lateral 300px). Solo lo usa Servicios. #}
 {% macro dosColumnas() %}
 <div class="container mx-auto px-4 py-8">
   <div class="grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-7 items-start">{{ caller() }}</div>

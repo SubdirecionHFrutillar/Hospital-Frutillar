@@ -9,7 +9,7 @@ permalink: donde-consultar.html
 {% set infoNav = nav | buscar("id", "info") %}
 {{ ui.banner(d.titulo, "Urgencia, CESFAM o 131: cómo elegir y cómo se prioriza la atención", "alt_route", [{ label: "Información al Usuario", url: "/horarios.html" }, { label: d.titulo }]) }}
 
-{% call ui.dosColumnas() %}
+{% call ui.unaColumna() %}
   <div class="min-w-0 flex flex-col gap-6">
     {{ ui.aviso(d.intro) }}
     {% include "donde-consultar-tarjetas.njk" %}
@@ -26,10 +26,7 @@ permalink: donde-consultar.html
       </ol>
       <p class="text-xs text-gray-500 mt-4">{{ d.categorizacion.nota }}</p>
     {% endcall %}
-  </div>
 
-  <aside class="flex flex-col gap-5">
-    {{ ui.menuLateral("Información al Usuario", infoNav.items) }}
-    {{ ui.saludResponde() }}
-  </aside>
+    {{ ui.masInformacion((nav | buscar("id", "info")).items) }}
+  </div>
 {% endcall %}

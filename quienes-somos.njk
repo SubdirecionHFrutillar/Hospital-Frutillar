@@ -3,23 +3,14 @@ layout: base.njk
 title: Quiénes Somos
 description: "Misión, visión, historia y autoridades del Hospital de Frutillar."
 permalink: quienes-somos.html
-secciones:
-  - { label: "Misión", url: "#mision", icon: "flag" }
-  - { label: "Visión", url: "#vision", icon: "visibility" }
-  - { label: "Historia del Hospital", url: "#historia", icon: "history_edu" }
-  - { label: "Autoridades", url: "#autoridades", icon: "groups" }
-fechasClave:
-  - ["1952", "Inicio de la construcción"]
-  - ["1957", "Inauguración oficial del hospital"]
-  - ["1957", "Primeros servicios: Pediatría y Maternidad"]
 ---
 {% import "componentes.njk" as ui with context %}
 
 {{ ui.banner("Quiénes Somos", "Misión, visión, historia y autoridades del Hospital de Frutillar", "groups", [{ label: "Quiénes Somos" }]) }}
 
-{% call ui.dosColumnas() %}
-  <div class="min-w-0 flex flex-col gap-7">
-
+<div class="container mx-auto px-4 py-8 flex flex-col gap-7">
+    {# Misión y visión lado a lado en computador; la página no lleva barra lateral #}
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-7">
     {% call ui.seccion("Misión", "flag", "mision", padding="px-6 py-5") %}
       <p class="text-gray-700 leading-relaxed text-sm">{{ quienes_somos.mision }}</p>
     {% endcall %}
@@ -27,9 +18,10 @@ fechasClave:
     {% call ui.seccion("Visión", "visibility", "vision", padding="px-6 py-5") %}
       <p class="text-gray-700 leading-relaxed text-sm">{{ quienes_somos.vision }}</p>
     {% endcall %}
+    </div>
 
     {% call ui.seccion("Historia del Hospital", "history_edu", "historia") %}
-      <div class="prose max-w-none text-sm text-gray-700 leading-relaxed">{{ quienes_somos.historia | markdown | safe }}</div>
+      <div class="prose max-w-none lg:columns-2 lg:gap-10 text-sm text-gray-700 leading-relaxed">{{ quienes_somos.historia | markdown | safe }}</div>
     {% endcall %}
 
     {% call ui.seccion("Autoridades", "groups", "autoridades") %}
@@ -57,25 +49,4 @@ fechasClave:
         {% endfor %}
       </div>
     {% endcall %}
-
-
-  </div>
-
-  <aside class="flex flex-col gap-5">
-    {{ ui.menuLateral("En esta sección", secciones) }}
-
-    <div class="bg-white border border-gray-200 rounded-custom shadow-sm overflow-hidden">
-      <div class="bg-primary-dark text-white text-xs font-bold uppercase tracking-widest px-4 py-2.5">Fechas Clave</div>
-      <ol class="px-4 py-4 flex flex-col gap-3 divide-y divide-gray-100">
-        {% for f in fechasClave %}
-        <li class="flex items-start gap-3{% if not loop.first %} pt-3{% endif %}">
-          <span class="text-primary-light font-black text-sm whitespace-nowrap">{{ f[0] }}</span>
-          <p class="text-xs text-gray-600">{{ f[1] }}</p>
-        </li>
-        {% endfor %}
-      </ol>
-    </div>
-
-    {{ ui.saludResponde() }}
-  </aside>
-{% endcall %}
+</div>
