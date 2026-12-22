@@ -42,14 +42,10 @@ permalink: servicios.html
     {% endfor %}
   </div>
 
-  <aside class="flex flex-col gap-5 lg:sticky lg:top-20">
+  {# Única página con barra: lista de servicios que acompaña al bajar. En celular la reemplaza la lista de arriba. #}
+  <aside class="hidden lg:block lg:sticky lg:top-20">
     {% set menuServicios = [] %}
     {% for s in servicios.servicios | rejectattr('oculto') %}{% set menuServicios = (menuServicios.push({ label: s.nombre, url: "#" + s.id, icon: s.icon }), menuServicios) %}{% endfor %}
     {{ ui.menuLateral("Servicios", menuServicios) }}
-    <div class="flex flex-col gap-2.5">
-      {{ ui.botonTarjeta("/horarios.html", "Horarios de Atención") }}
-      {{ ui.botonTarjeta("/carta-derechos.html", "Carta de Derechos y Deberes") }}
-      {{ ui.saludResponde() }}
-    </div>
   </aside>
 {% endcall %}

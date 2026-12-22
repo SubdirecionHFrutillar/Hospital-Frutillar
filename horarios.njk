@@ -8,7 +8,7 @@ permalink: horarios.html
 
 {{ ui.banner("Horarios de Atención", "Información actualizada de horarios por servicio y especialidad", "schedule", [{ label: "Información al Usuario", url: "/horarios.html" }, { label: "Horarios de Atención" }]) }}
 
-{% call ui.dosColumnas() %}
+{% call ui.unaColumna() %}
   <div class="min-w-0 flex flex-col gap-7">
     <div class="flex items-start gap-3 bg-primary-bg border border-primary-pale rounded-custom px-5 py-4 text-sm text-primary-dark">
       <span aria-hidden="true" class="material-symbols-outlined text-primary-light mt-0.5 flex-shrink-0">info</span>
@@ -16,10 +16,10 @@ permalink: horarios.html
     </div>
     <p data-c-ocultar-vacio{% if not (horarios.revisado | cv("horarios:revisado")) %} hidden{% endif %} class="-mt-3 text-xs text-gray-500 flex items-center gap-1"><span aria-hidden="true" class="material-symbols-outlined text-sm">event_available</span>Última revisión: {% campo "horarios:revisado", horarios.revisado or "" %}</p>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
       {% for s in horarios.servicios %}
       {%- set r = "horarios:servicios#" + s.id %}
-      <div class="bg-white border border-gray-200 rounded-custom shadow-sm overflow-hidden hover:shadow-md transition-shadow{% if s.span2 %} md:col-span-2{% endif %}">
+      <div class="bg-white border border-gray-200 rounded-custom shadow-sm overflow-hidden hover:shadow-md transition-shadow{% if s.span2 %} md:col-span-2 lg:col-span-3{% endif %}">
         <div class="px-4 py-3 flex items-center gap-2 border-b border-gray-100 border-l-4 border-l-primary">
           <span aria-hidden="true" class="material-symbols-outlined text-primary text-xl">{{ s.icon }}</span>
           <h2 class="text-primary-deep font-bold text-sm">{{ s.nombre }}</h2>
@@ -38,10 +38,7 @@ permalink: horarios.html
       </div>
       {% endfor %}
     </div>
-  </div>
 
-  <aside class="flex flex-col gap-5">
-    {{ ui.menuLateral("Información al Usuario", (nav | buscar("id", "info")).items) }}
-    {{ ui.saludResponde() }}
-  </aside>
+    {{ ui.masInformacion((nav | buscar("id", "info")).items) }}
+  </div>
 {% endcall %}

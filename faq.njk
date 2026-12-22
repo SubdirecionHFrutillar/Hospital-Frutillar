@@ -8,7 +8,7 @@ permalink: faq.html
 
 {{ ui.banner("Preguntas Frecuentes", "Respuestas a las dudas más comunes sobre la atención en el Hospital de Frutillar", "help", [{ label: "Información al Usuario", url: "/horarios.html" }, { label: "Preguntas Frecuentes" }]) }}
 
-{% call ui.dosColumnas() %}
+{% call ui.unaColumna() %}
   <div class="min-w-0 flex flex-col gap-7">
     {% for cat in faq.categorias %}
     {% set rc = "faq:categorias#" + cat.id %}
@@ -32,17 +32,7 @@ permalink: faq.html
     {% endfor %}
 
     {{ ui.aviso('¿No encontró la respuesta que buscaba? <a href="/contacto.html" class="font-bold hover:underline">Contáctenos</a> o llame a <strong>' + site.telefonoLabel + ': ' + site.telefono + '</strong> para orientación gratuita las 24 horas.') }}
-  </div>
 
-  <aside class="flex flex-col gap-5">
-    {% set menuFaq = [] %}
-    {% for cat in faq.categorias %}{% set menuFaq = (menuFaq.push({ label: cat.titulo, url: "#categoria-" + loop.index, c: "faq:categorias#" + cat.id + ".titulo" }), menuFaq) %}{% endfor %}
-    {{ ui.menuLateral("Categorías", menuFaq) }}
-    <div class="flex flex-col gap-2.5">
-      {{ ui.botonTarjeta("/horarios.html", "Horarios de Atención") }}
-      {{ ui.botonTarjeta("/aranceles.html", "Aranceles") }}
-      {{ ui.botonTarjeta("/contacto.html", "Contacto y Mapa") }}
-      {{ ui.saludResponde() }}
-    </div>
-  </aside>
+    {{ ui.masInformacion((nav | buscar("id", "info")).items) }}
+  </div>
 {% endcall %}

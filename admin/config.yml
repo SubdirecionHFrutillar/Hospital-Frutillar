@@ -21,8 +21,8 @@ collections:
         fields:
           - { label: "Misión", name: mision, widget: text }
           - { label: "Visión", name: vision, widget: text }
+          - { label: "Valores", name: valores, widget: list }
           - { label: "Historia del hospital", name: historia, widget: markdown }
-          - { label: "Plan Estratégico", name: plan_estrategico, widget: markdown }
 
       - label: "Contacto"
         name: "contacto"

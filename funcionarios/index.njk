@@ -55,20 +55,10 @@ permalink: funcionarios/index.html
         <p class="text-xs mt-2">Al vencer dejan de mostrarse solas. Para volver a mostrarlas, actualice el enlace y la fecha «Vigente hasta» en el <a href="/admin/" class="underline font-semibold">CMS → Campañas de salud</a>.</p>
       </section>
       <script type="application/json" id="campanas-vigencia">{{ campanasRevision | dump | safe }}</script>
-      {#- Barra de accesos en un solo panel, con tres secciones del mismo estilo y sin íconos (diciembre 2026).
+      {#- Barra de accesos en un solo panel, con dos secciones del mismo estilo y sin íconos (diciembre 2026).
+          Protocolos, Directorio, Trámites y Calidad están en el menú de arriba.
           "areas" y "sistemas" también arman la fila de accesos rápidos del celular, arriba del muro. -#}
-      <nav aria-label="Accesos del portal" class="gob-stripe bg-white border border-gray-200 rounded-custom shadow-sm overflow-hidden">
-        <h2 class="px-4 pt-3 pb-1 text-[11px] font-bold uppercase tracking-widest text-gray-500">En el portal</h2>
-        <ul class="flex flex-col divide-y divide-gray-100 border-b border-gray-100">
-          {%- for a in areas %}
-          <li><a href="{{ a.url }}" class="acceso-item group flex items-center gap-3 px-4 py-2.5">
-            <span class="min-w-0">
-              <strong class="block text-sm text-primary-deep leading-tight group-hover:underline">{{ a.titulo }}</strong>
-              <span class="block text-xs text-gray-500 leading-snug">{{ a.texto }}</span>
-            </span>
-          </a></li>
-          {%- endfor %}
-        </ul>
+      <nav aria-label="Sistemas y carpetas" class="gob-stripe bg-white border border-gray-200 rounded-custom shadow-sm overflow-hidden">
         <h2 class="px-4 pt-3 pb-1 text-[11px] font-bold uppercase tracking-widest text-gray-500">Sistemas</h2>
         <ul class="flex flex-col divide-y divide-gray-100 border-b border-gray-100">
           {%- for a in sistemas %}

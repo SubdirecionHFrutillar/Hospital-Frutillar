@@ -8,17 +8,24 @@ permalink: trabaja-con-nosotros.html
 
 {{ ui.banner("Trabaja con Nosotros", "Oportunidades laborales en el Hospital de Frutillar", "work", [{ label: "Trabaja con Nosotros" }]) }}
 
-{% call ui.dosColumnas() %}
+{% call ui.unaColumna() %}
   <div class="min-w-0 flex flex-col gap-6">
     {{ ui.aviso(trabaja.intro) }}
 
+    <div class="grid lg:grid-cols-2 gap-6 items-start">
     {% call ui.seccion("Cómo Postular", "assignment") %}
       <div class="prose max-w-none text-sm text-gray-700 leading-relaxed">{{ trabaja.como_postular | markdown | safe }}</div>
+      <div class="flex flex-wrap items-center gap-x-5 gap-y-3 mt-5">
+        <a href="https://www.empleospublicos.cl" target="_blank" rel="noopener" class="inline-flex items-center gap-2 bg-primary hover:bg-primary-dark text-white text-sm font-bold px-5 py-2.5 rounded-custom transition-colors"><span aria-hidden="true" class="material-symbols-outlined text-base">open_in_new</span>Ver concursos en Empleos Públicos</a>
+        <a href="{{ site.ssreloncavi }}" target="_blank" rel="noopener" class="text-sm font-semibold text-primary hover:underline">{{ site.servicio }}</a>
+      </div>
     {% endcall %}
 
     {% call ui.seccion("Información General", "work") %}
       <div class="prose max-w-none text-sm text-gray-700 leading-relaxed">{{ trabaja.body | markdown | safe }}</div>
     {% endcall %}
+
+    </div>
 
     {% if trabaja.contacto_rrhh %}
     <div class="bg-primary-bg border border-primary-pale rounded-custom p-5 flex items-start gap-3">
@@ -30,18 +37,4 @@ permalink: trabaja-con-nosotros.html
     </div>
     {% endif %}
   </div>
-
-  <aside class="flex flex-col gap-5">
-    {{ ui.menuLateral("Sobre el Hospital", [
-      { label: "Quiénes Somos", url: "/quienes-somos.html", icon: "groups" },
-      { label: "Servicios", url: "/servicios.html", icon: "medical_services" },
-      { label: "Transparencia", url: "/transparencia.html", icon: "account_balance" },
-      { label: "Contacto y Cómo Llegar", url: "/contacto.html", icon: "location_on" }
-    ]) }}
-    {{ ui.enlacesExternos("Concursos Externos", [
-      { label: "Empleos Públicos (Servicio Civil)", url: "https://www.empleospublicos.cl" },
-      { label: "Servicio de Salud Reloncaví", url: site.ssreloncavi }
-    ]) }}
-    {{ ui.saludResponde() }}
-  </aside>
 {% endcall %}

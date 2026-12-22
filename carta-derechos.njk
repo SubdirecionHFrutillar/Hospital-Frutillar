@@ -8,9 +8,10 @@ permalink: carta-derechos.html
 
 {{ ui.banner(carta_derechos.titulo, carta_derechos.intro, "policy", [{ label: "Información al Usuario", url: "/horarios.html" }, { label: "Carta de Derechos y Deberes" }]) }}
 
-{% call ui.dosColumnas() %}
+{% call ui.unaColumna() %}
   <div class="min-w-0 flex flex-col gap-6">
 
+    <div class="grid lg:grid-cols-2 gap-6 items-start">
     {% call ui.seccion("Sus Derechos como Paciente", "verified_user", padding="px-6 py-6 flex flex-col gap-3") %}
       <p class="text-sm text-gray-600 leading-relaxed">La <strong class="text-primary">Ley N° 20.584</strong> garantiza los siguientes derechos a toda persona en su atención de salud:</p>
       <ol class="flex flex-col gap-3">
@@ -29,6 +30,7 @@ permalink: carta-derechos.html
       </a>
     {% endcall %}
 
+    <div class="flex flex-col gap-6">
     {% call ui.seccion("Sus Deberes como Paciente", "assignment", oscuro=true) %}
       <ul class="flex flex-col gap-3">
         {% for d in carta_derechos.deberes %}
@@ -47,10 +49,9 @@ permalink: carta-derechos.html
         <p class="text-sm text-gray-700">{{ carta_derechos.oirs_descripcion }}</p>
       </div>
     </div>
-  </div>
+    </div>
+    </div>
 
-  <aside class="flex flex-col gap-5">
-    {{ ui.menuLateral("Información al Usuario", (nav | buscar("id", "info")).items) }}
-    {{ ui.saludResponde() }}
-  </aside>
+    {{ ui.masInformacion((nav | buscar("id", "info")).items) }}
+  </div>
 {% endcall %}

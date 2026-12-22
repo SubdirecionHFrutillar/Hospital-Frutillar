@@ -8,11 +8,11 @@ permalink: transparencia.html
 
 {{ ui.banner("Transparencia", "Acceso a la información pública del Hospital de Frutillar según Ley 20.285", "account_balance", [{ label: "Transparencia" }]) }}
 
-{% call ui.dosColumnas() %}
+{% call ui.unaColumna() %}
   <div class="min-w-0 flex flex-col gap-6">
     {{ ui.aviso(transparencia.intro | comoCampo("transparencia:intro")) }}
 
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
       {% for s in transparencia.secciones %}
       {% set rs = "transparencia:secciones#" + s.id %}
       {% set externo = s.enlace and s.enlace.startsWith("http") %}
@@ -33,17 +33,7 @@ permalink: transparencia.html
       </div>
       {% endfor %}
     </div>
-  </div>
 
-  <aside class="flex flex-col gap-5">
-    {% set menuTransp = [] %}
-    {% for s in transparencia.secciones %}{% set menuTransp = (menuTransp.push({ label: s.titulo, url: "#" + s.id, icon: s.icon }), menuTransp) %}{% endfor %}
-    {{ ui.menuLateral("Secciones", menuTransp) }}
-    {{ ui.enlacesExternos("Recursos Externos", [
-      { label: "Consejo para la Transparencia", url: "https://www.consejotransparencia.cl" },
-      { label: "Servicio de Salud Reloncaví", url: site.ssreloncavi },
-      { label: "Ministerio de Salud", url: "https://www.minsal.cl" }
-    ]) }}
-    {{ ui.saludResponde() }}
-  </aside>
+    <p class="text-sm text-gray-600">Más sobre sus derechos de acceso a la información: <a href="https://www.consejotransparencia.cl" target="_blank" rel="noopener" class="font-semibold text-primary hover:underline">Consejo para la Transparencia</a>.</p>
+  </div>
 {% endcall %}
