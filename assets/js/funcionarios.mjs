@@ -38,10 +38,18 @@ function pintarCabecera(u) {
   const foto = $('[data-cab="foto"]');
   if (foto) foto.replaceChildren(avatar(u, "w-9 h-9 text-xs ring-2 ring-white/25", "bg-white/15 text-white"));
   $$("[data-sesion]").forEach((x) => { x.classList.remove("hidden"); if (x.tagName === "DIV") x.classList.add("flex"); });
+  $$("[data-sin-sesion]").forEach((x) => x.classList.add("hidden"));
   if (u.rol === "admin") $$("[data-solo-admin]").forEach((x) => x.classList.remove("hidden"));
   if (PUBLICA_INTRANET.includes(u.rol)) $$("[data-solo-editor]").forEach((x) => x.classList.remove("hidden"));
   if (PUBLICA_SITIO.includes(u.rol)) $$("[data-solo-comunicaciones]").forEach((x) => x.classList.remove("hidden"));
 }
+
+// Menús desplegables del encabezado: se cierran al hacer clic fuera o con Escape
+document.addEventListener("click", (e) => $$("details[data-menu][open]").forEach((d) => { if (!d.contains(e.target)) d.open = false; }));
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  $$("details[data-menu][open]").forEach((d) => { d.open = false; d.querySelector("summary").focus(); });
+});
 
 // Campañas de la portada que vencieron o vencen en 30 días (assets/js/vigencia.js): aviso para quienes
 // publican en el sitio, para que actualicen el enlace antes de que la campaña se apague sola.
@@ -388,21 +396,13 @@ const paginas = {
     let pagina = Math.max(1, Number(params.get("pagina")) || 1);
 
     const puedeGuardarVistas = usuarioActual().then((u) => PUBLICA_INTRANET.includes(u.rol)).catch(() => false);
-    // Zona de imagen del mismo alto en todas las tarjetas: foto, primera página del PDF o el logo del hospital.
+    // Zona de imagen del mismo alto en todas las tarjetas: foto o primera página del PDF. Sin ellas, la tarjeta va solo con texto.
     const DOS_COLUMNAS = matchMedia("(min-width: 768px)"); // mismo corte que la grilla del muro (md)
-    const sinImagen = () => {
-      const d = el("div", "h-full w-full flex items-center justify-center bg-primary-bg");
-      const logo = el("img", "h-14 w-auto opacity-30");
-      logo.src = "/img/logo-hospital.png";
-      logo.alt = "";
-      d.append(logo);
-      return d;
-    };
     const tarjeta = (p) => {
       const a = el("a", "news-card bg-white rounded-custom shadow-sm overflow-hidden flex flex-col hover:shadow-md transition-shadow");
       a.href = `/funcionarios/publicacion.html?id=${p.id}`;
       // En celular (1 columna) la tarjeta va sin zona de imagen: se lee más rápido al bajar.
-      // En computador (2 columnas) se mantiene el recuadro parejo con foto, vista previa del PDF o logo.
+      // En computador (2 columnas) lleva foto o vista previa del PDF, si la publicación trae.
       const media = el("div", "relative h-48 overflow-hidden bg-gray-100 border-b border-gray-100 hidden md:block");
       if (p.imagen || p.pdf) {
         // Vista previa: todo el ancho, alto fijo, mostrando la parte de arriba (afiches, boletines, documentos)
@@ -415,12 +415,12 @@ const paginas = {
         else {
           media.append(el("span", "absolute top-2 left-2 bg-white/95 border border-gray-200 text-[10px] font-bold text-gray-700 px-1.5 py-0.5 rounded", "PDF"));
           // La vista previa del PDF se dibuja solo cuando la zona se ve (no gasta datos en el celular)
-          const dibujar = () => vistaPdf(img, p.pdf, puedeGuardarVistas).catch(() => img.replaceWith(sinImagen()));
+          const dibujar = () => vistaPdf(img, p.pdf, puedeGuardarVistas).catch(() => media.remove());
           if (DOS_COLUMNAS.matches) dibujar();
           else DOS_COLUMNAS.addEventListener("change", function una(e) { if (e.matches) { DOS_COLUMNAS.removeEventListener("change", una); dibujar(); } });
         }
-      } else media.append(sinImagen());
-      a.append(media);
+        a.append(media);
+      }
       const cuerpo = el("div", "p-4 flex flex-col gap-1.5 flex-1");
       const meta = el("div", "flex flex-wrap items-center gap-2 text-[11px]");
       meta.append(el("span", "px-2 py-0.5 bg-primary-bg text-primary font-bold uppercase tracking-wide rounded", p.categoria));

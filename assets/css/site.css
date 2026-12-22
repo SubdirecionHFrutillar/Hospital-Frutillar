@@ -258,6 +258,9 @@
   details > summary::-webkit-details-marker { display: none; }
   details[open] { background: theme("colors.primary.bg"); }
   details[open] > summary .expand-icon { transform: rotate(180deg); }
+  /* Menús del encabezado de la intranet: el botón abierto conserva el texto blanco sobre azul */
+  details[data-menu][open] { background: transparent; }
+  details[data-menu][open] > summary { background: rgb(255 255 255 / .2); color: #fff; }
   .expand-icon { transition: transform .2s; }
 }
 

@@ -46,7 +46,7 @@
 <link rel="stylesheet" href="/assets/css/site.css?v={{ build.version }}">
 </head>
 
-<body class="font-sans antialiased bg-zinc-100 text-gray-800{% if portada %} es-portada{% endif %}">
+<body class="font-sans antialiased bg-zinc-100 text-gray-800{% if portada %} es-portada{% endif %}{% if esPortal %} min-h-screen flex flex-col{% endif %}">
 <a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-[60] focus:bg-white focus:text-primary focus:px-4 focus:py-2 focus:rounded-custom focus:shadow-lg">Saltar al contenido principal</a>
 
 {#- Sin barra superior (diciembre 2026): "Gobierno de Chile", dirección, Instagram y el Servicio de Salud quedan en el pie -#}
@@ -163,7 +163,7 @@
 {% endif %}
 
 <!-- CONTENIDO -->
-<main id="main-content" tabindex="-1"{% if not esPortal and not noindex %} data-pagefind-body data-pagefind-meta="title:{{ title or 'Inicio' }}"{% endif %}>
+<main id="main-content" tabindex="-1"{% if esPortal %} class="flex-1"{% endif %}{% if not esPortal and not noindex %} data-pagefind-body data-pagefind-meta="title:{{ title or 'Inicio' }}"{% endif %}>
   {{ content | safe }}
 </main>
 
@@ -247,6 +247,15 @@
 {% endif %}
 {% endif %}
 
+{% if esPortal %}
+<!-- PIE DEL PORTAL: una línea -->
+<footer class="border-t border-gray-200 bg-white text-xs text-gray-500">
+  <div class="container mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
+    <span>© {{ build.year }} {{ site.name }} · {{ site.servicio }}</span>
+    <span>Central: <a href="{{ site.telefonoCentralHref }}" class="font-semibold text-primary hover:underline">{{ site.telefonoCentral }}</a></span>
+  </div>
+</footer>
+{% else %}
 <!-- PIE DE PÁGINA -->
 <footer class="bg-footer text-gray-300 py-10">
   <div class="container mx-auto px-4">
@@ -287,6 +296,7 @@
     </div>
   </div>
 </footer>
+{% endif %}
 
 <script src="/assets/js/vigencia.js?v={{ build.version }}" defer></script>
 <script src="/assets/js/site.js?v={{ build.version }}" defer></script>
