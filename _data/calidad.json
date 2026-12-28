@@ -1,6 +1,6 @@
 {
   "titulo": "Calidad y Seguridad del Paciente",
-  "descripcion": "Documentos de la Unidad de Calidad ordenados por ámbito del Manual de Acreditación de Atención Cerrada (Superintendencia de Salud). Cada enlace abre la carpeta del documento en Google Drive.",
+  "descripcion": "Documentos de la Unidad de Calidad, ordenados por ámbito del Manual de Acreditación de Atención Cerrada (Superintendencia de Salud).",
   "carpetaGeneral": "https://drive.google.com/drive/folders/1cBUFnA-tHKI6gPaD5XH7VCR0dejD5wlI",
   "destacados": [
     {
@@ -94,81 +94,11 @@
       "url": "https://drive.google.com/drive/folders/1FjSzYFxrUd7BEkhCWGj8F5xvQatNXIxD",
       "documentos": [
         {
-          "titulo": "Procedimientos de enfermería",
-          "codigo": "GCL 1.2",
-          "edicion": "3.ª",
-          "vigencia": "2022–2027",
-          "url": "https://drive.google.com/drive/folders/1tUIIKuvfs9y4Xz0PDSrz44jHPO6tVDSx"
-        },
-        {
-          "titulo": "Reanimación cardiopulmonar avanzada",
-          "codigo": "GCL 1.4",
-          "edicion": "3.ª",
-          "vigencia": "2021–2026",
-          "url": "https://drive.google.com/drive/folders/13xf5DjnFFwmxxGuieqqn7nOZvVAJyRbz"
-        },
-        {
-          "titulo": "Indicación de transfusión",
-          "codigo": "GCL 1.7",
-          "edicion": "2.ª",
-          "vigencia": "2023–2027",
-          "url": "https://drive.google.com/drive/folders/1OsdMAu4zkHujTpHuKI76GnwkFBXWczZK"
-        },
-        {
-          "titulo": "Contención física en agitación psicomotora",
-          "codigo": "GCL 1.9",
-          "edicion": "3.ª",
-          "vigencia": "2025–2030",
-          "url": "https://drive.google.com/drive/folders/1M1YiFzEZS5Tr57vbcvH9MGi_8z_hv7AZ"
-        },
-        {
-          "titulo": "Pacientes con intento de suicidio: ingreso, egreso y derivación",
-          "codigo": "GCL 1.10",
-          "edicion": "2.ª",
-          "vigencia": "2020–2025",
-          "url": "https://drive.google.com/drive/folders/1tJSNMwfxwaEFlDhQb4MJX86-lPMwI74C"
-        },
-        {
-          "titulo": "Registro, rotulación y traslado de biopsias",
-          "codigo": "GCL 1.11",
-          "edicion": "2.ª",
-          "vigencia": "2023–2027",
-          "url": "https://drive.google.com/drive/folders/14VG5mMUTu9Qgwo3CgRd-VGUlQNYec7dx"
-        },
-        {
-          "titulo": "Identificación de pacientes",
-          "codigo": "GCL 1.12",
-          "edicion": "3.ª",
-          "vigencia": "2021–2026",
-          "url": "https://drive.google.com/drive/folders/1hjudoGHN9ecVB2fk4B84HLCCV9aYZAW5"
-        },
-        {
-          "titulo": "Prevención de eventos adversos",
-          "codigo": "GCL 2.2",
-          "edicion": "3.ª",
-          "vigencia": "2023–2027",
-          "url": "https://drive.google.com/drive/folders/1MbpCgPiau0EP13X4hBr7q9jFFzAV3mwb"
-        },
-        {
-          "titulo": "Vigilancia de eventos adversos",
-          "codigo": "GCL 2.3",
-          "edicion": "5.ª",
-          "vigencia": "2025–2030",
-          "url": "https://drive.google.com/drive/folders/1gBX-H8Lu08sc-ZkPJcD5WFAxuGtF7VWk"
-        },
-        {
           "titulo": "Vigilancia de IAAS",
           "codigo": "GCL 3.2",
           "edicion": "4.ª",
           "vigencia": "2022–2026",
           "url": "https://drive.google.com/drive/folders/18hs__ywCuCTdTZpRTIOGH6isVtJlPotp"
-        },
-        {
-          "titulo": "Prevención y control de IAAS",
-          "codigo": "GCL 3.3",
-          "edicion": "2.ª",
-          "vigencia": "2023–2027",
-          "url": "https://drive.google.com/drive/folders/1rlAfY6gDHt65yMv0L5kUS4LWUtlr4Hmu"
         }
       ]
     },
@@ -177,43 +107,7 @@
       "nombre": "Acceso, oportunidad y continuidad",
       "descripcion": "Urgencia, derivación, traslado, alertas de resultados críticos.",
       "url": "https://drive.google.com/drive/folders/1_xKRIa3YoTewYTOeNs8BozIu5BgMPFW1",
-      "documentos": [
-        {
-          "titulo": "Clave azul (emergencia vital intrahospitalaria)",
-          "codigo": "AOC 1.1",
-          "edicion": "3.ª",
-          "vigencia": "2022–2026",
-          "url": "https://drive.google.com/drive/folders/13mUNLtIPmBgIJEBO9tOSy4N4UW29KDOB"
-        },
-        {
-          "titulo": "Categorización de pacientes en Urgencia",
-          "codigo": "AOC 1.2",
-          "edicion": "3.ª",
-          "vigencia": "2022–2026",
-          "url": "https://drive.google.com/drive/folders/1RVs4uCWlpsiuRJIPP7DP5d7LZm1ImIxI"
-        },
-        {
-          "titulo": "Notificación de valores críticos (laboratorio, rayos y citología)",
-          "codigo": "AOC 1.3",
-          "edicion": "",
-          "vigencia": "",
-          "url": "https://drive.google.com/drive/folders/1PqXMzFLkk-nAG5Y1fNBRAXRZh7hUqktJ"
-        },
-        {
-          "titulo": "Derivación de pacientes",
-          "codigo": "AOC 2.1",
-          "edicion": "2.ª",
-          "vigencia": "2019–2024",
-          "url": "https://drive.google.com/drive/folders/1bMi9rEikJJJsAWQhRduWFeS-HcvuXLRc"
-        },
-        {
-          "titulo": "Entrega de turno",
-          "codigo": "AOC 2.2",
-          "edicion": "5.ª",
-          "vigencia": "2025–2029",
-          "url": "https://drive.google.com/drive/folders/1NZD4mf4mkI3_jucU09kHzLAlCRdYn86v"
-        }
-      ]
+      "documentos": []
     },
     {
       "sigla": "RH",
@@ -243,13 +137,6 @@
           "url": "https://drive.google.com/drive/folders/1lGigyBOPsxBGn6On1Wc2IzqDvBoCsRFQ"
         },
         {
-          "titulo": "Accidentes cortopunzantes",
-          "codigo": "RH 4.2",
-          "edicion": "3.ª",
-          "vigencia": "2023–2027",
-          "url": "https://drive.google.com/drive/folders/18D96txhyVEhkWQ5uuJkFec4qLTuJy4Ab"
-        },
-        {
           "titulo": "Vacunación del personal",
           "codigo": "RH 4.3",
           "edicion": "3.ª",
@@ -264,13 +151,6 @@
       "descripcion": "Ficha clínica: contenido, manejo y conservación.",
       "url": "https://drive.google.com/drive/folders/1KwtqrX-VAbL8TG3I0vPbZGGmPeEkWymT",
       "documentos": [
-        {
-          "titulo": "Ficha clínica y su manejo",
-          "codigo": "REG 1.1",
-          "edicion": "3.ª",
-          "vigencia": "2022–2026",
-          "url": "https://drive.google.com/drive/folders/19ZzqEHCkPMJ9DptBSjfK1_F5rQCwZ3R1"
-        },
         {
           "titulo": "Entrega, recepción y conservación de la ficha clínica",
           "codigo": "REG 1.4",
@@ -302,95 +182,11 @@
       "url": "",
       "documentos": [
         {
-          "titulo": "Anatomía patológica: etapa preanalítica",
-          "codigo": "APA 1.2",
-          "edicion": "2.ª",
-          "vigencia": "2023–2027",
-          "url": "https://drive.google.com/drive/folders/1peWfrYWoQT3Gi7mErjF9Am7CTTLBsHub"
-        },
-        {
-          "titulo": "Esterilización y desinfección de material clínico",
-          "codigo": "APE 1.3",
-          "edicion": "2.ª",
-          "vigencia": "2024–2029",
-          "url": "https://drive.google.com/drive/folders/1dVAEeyczIvD3_VksGTZZF6SKkVAWTJUS"
-        },
-        {
-          "titulo": "Almacenamiento de material estéril",
-          "codigo": "APE 1.4",
-          "edicion": "1.ª",
-          "vigencia": "2019–2024",
-          "url": "https://drive.google.com/drive/folders/1RHpXlosqzsOiVkWosqg-BXKmNWW-QRJ5"
-        },
-        {
           "titulo": "Farmacia: adquisición de medicamentos e insumos",
           "codigo": "APF 1.2",
           "edicion": "2.ª",
           "vigencia": "2020–2025",
           "url": "https://drive.google.com/drive/folders/1IMECsAcL1HetgLh-g4mvfxYaiSOVFda0"
-        },
-        {
-          "titulo": "Farmacia: stock mínimo en unidades críticas",
-          "codigo": "APF 1.3",
-          "edicion": "3.ª",
-          "vigencia": "2023–2027",
-          "url": "https://drive.google.com/drive/folders/17XVO2KoRAB6UzXQltKDaLfaaU5HaYvQo"
-        },
-        {
-          "titulo": "Farmacia: procedimientos de la unidad",
-          "codigo": "APF 1.4",
-          "edicion": "4.ª",
-          "vigencia": "2024–2029",
-          "url": "https://drive.google.com/drive/folders/1YcfbA1aoFeiKatVNJ65oJOqmsfNL-I8x"
-        },
-        {
-          "titulo": "Farmacia: notificación de reacciones adversas (farmacovigilancia)",
-          "codigo": "APF 1.5",
-          "edicion": "2.ª",
-          "vigencia": "2024–2029",
-          "url": "https://drive.google.com/drive/folders/1wobM-dICgsdJzpxDvtMK8zvhAF0Xky6R"
-        },
-        {
-          "titulo": "Imagenología: solicitud de examen imagenológico",
-          "codigo": "API",
-          "edicion": "",
-          "vigencia": "",
-          "url": "https://drive.google.com/drive/folders/1SrsEdvZhlxRtMBFd-SpMRKAkI7qpH6KU"
-        },
-        {
-          "titulo": "Kinesioterapia respiratoria",
-          "codigo": "APK 1.2",
-          "edicion": "3.ª",
-          "vigencia": "2023–2027",
-          "url": "https://drive.google.com/drive/folders/1H28PZMBa0UGB6PiozWOPiG60YaWSqPPH"
-        },
-        {
-          "titulo": "Rehabilitación kinésica: prevención de eventos adversos",
-          "codigo": "APK 1.3",
-          "edicion": "4.ª",
-          "vigencia": "2024–2028",
-          "url": "https://drive.google.com/drive/folders/1Gw3pjLqBFZXDwwKEl02H7q0x0Xf7tMFK"
-        },
-        {
-          "titulo": "Transporte de pacientes",
-          "codigo": "APT 1.2",
-          "edicion": "2.ª",
-          "vigencia": "2019–2024",
-          "url": "https://drive.google.com/drive/folders/1FKsoPx4ayQbr8qpVSORNvF1WFjkg0e7W"
-        },
-        {
-          "titulo": "Medicina transfusional: procedimiento",
-          "codigo": "APTr 1.2",
-          "edicion": "1.ª",
-          "vigencia": "2018–2023",
-          "url": "https://drive.google.com/drive/folders/1OB0QwhnPaQvO4aI0tQV0LzdtVv04dJVu"
-        },
-        {
-          "titulo": "Medicina transfusional: trazabilidad de componentes sanguíneos",
-          "codigo": "APTr 1.3",
-          "edicion": "1.ª",
-          "vigencia": "2018–2023",
-          "url": "https://drive.google.com/drive/folders/1HTmL73Z1u7Fy0P9scfmDTTw4nJbBS8hL"
         }
       ]
     }
