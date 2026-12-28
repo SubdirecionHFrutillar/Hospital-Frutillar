@@ -24,5 +24,5 @@ export default async (request, context) => {
 
 export const config = {
   path: ["/funcionarios", "/funcionarios/*"],
-  excludedPath: ["/funcionarios/ingresar.html", "/funcionarios/configuracion-inicial.html"],
+  excludedPath: ["/funcionarios/ingresar.html", "/funcionarios/recuperar-clave.html", "/funcionarios/configuracion-inicial.html"],
 };

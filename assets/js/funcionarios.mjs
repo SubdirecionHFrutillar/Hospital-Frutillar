@@ -379,6 +379,44 @@ const paginas = {
     });
   },
 
+  "recuperar-clave"() {
+    const msg = $("#mensaje");
+    const pedir = $("#form-pedir");
+    const nueva = $("#form-nueva");
+    const codigo = location.hash.slice(1);
+    if (codigo) {
+      history.replaceState(null, "", location.pathname); // el código no queda en la barra ni en el historial
+      pedir.classList.add("hidden");
+      nueva.classList.remove("hidden");
+      $("#ayuda-correo").classList.add("hidden");
+    }
+    const enviar = (form, accion) => form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const boton = $("button[type=submit]", form);
+      boton.disabled = true;
+      try { await accion(); } catch (err) {
+        mensaje(msg, err.message);
+        if (err.status === 410) { nueva.classList.add("hidden"); pedir.classList.remove("hidden"); }
+      }
+      boton.disabled = false;
+    });
+    enviar(pedir, async () => {
+      const rut = normalizarRut(pedir.rut.value);
+      if (!rut) { pedir.rut.focus(); throw new Error("Ingrese un RUT válido (ej.: 12.345.678-9)."); }
+      await api("/api/auth/recuperar", { metodo: "POST", datos: { rut } });
+      pedir.classList.add("hidden");
+      mensaje(msg, "Si su cuenta tiene un correo registrado, le llegará un enlace en unos minutos. Revise también la carpeta de correo no deseado.", "ok");
+    });
+    enviar(nueva, async () => {
+      const clave = $("#nueva").value;
+      if (!clave) throw new Error("Escriba la contraseña nueva.");
+      if (clave !== $("#repetir").value) throw new Error("Las contraseñas no coinciden.");
+      await api("/api/auth/restablecer", { metodo: "POST", datos: { codigo, nueva: clave } });
+      nueva.classList.add("hidden");
+      mensaje(msg, "Contraseña guardada. Ya puede ingresar.", "ok");
+    });
+  },
+
   async portal() {
     // La sesión y el listado se piden en paralelo (el listado también exige sesión)
     const sesion = usuarioActual().then((u) => {
