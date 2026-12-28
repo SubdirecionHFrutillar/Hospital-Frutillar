@@ -379,6 +379,44 @@ const paginas = {
     });
   },
 
+  "recuperar-clave"() {
+    const msg = $("#mensaje");
+    const pedir = $("#form-pedir");
+    const nueva = $("#form-nueva");
+    const codigo = location.hash.slice(1);
+    if (codigo) {
+      history.replaceState(null, "", location.pathname); // el código no queda en la barra ni en el historial
+      pedir.classList.add("hidden");
+      nueva.classList.remove("hidden");
+      $("#ayuda-correo").classList.add("hidden");
+    }
+    const enviar = (form, accion) => form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const boton = $("button[type=submit]", form);
+      boton.disabled = true;
+      try { await accion(); } catch (err) {
+        mensaje(msg, err.message);
+        if (err.status === 410) { nueva.classList.add("hidden"); pedir.classList.remove("hidden"); }
+      }
+      boton.disabled = false;
+    });
+    enviar(pedir, async () => {
+      const rut = normalizarRut(pedir.rut.value);
+      if (!rut) { pedir.rut.focus(); throw new Error("Ingrese un RUT válido (ej.: 12.345.678-9)."); }
+      await api("/api/auth/recuperar", { metodo: "POST", datos: { rut } });
+      pedir.classList.add("hidden");
+      mensaje(msg, "Si su cuenta tiene un correo registrado, le llegará un enlace en unos minutos. Revise también la carpeta de correo no deseado.", "ok");
+    });
+    enviar(nueva, async () => {
+      const clave = $("#nueva").value;
+      if (!clave) throw new Error("Escriba la contraseña nueva.");
+      if (clave !== $("#repetir").value) throw new Error("Las contraseñas no coinciden.");
+      await api("/api/auth/restablecer", { metodo: "POST", datos: { codigo, nueva: clave } });
+      nueva.classList.add("hidden");
+      mensaje(msg, "Contraseña guardada. Ya puede ingresar.", "ok");
+    });
+  },
+
   async portal() {
     // La sesión y el listado se piden en paralelo (el listado también exige sesión)
     const sesion = usuarioActual().then((u) => {
@@ -1030,12 +1068,9 @@ const paginas = {
         visibles += docs.length;
         const art = el("article", "protocolo-area");
         const cab = el("header", "flex items-start gap-3");
-        const ic = el("span", "protocolo-area__icono");
-        ic.setAttribute("aria-hidden", "true");
-        ic.append(icono(a.icono, ""));
         const tx = el("div", "flex-1 min-w-0");
         tx.append(el("h2", "font-bold text-primary-deep leading-tight", a.nombre), el("p", "text-xs text-gray-500 leading-snug mt-1", a.descripcion));
-        cab.append(ic, tx);
+        cab.append(tx);
         if (datos.puedeEditar) {
           const mas = el("button", "text-primary hover:bg-primary-bg rounded-full w-8 h-8 inline-flex items-center justify-center flex-shrink-0");
           mas.type = "button";
@@ -1198,7 +1233,7 @@ const paginas = {
   },
 
   protocolos: () => paginas.biblioteca({ api: "/api/protocolos", apiArchivos: "/api/protocolos-archivos", nombre: "protocolo", plural: "protocolos", areaVacia: "Aún no hay protocolos en esta área.", botonSubir: "Subir protocolo" }),
-  documentos: () => paginas.biblioteca({ api: "/api/documentos", apiArchivos: "/api/documentos-archivos", nombre: "documento", plural: "documentos", areaVacia: "Aún no hay formularios publicados. Consulte en la oficina de RR.HH.", botonSubir: "Subir formulario" }),
+  documentos: () => paginas.biblioteca({ api: "/api/documentos", apiArchivos: "/api/documentos-archivos", nombre: "documento", plural: "formularios", areaVacia: "Aún no hay formularios publicados. Consulte en la oficina de RR.HH.", botonSubir: "Subir formulario" }),
   async directorio() {
     const u = await usuarioActual();
     if (u.debeCambiarClave) return (location.href = "/funcionarios/cambiar-clave.html");

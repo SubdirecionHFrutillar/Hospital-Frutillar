@@ -6,7 +6,7 @@ permalink: funcionarios/index.html
 {%- set areas = [
   { url: "/funcionarios/calidad.html", icono: "verified", titulo: "Calidad y Seguridad del Paciente", corto: "Calidad", texto: "Acreditación, IAAS e indicadores" },
   { url: "/funcionarios/protocolos.html", icono: "clinical_notes", titulo: "Protocolos clínicos", corto: "Protocolos", texto: "Vigentes por área, con buscador" },
-  { url: "/funcionarios/documentos.html", icono: "badge", titulo: "Trámites y documentos", corto: "Trámites", texto: "Formularios de RR.HH." },
+  { url: "/funcionarios/documentos.html", icono: "badge", titulo: "Formularios", corto: "Formularios", texto: "Formularios de RR.HH." },
   { url: "/funcionarios/directorio.html", icono: "call", titulo: "Directorio", corto: "Directorio", texto: "Anexos y correos por unidad" }
 ] %}
 {%- set sistemas = [
@@ -56,7 +56,7 @@ permalink: funcionarios/index.html
       </section>
       <script type="application/json" id="campanas-vigencia">{{ campanasRevision | dump | safe }}</script>
       {#- Barra de accesos en un solo panel, con dos secciones del mismo estilo y sin íconos (diciembre 2026).
-          Protocolos, Directorio, Trámites y Calidad están en el menú de arriba.
+          Protocolos, Directorio, Formularios y Calidad están en el menú de arriba.
           "areas" y "sistemas" también arman la fila de accesos rápidos del celular, arriba del muro. -#}
       <nav aria-label="Sistemas y carpetas" class="gob-stripe bg-white border border-gray-200 rounded-custom shadow-sm overflow-hidden">
         <h2 class="px-4 pt-3 pb-1 text-[11px] font-bold uppercase tracking-widest text-gray-500">Sistemas</h2>

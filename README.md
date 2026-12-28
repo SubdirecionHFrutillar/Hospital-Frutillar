@@ -74,7 +74,7 @@ Esta variable tiene prioridad sobre las otras dos opciones.
   Excel) con `rut; nombre; cargo; correo; rol`; muestra una vista previa, omite las cuentas que ya existen y
   permite elegir cuánto dura la clave inicial (hasta 30 días). Los datos personales **no** se guardan en el
   repositorio: el CSV se procesa en el navegador y solo viajan las cuentas a la API.
-- **Olvidó su contraseña:** el administrador usa *Restablecer clave* y entrega la nueva temporal.
+- **Olvidó su contraseña:** en el ingreso, *¿Olvidó su contraseña?* envía un enlace (30 minutos, un solo uso) al correo de contacto de la cuenta. Usa las mismas variables `SMTP_*` de los formularios. Sin correo registrado, el administrador usa *Restablecer clave*.
 - **Dejar sin acceso:** *Desactivar* (cierra sus sesiones abiertas).
 - **Agregar accesos al portal:** editar `_data/portal.json`.
 
