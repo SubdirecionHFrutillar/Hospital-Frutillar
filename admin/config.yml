@@ -127,18 +127,8 @@ collections:
               - { label: "Sigla", name: sigla, widget: string }
               - { label: "Nombre", name: nombre, widget: string }
               - { label: "Descripción", name: descripcion, widget: string }
-              - { label: "Ícono", name: icono, widget: string }
               - { label: "Carpeta (Drive)", name: url, widget: string, required: false }
-              - { label: "Documentos", name: documentos, widget: list, required: false, fields: [{ label: "Título", name: titulo, widget: string }, { label: "Código", name: codigo, widget: string, required: false }, { label: "Enlace (Drive)", name: url, widget: string }] }
-          - label: "Otros temas"
-            name: otros
-            widget: list
-            fields:
-              - { label: "Nombre", name: nombre, widget: string }
-              - { label: "Descripción", name: descripcion, widget: string }
-              - { label: "Ícono", name: icono, widget: string }
-              - { label: "Carpeta (Drive)", name: url, widget: string, required: false }
-              - { label: "Documentos", name: documentos, widget: list, required: false, fields: [{ label: "Título", name: titulo, widget: string }, { label: "Código", name: codigo, widget: string, required: false }, { label: "Enlace (Drive)", name: url, widget: string }] }
+              - { label: "Documentos", name: documentos, widget: list, required: false, fields: [{ label: "Título", name: titulo, widget: string }, { label: "Código", name: codigo, widget: string, required: false }, { label: "Edición", name: edicion, widget: string, required: false }, { label: "Vigencia", name: vigencia, widget: string, required: false }, { label: "Enlace (Drive)", name: url, widget: string }] }
 
       - label: "Trabaja con Nosotros"
         name: "trabaja"

@@ -28,15 +28,9 @@ permalink: funcionarios/calidad.html
   <section aria-labelledby="titulo-ambitos">
     <h2 id="titulo-ambitos" class="text-xl font-bold text-primary-deep border-l-4 border-primary pl-3 mb-1">Documentos por ámbito de acreditación</h2>
     <p class="text-sm text-gray-500 mb-4 pl-4">Manual del Estándar General de Acreditación para Prestadores Institucionales de Atención Cerrada.</p>
-    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+    <div class="md:columns-2 xl:columns-3 gap-4">
       {% for a in c.ambitos %}{% set item = a %}{% include "calidad-ambito.njk" %}{% endfor %}
     </div>
   </section>
 
-  <section aria-labelledby="titulo-otros">
-    <h2 id="titulo-otros" class="text-xl font-bold text-primary-deep border-l-4 border-primary pl-3 mb-4">IAAS, indicadores y capacitación</h2>
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-      {% for a in c.otros %}{% set item = a %}{% include "calidad-ambito.njk" %}{% endfor %}
-    </div>
-  </section>
 </div>

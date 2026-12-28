@@ -1030,12 +1030,9 @@ const paginas = {
         visibles += docs.length;
         const art = el("article", "protocolo-area");
         const cab = el("header", "flex items-start gap-3");
-        const ic = el("span", "protocolo-area__icono");
-        ic.setAttribute("aria-hidden", "true");
-        ic.append(icono(a.icono, ""));
         const tx = el("div", "flex-1 min-w-0");
         tx.append(el("h2", "font-bold text-primary-deep leading-tight", a.nombre), el("p", "text-xs text-gray-500 leading-snug mt-1", a.descripcion));
-        cab.append(ic, tx);
+        cab.append(tx);
         if (datos.puedeEditar) {
           const mas = el("button", "text-primary hover:bg-primary-bg rounded-full w-8 h-8 inline-flex items-center justify-center flex-shrink-0");
           mas.type = "button";
@@ -1198,7 +1195,7 @@ const paginas = {
   },
 
   protocolos: () => paginas.biblioteca({ api: "/api/protocolos", apiArchivos: "/api/protocolos-archivos", nombre: "protocolo", plural: "protocolos", areaVacia: "Aún no hay protocolos en esta área.", botonSubir: "Subir protocolo" }),
-  documentos: () => paginas.biblioteca({ api: "/api/documentos", apiArchivos: "/api/documentos-archivos", nombre: "documento", plural: "documentos", areaVacia: "Aún no hay formularios publicados. Consulte en la oficina de RR.HH.", botonSubir: "Subir formulario" }),
+  documentos: () => paginas.biblioteca({ api: "/api/documentos", apiArchivos: "/api/documentos-archivos", nombre: "documento", plural: "formularios", areaVacia: "Aún no hay formularios publicados. Consulte en la oficina de RR.HH.", botonSubir: "Subir formulario" }),
   async directorio() {
     const u = await usuarioActual();
     if (u.debeCambiarClave) return (location.href = "/funcionarios/cambiar-clave.html");
