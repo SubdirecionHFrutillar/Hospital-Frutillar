@@ -13,6 +13,13 @@
       "skillPath": "skills/web-design-guidelines/SKILL.md",
       "source": "vercel-labs/agent-skills",
       "sourceType": "github"
+    },
+    "web-design-reviewer": {
+      "commit": "1ce755abcc76d8139848ccb1b6a5f4674e8b09bc",
+      "computedHash": "73ae10d780502c1e9269ca461622362839a855fcd4ec0d3091fed4b506110b3b",
+      "skillPath": "skills/web-design-reviewer/SKILL.md",
+      "source": "github/awesome-copilot",
+      "sourceType": "github"
     }
   },
   "version": 2
