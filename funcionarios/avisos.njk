@@ -38,11 +38,11 @@ permalink: funcionarios/avisos.html
       </select>
     </div>
     <div class="md:col-span-2">
-      <label for="aviso-hasta" class="block text-xs font-bold text-gray-600 mb-1">Mostrar hasta <span class="font-normal text-gray-400">(opcional)</span></label>
+      <label for="aviso-hasta" class="block text-xs font-bold text-gray-600 mb-1">Mostrar hasta <span class="font-normal text-gray-500">(opcional)</span></label>
       <input id="aviso-hasta" name="hasta" type="date" class="w-full rounded-custom border-gray-300 text-sm focus:border-primary focus:ring-primary">
     </div>
     <div class="md:col-span-2">
-      <label for="aviso-url" class="block text-xs font-bold text-gray-600 mb-1">Enlace <span class="font-normal text-gray-400">(opcional)</span></label>
+      <label for="aviso-url" class="block text-xs font-bold text-gray-600 mb-1">Enlace <span class="font-normal text-gray-500">(opcional)</span></label>
       <input id="aviso-url" name="url" type="text" class="w-full rounded-custom border-gray-300 text-sm focus:border-primary focus:ring-primary" placeholder="/horarios.html o https://…">
     </div>
     <div class="md:col-span-6 flex flex-wrap items-center gap-3">
@@ -53,6 +53,6 @@ permalink: funcionarios/avisos.html
   {% endcall %}
 
   {% call ui.seccion("Avisos publicados", "list", padding="p-0") %}
-  <div id="lista-avisos" class="divide-y divide-gray-100"><p class="p-6 text-sm text-gray-400">Cargando…</p></div>
+  <div id="lista-avisos" class="divide-y divide-gray-100"><p class="p-6 text-sm text-gray-500">Cargando…</p></div>
   {% endcall %}
 </div>

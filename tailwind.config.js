@@ -25,6 +25,8 @@ module.exports = {
           dark: "#0B4F96",
           deep: "#0A2A5E",
         },
+        // Un poco más oscuro que el de Tailwind (#6b7280): así cumple 4,5:1 también sobre los fondos grises y celestes
+        gray: { 500: "#636A78" },
         gob: {
           rojo: "#DA291C",
           gris: "#27272a",

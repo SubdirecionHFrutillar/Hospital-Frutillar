@@ -528,10 +528,10 @@ const paginas = {
       };
       paginas.append(boton(icono("chevron_left", "text-lg"), pagina - 1, { etiqueta: "Página anterior" }));
       for (const n of numerosPagina(pagina, totalPaginas)) {
-        paginas.append(n === "…" ? el("span", "px-1 text-gray-400", "…") : boton(String(n), n, { actual: n === pagina, etiqueta: `Página ${n}` }));
+        paginas.append(n === "…" ? el("span", "px-1 text-gray-500", "…") : boton(String(n), n, { actual: n === pagina, etiqueta: `Página ${n}` }));
       }
       paginas.append(boton(icono("chevron_right", "text-lg"), pagina + 1, { etiqueta: "Página siguiente" }));
-      paginas.append(el("span", "w-full text-center text-xs text-gray-400 mt-1", `Página ${pagina} de ${totalPaginas} · ${total} publicaciones`));
+      paginas.append(el("span", "w-full text-center text-xs text-gray-500 mt-1", `Página ${pagina} de ${totalPaginas} · ${total} publicaciones`));
     };
 
     const cargar = async () => {
@@ -547,11 +547,11 @@ const paginas = {
         }
         pintarFiltros(r.categorias);
         muro.replaceChildren(...r.publicaciones.map(tarjeta));
-        if (!r.total) muro.replaceChildren(el("p", "text-gray-400 text-sm col-span-full py-8 text-center", categoria ? "No hay publicaciones en esta categoría." : "Aún no hay publicaciones."));
+        if (!r.total) muro.replaceChildren(el("p", "text-gray-500 text-sm col-span-full py-8 text-center", categoria ? "No hay publicaciones en esta categoría." : "Aún no hay publicaciones."));
         pintarPaginas(r.total);
         actualizarUrl();
       } catch (e) {
-        muro.replaceChildren(el("p", "text-red-600 text-sm col-span-full", e.message));
+        muro.replaceChildren(el("p", "text-red-700 text-sm col-span-full", e.message));
       } finally {
         muro.removeAttribute("aria-busy");
       }
@@ -620,7 +620,7 @@ const paginas = {
         link.target = "_blank";
         link.append(icono(a.tipo === "application/pdf" ? "picture_as_pdf" : "description", "text-red-600 text-2xl"));
         const t = el("span", "flex-1 min-w-0");
-        t.append(el("span", "block text-sm font-semibold text-gray-800 truncate", a.nombre), el("span", "block text-xs text-gray-400", tamano(a.tamano)));
+        t.append(el("span", "block text-sm font-semibold text-gray-800 truncate", a.nombre), el("span", "block text-xs text-gray-500", tamano(a.tamano)));
         link.append(t, icono("open_in_new", "text-primary text-lg"));
         li.append(link);
         lista.append(li);
@@ -665,7 +665,7 @@ const paginas = {
         const li = el("li", "flex items-center gap-3 bg-gray-50 border border-gray-200 rounded-custom px-3 py-2 text-sm");
         li.append(icono(a.tipo?.startsWith("image/") ? "image" : "description", "text-primary"));
         const etiqueta = destino === "sitio" && a.id && a.id === adjuntos.find((x) => x.tipo?.startsWith("image/"))?.id ? " · foto principal" : "";
-        li.append(el("span", "flex-1 truncate", a.nombre + etiqueta), el("span", "text-xs text-gray-400", a.subiendo ? "Subiendo…" : tamano(a.tamano)));
+        li.append(el("span", "flex-1 truncate", a.nombre + etiqueta), el("span", "text-xs text-gray-500", a.subiendo ? "Subiendo…" : tamano(a.tamano)));
         if (!a.subiendo) {
           const b = el("button", "text-xs font-bold text-red-600 hover:underline", "Quitar");
           b.type = "button";
@@ -829,7 +829,7 @@ const paginas = {
       } else fila.append(el("div", "w-20 h-14 rounded-custom bg-noticia flex-shrink-0"));
       const info = el("div", "flex-1 min-w-[200px]");
       const meta = el("div", "flex flex-wrap items-center gap-2 text-[11px] mb-1");
-      meta.append(el("span", "px-2 py-0.5 bg-primary-bg text-primary font-bold uppercase tracking-wide rounded", n.categoria), el("span", "text-gray-400", fechaCorta(n.fecha)));
+      meta.append(el("span", "px-2 py-0.5 bg-primary-bg text-primary font-bold uppercase tracking-wide rounded", n.categoria), el("span", "text-gray-500", fechaCorta(n.fecha)));
       if (n.destacada) meta.append(el("span", "px-2 py-0.5 bg-amber-100 text-amber-800 font-bold rounded", "Destacada"));
       info.append(meta, el("p", "font-bold text-primary-deep text-sm", n.titulo), el("p", "text-xs text-gray-500 line-clamp-1", n.resumen));
       const acciones = el("div", "flex gap-3 text-xs font-bold");
@@ -938,7 +938,7 @@ const paginas = {
       quitar.type = "button";
       quitar.addEventListener("click", () => { lote[c.ruta] = ""; pintarMarco(""); estadoSubida.textContent = "Se quitará al guardar."; alCambiar(); });
       acciones.append(entrada, quitar, estadoSubida);
-      if (c.ayuda) acciones.append(el("span", "text-xs text-gray-400", c.ayuda));
+      if (c.ayuda) acciones.append(el("span", "text-xs text-gray-500", c.ayuda));
       fila.append(marco, acciones);
       return fila;
     };
@@ -984,7 +984,7 @@ const paginas = {
               alCambiar();
             });
             bloque.append(entrada);
-            if (c.ayuda) bloque.append(el("p", "text-[11px] text-gray-400 mt-1", c.ayuda));
+            if (c.ayuda) bloque.append(el("p", "text-[11px] text-gray-500 mt-1", c.ayuda));
           }
           const pie = el("div", "flex flex-wrap items-center gap-3 mt-1 text-[11px] text-gray-500");
           const cambio = estado.cambios[c.ruta];
@@ -1017,7 +1017,7 @@ const paginas = {
         li.append(
           el("span", "font-semibold text-gray-800", etiquetaRuta[h.ruta] || h.ruta),
           el("span", "text-gray-500", h.despues === null ? "volvió al original" : /foto/.test(h.ruta) ? (h.despues ? "nueva foto" : "foto quitada") : `«${h.despues.length > 80 ? h.despues.slice(0, 80) + "…" : h.despues}»`),
-          el("span", "text-xs text-gray-400 ml-auto", `${h.autor} · ${fecha(h.fecha)}`),
+          el("span", "text-xs text-gray-500 ml-auto", `${h.autor} · ${fecha(h.fecha)}`),
         );
         ol.append(li);
       }
@@ -1300,7 +1300,7 @@ const paginas = {
             li.append(a);
           }
           if (datos.puedeEditar) {
-            const ed = el("button", "text-gray-400 hover:text-primary w-8 h-8 inline-flex items-center justify-center flex-shrink-0");
+            const ed = el("button", "text-gray-500 hover:text-primary w-8 h-8 inline-flex items-center justify-center flex-shrink-0");
             ed.type = "button";
             ed.title = `Editar: ${f.nombre || f.cargo || f.unidad}`;
             ed.setAttribute("aria-label", ed.title);
@@ -1852,13 +1852,13 @@ const paginas = {
       tabla.replaceChildren();
       if (!lista.length) {
         const tr = document.createElement("tr");
-        tr.append(celda(usuarios.length ? "Sin resultados." : "Aún no hay cuentas.", "text-center text-gray-400"));
+        tr.append(celda(usuarios.length ? "Sin resultados." : "Aún no hay cuentas.", "text-center text-gray-500"));
         tr.firstChild.colSpan = 7;
         return tabla.append(tr);
       }
       for (const u of lista) {
         const tr = document.createElement("tr");
-        if (!u.activo) tr.className = "bg-gray-50 text-gray-400";
+        if (!u.activo) tr.className = "bg-gray-50 text-gray-500";
         let estadoTxt = u.activo ? "Activa" : "Desactivada";
         let estadoClase = "";
         if (u.activo && u.debeCambiarClave) {

@@ -13,6 +13,7 @@ permalink: funcionarios/index.html
   { url: portal.siconges, icono: "monitoring", titulo: "SICONGES", corto: "SICONGES", texto: "Servicio de Salud Reloncaví" },
   { url: portal.autoconsulta, icono: "desktop_windows", titulo: "Módulo de autoconsulta", texto: "Solo funciona conectado a la red del hospital" }
 ] %}
+<h1 class="sr-only">Portal Funcionarios</h1>
 {%- macro filaExterna(url, icono, titulo, texto) -%}
 <a href="{{ url }}" target="_blank" rel="noopener" class="acceso-item group flex items-center gap-3 px-4 py-2.5">
   <span class="min-w-0 flex-1">
@@ -41,7 +42,7 @@ permalink: funcionarios/index.html
       </div>
       <div id="filtros" class="flex flex-wrap gap-2 mb-5" role="group" aria-label="Filtrar por categoría"></div>
       <div id="muro" class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start" aria-live="polite">
-        <p class="text-gray-400 text-sm col-span-full">Cargando publicaciones…</p>
+        <p class="text-gray-500 text-sm col-span-full">Cargando publicaciones…</p>
       </div>
       <nav id="paginas" class="hidden mt-6 flex flex-wrap items-center justify-center gap-1.5" aria-label="Páginas de publicaciones"></nav>
     </section>

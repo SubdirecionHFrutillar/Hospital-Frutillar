@@ -66,7 +66,9 @@
           <img src="/img/logo-hospital.png" alt="" width="80" height="80" class="w-full h-full object-cover">
         </div>
         <div>
-                    <h1 class="hdr-title text-2xl md:text-[2rem] font-bold tracking-tight leading-tight group-hover:text-primary-pale transition-colors">Hospital de <span class="text-primary-light">Frutillar</span></h1>
+          {#- El nombre del hospital es el título solo en la portada; en las demás páginas lo es el de cada una -#}
+          {%- set tagNombre = "h1" if portada else "p" %}
+          <{{ tagNombre }} class="hdr-title text-2xl md:text-[2rem] font-bold tracking-tight leading-tight group-hover:text-primary-pale transition-colors">Hospital de <span class="text-primary-light">Frutillar</span></{{ tagNombre }}>
           <p class="hdr-shrink text-[11px] tracking-widest uppercase text-white/65 mt-0.5">{{ site.servicio }}</p>
         </div>
       </a>
@@ -89,7 +91,7 @@
     <ul class="hidden md:flex flex-wrap items-center text-sm font-semibold text-white/80">
       {% for item in nav %}
       {% set activo = item | navActivo(page.url) %}
-      <li class="border-r border-white/10{% if item.items %} relative group{% endif %}">
+      <li class="border-r border-white/10{% if item.items %} relative group{% endif %}"{% if item.items %} data-submenu{% endif %}>
         <a href="{{ item.url }}" class="flex items-center py-3.5 px-5 {% if activo %}text-white font-bold border-b-2 border-primary-light bg-white/15{% else %}hover:bg-white/10 hover:text-white transition-colors{% endif %}"{% if activo %} aria-current="page"{% endif %}>
           {{ item.label }}{% if item.items %}<span aria-hidden="true" class="material-symbols-outlined text-sm ml-1">keyboard_arrow_down</span>{% endif %}
         </a>

@@ -115,7 +115,7 @@ export function articuloHTML(n) {
   <article class="bg-white rounded-custom shadow-md overflow-hidden">
     ${cabecera}
     <div class="px-6 md:px-8 pt-4 pb-6 md:pb-8">
-      <h2 class="text-2xl md:text-3xl font-bold text-gray-900 leading-snug mb-4">${esc(n.titulo)}</h2>
+      <h1 class="text-2xl md:text-3xl font-bold text-gray-900 leading-snug mb-4">${esc(n.titulo)}</h1>
       <p class="text-base text-gray-500 leading-relaxed border-l-4 border-primary-pale pl-4 mb-6">${esc(n.resumen)}</p>
       <div class="prose max-w-none text-gray-700 leading-relaxed">${markdown(n.cuerpo)}</div>
       ${lista}
