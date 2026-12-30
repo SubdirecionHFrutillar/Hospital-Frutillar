@@ -1,9 +1,30 @@
 {
+  "grupos": [
+    {
+      "id": "hospitalizacion",
+      "titulo": "Hospitalización y cirugía"
+    },
+    {
+      "id": "especialidades",
+      "titulo": "Especialidades"
+    },
+    {
+      "id": "examenes",
+      "titulo": "Exámenes y medicamentos"
+    },
+    {
+      "id": "",
+      "titulo": "Otros servicios"
+    }
+  ],
   "servicios": [
     {
       "nombre": "Urgencia",
       "id": "urgencia",
       "icon": "emergency",
+      "grupo": "urgencia",
+      "resumen": "Abierta siempre, para toda persona. Se atiende primero a quien está más grave, no por orden de llegada.",
+      "acciones": [],
       "descripcion": "La Urgencia atiende las 24 horas, todos los días del año, a toda persona con una urgencia o emergencia de salud. Al llegar, un profesional evalúa la gravedad de cada paciente (categorización o triage): se atiende primero a quien está más grave, no por orden de llegada.",
       "horario": "24 horas, todos los días del año",
       "horario_icon": "schedule",
@@ -13,6 +34,14 @@
       "nombre": "Hospitalización",
       "id": "hospitalizacion",
       "icon": "bed",
+      "grupo": "hospitalizacion",
+      "resumen": "Camas para adultos, con equipo médico y de enfermería las 24 horas.",
+      "acciones": [
+        {
+          "texto": "Visitar a un paciente",
+          "url": "/visitas.html"
+        }
+      ],
       "descripcion": "Hospitalización cuenta con camas para pacientes adultos que necesitan quedar internados por una causa médica o quirúrgica. Un equipo de médicos, enfermeras y técnicos en enfermería los atiende las 24 horas.",
       "horario": "Visitas: todos los días 10:00–19:00 hrs",
       "horario_icon": "person_add",
@@ -22,6 +51,9 @@
       "nombre": "Hospitalización Domiciliaria",
       "id": "hospitalizacion-domiciliaria",
       "icon": "home_health",
+      "grupo": "hospitalizacion",
+      "resumen": "Pacientes estables reciben en su casa la atención que tendrían en el hospital.",
+      "acciones": [],
       "descripcion": "La Hospitalización Domiciliaria (HODOM) permite que pacientes estables reciban en su casa la misma atención que tendrían hospitalizados. El equipo de salud los visita según un plan de tratamiento y controla su evolución.",
       "horario": "",
       "horario_icon": "location_on",
@@ -31,6 +63,9 @@
       "nombre": "Pabellón Quirúrgico",
       "id": "pabellon",
       "icon": "surgical",
+      "grupo": "hospitalizacion",
+      "resumen": "Cuando reabra hará cirugía mayor ambulatoria: el paciente vuelve a su casa el mismo día.",
+      "acciones": [],
       "descripcion": "El Pabellón Quirúrgico se encuentra cerrado por remodelación. Cuando reabra realizará cirugía mayor ambulatoria: intervenciones programadas en las que el paciente vuelve a su casa el mismo día.",
       "horario": "Cerrado por remodelación · sin fecha de reapertura definida",
       "horario_icon": "construction",
@@ -40,6 +75,14 @@
       "nombre": "Unidad de Salud de la Mujer",
       "id": "maternidad",
       "icon": "pregnant_woman",
+      "grupo": "especialidades",
+      "resumen": "Matronas, ginecología y salud sexual (UNACESS).",
+      "acciones": [
+        {
+          "texto": "Cómo pedir hora",
+          "url": "/faq.html#solicito-hora-atencion"
+        }
+      ],
       "descripcion": "La Unidad de Salud de la Mujer reúne la atención de matronas y ginecología del hospital. Incluye la UNACESS (Unidad de Atención y Control en Salud Sexual), que ofrece consejería, prevención, diagnóstico y tratamiento de infecciones de transmisión sexual. El hospital está habilitando además una sala de parto integral.",
       "horario": "Con hora programada",
       "horario_icon": "schedule"
@@ -48,6 +91,9 @@
       "nombre": "COSAM Frutillar",
       "id": "cosam",
       "icon": "psychology",
+      "grupo": "especialidades",
+      "resumen": "Salud mental para todas las edades, incluido el tratamiento por consumo de alcohol y otras drogas.",
+      "acciones": [],
       "descripcion": "El COSAM (Centro de Salud Mental Comunitaria) Frutillar es una unidad del hospital que atiende a personas de todas las edades con problemas de salud mental, con un equipo especializado para adultos, niños y adolescentes. Incluye el Programa Ambulatorio Intensivo (PAI) para el tratamiento del consumo de alcohol y otras drogas.",
       "horario": "",
       "horario_icon": "",
@@ -57,6 +103,9 @@
       "nombre": "Servicio Dental",
       "id": "dental",
       "icon": "dentistry",
+      "grupo": "especialidades",
+      "resumen": "Urgencias dentales y especialidades odontológicas.",
+      "acciones": [],
       "descripcion": "El Servicio Dental atiende urgencias odontológicas derivadas desde la Urgencia del hospital y a pacientes en control con hora programada. Cuenta con atención de especialidades como endodoncia, periodoncia, prótesis, ortodoncia, implantología y trastornos temporomandibulares (TTM).",
       "horario": "Urgencias dentales por derivación desde Urgencia · controles con hora programada"
     },
@@ -64,6 +113,14 @@
       "nombre": "Laboratorio",
       "id": "laboratorio",
       "icon": "biotech",
+      "grupo": "examenes",
+      "resumen": "Exámenes de sangre y otros análisis, con orden médica.",
+      "acciones": [
+        {
+          "texto": "Retirar resultados",
+          "url": "/faq.html#donde-retirar-resultados-examenes-laboratorio"
+        }
+      ],
       "descripcion": "El Laboratorio Clínico realiza exámenes de hematología, bioquímica, microbiología y otros análisis. Atiende a pacientes hospitalizados y a pacientes ambulatorios con orden médica.",
       "horario": "Ventanilla: lunes a sábado 07:30–12:00 · toma de muestras con hora programada",
       "horario_icon": "schedule",
@@ -73,6 +130,18 @@
       "nombre": "Imagenología",
       "id": "imagenologia",
       "icon": "radiology",
+      "grupo": "examenes",
+      "resumen": "Radiografías y otros estudios de imágenes, con hora programada.",
+      "acciones": [
+        {
+          "texto": "Ver mis imágenes",
+          "url": "https://examenes.ssdr.gob.cl/login"
+        },
+        {
+          "texto": "Cómo pedir hora",
+          "url": "/faq.html#solicito-hora-atencion"
+        }
+      ],
       "descripcion": "Imagenología realiza radiografías y otros estudios de imágenes para el diagnóstico. Los pacientes ambulatorios se atienden con hora programada, de lunes a viernes; las imágenes pueden verse en línea en examenes.ssdr.gob.cl.",
       "horario": "Lunes a viernes, con atención programada",
       "horario_icon": "schedule",
@@ -82,6 +151,9 @@
       "nombre": "Farmacia",
       "id": "farmacia",
       "icon": "medication",
+      "grupo": "examenes",
+      "resumen": "Medicamentos para hospitalizados y para quienes tienen receta de un médico del hospital.",
+      "acciones": [],
       "descripcion": "Farmacia entrega medicamentos a los pacientes hospitalizados y a quienes tienen receta de un médico del hospital. Químicos farmacéuticos y técnicos se encargan de la correcta dispensación y de orientar sobre el uso de los medicamentos.",
       "horario": "Lunes a Jueves: 08:30–16:30 hrs · Viernes: 08:30–15:30 hrs ",
       "horario_icon": "schedule",

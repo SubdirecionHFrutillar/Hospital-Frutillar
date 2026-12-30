@@ -158,7 +158,7 @@
         nuevo.onerror = function () { this.onerror = null; this.src = v; };
         nuevo.alt = el.getAttribute("data-c-alt") || "";
         nuevo.className = el.getAttribute("data-c-img") || "";
-        if (!el.hasAttribute("data-c-ancho")) nuevo.loading = "lazy"; // la foto de portada se carga de inmediato
+        if (!el.hasAttribute("data-c-ancho") || el.hasAttribute("data-c-lazy")) nuevo.loading = "lazy"; // la foto de portada se carga de inmediato
       } else if (plantilla) {
         nuevo = plantilla.content.cloneNode(true);
       }
