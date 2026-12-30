@@ -1,4 +1,9 @@
 {
+  "destacados": [
+    "urgencia",
+    "hospitalizacion",
+    "cosam"
+  ],
   "grupos": [
     {
       "id": "hospitalizacion",
