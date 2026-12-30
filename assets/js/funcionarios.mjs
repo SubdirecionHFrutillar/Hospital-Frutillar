@@ -975,7 +975,7 @@ const paginas = {
           else {
             const entrada = el(largo ? "textarea" : "input", "w-full rounded-custom border-gray-300 text-sm focus:border-primary focus:ring-primary");
             entrada.id = id;
-            if (largo) entrada.rows = c.tipo === "markdown" ? 6 : 4;
+            if (largo) entrada.rows = c.tipo === "markdown" ? 6 : c.max <= 200 ? 2 : 4;
             if (c.max) entrada.maxLength = c.max;
             entrada.value = vigente(c);
             entrada.addEventListener("input", () => {

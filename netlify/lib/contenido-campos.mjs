@@ -8,7 +8,7 @@
 
 export const PATRONES = [
   { re: /^servicios:servicios#[a-z0-9-]+\.descripcion$/, tipo: "largo", max: 1200 },
-  { re: /^servicios:servicios#[a-z0-9-]+\.resumen$/, tipo: "texto", max: 160 },
+  { re: /^servicios:servicios#[a-z0-9-]+\.resumen$/, tipo: "largo", max: 160 },
   { re: /^servicios:servicios#[a-z0-9-]+\.(horario|ubicacion)$/, tipo: "texto", max: 200 },
   { re: /^servicios:servicios#[a-z0-9-]+\.foto_equipo$/, tipo: "foto" },
   { re: /^horarios:intro$/, tipo: "largo", max: 500 },
