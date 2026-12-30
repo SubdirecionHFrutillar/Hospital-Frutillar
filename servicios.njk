@@ -47,6 +47,15 @@ permalink: servicios.html
       <a href="/donde-consultar.html" class="servicio__accion">¿Urgencia o CESFAM?</a>
       <a href="{{ site.mapsUrl }}" target="_blank" rel="noopener" class="servicio__accion">Cómo llegar<span class="sr-only"> (abre en una pestaña nueva)</span></a>
     </div>
+    {#- Ocupa el lugar de la foto mientras no haya una (solo en pantallas anchas). Mismos textos que /donde-consultar.html -#}
+    <div class="destacado__guia">
+      {% for id in ["urgencia", "cesfam"] %}{% set o = donde_consultar.opciones | buscar("id", id) %}
+      <div>
+        <h3 class="font-bold text-[15px] text-gray-900 leading-tight">{{ "Venga a Urgencia por" if id == "urgencia" else "Vaya a su CESFAM por" }}</h3>
+        <ul class="destacado__lista">{% for e in o.ejemplos %}<li{% if e.startsWith("¿") %} class="destacado__duda"{% endif %}>{{ e }}</li>{% endfor %}</ul>
+      </div>
+      {% endfor %}
+    </div>
     {{ fotoEquipo(s, "destacado__foto") }}
   </section>
   {% endif %}{% endfor %}

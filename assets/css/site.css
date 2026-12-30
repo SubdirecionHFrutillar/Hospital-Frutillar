@@ -80,13 +80,23 @@
   .destacado__acciones { display: flex; flex-wrap: wrap; gap: .6rem; padding: 1.1rem 1.25rem 1.4rem; }
   .destacado__foto { order: -1; }
   @media (min-width: 768px) {
-    .destacado__texto { padding: 2rem 2rem 0; }
-    .destacado__acciones { padding: 1.25rem 2rem 2rem; }
+    .destacado__texto { padding: 1.5rem 2rem 0; }
+    .destacado__acciones { padding: 1rem 2rem 1.5rem; }
     .destacado:has(.destacado__foto img) { grid-template: "texto foto" 1fr "acciones foto" auto / 1fr 1fr; min-height: 340px; }
     .destacado:has(.destacado__foto img) .destacado__texto { grid-area: texto; align-self: end; }
     .destacado:has(.destacado__foto img) .destacado__acciones { grid-area: acciones; }
     .destacado:has(.destacado__foto img) .destacado__foto { grid-area: foto; position: relative; aspect-ratio: auto; }
     .destacado .destacado__foto img { position: absolute; inset: 0; }
+  }
+  .destacado__guia { display: none; }
+  .destacado__lista { margin-top: .6rem; padding-left: 1.1rem; list-style: disc; display: flex; flex-direction: column; gap: .4rem; font-size: 14px; line-height: 1.35; color: theme("colors.gray.700"); }
+  .destacado__duda { list-style: none; margin: .35rem 0 0 -1.1rem; font-weight: 600; }
+  .destacado__lista li::marker { color: theme("colors.gray.400"); }
+  @media (min-width: 1024px) {
+    .destacado:not(:has(.destacado__foto img)) { grid-template: "texto guia" 1fr "acciones guia" auto / 1fr 1fr; }
+    .destacado:not(:has(.destacado__foto img)) .destacado__texto { grid-area: texto; }
+    .destacado:not(:has(.destacado__foto img)) .destacado__acciones { grid-area: acciones; }
+    .destacado:not(:has(.destacado__foto img)) .destacado__guia { grid-area: guia; display: grid; grid-template-columns: 1fr 1fr; gap: 1.75rem; align-content: start; margin: 1.5rem 0; padding: 0 2rem; border-left: 1px solid theme("colors.gray.200"); }
   }
   .servicio { display: flex; flex-direction: column; overflow: hidden; scroll-margin-top: 5rem; background: #fff; border: 1px solid theme("colors.gray.200"); border-radius: 4px; }
   .servicio:target { outline: 3px solid theme("colors.primary.light"); outline-offset: 2px; }
