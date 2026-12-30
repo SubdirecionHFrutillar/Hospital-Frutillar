@@ -1,21 +1,16 @@
 {
-  "destacados": [
-    "urgencia",
-    "hospitalizacion",
-    "cosam"
-  ],
   "grupos": [
     {
-      "id": "hospitalizacion",
-      "titulo": "Hospitalización y cirugía"
+      "id": "cerrada",
+      "titulo": "Atención cerrada"
     },
     {
-      "id": "especialidades",
-      "titulo": "Especialidades"
+      "id": "abierta",
+      "titulo": "Atención abierta"
     },
     {
-      "id": "examenes",
-      "titulo": "Exámenes y medicamentos"
+      "id": "apoyo",
+      "titulo": "Unidades de apoyo transversal"
     },
     {
       "id": "",
@@ -39,7 +34,7 @@
       "nombre": "Hospitalización",
       "id": "hospitalizacion",
       "icon": "bed",
-      "grupo": "hospitalizacion",
+      "grupo": "cerrada",
       "resumen": "Camas para adultos, con equipo médico y de enfermería las 24 horas.",
       "acciones": [
         {
@@ -56,7 +51,7 @@
       "nombre": "Hospitalización Domiciliaria",
       "id": "hospitalizacion-domiciliaria",
       "icon": "home_health",
-      "grupo": "hospitalizacion",
+      "grupo": "cerrada",
       "resumen": "Pacientes estables reciben en su casa la atención que tendrían en el hospital.",
       "acciones": [],
       "descripcion": "La Hospitalización Domiciliaria (HODOM) permite que pacientes estables reciban en su casa la misma atención que tendrían hospitalizados. El equipo de salud los visita según un plan de tratamiento y controla su evolución.",
@@ -68,7 +63,7 @@
       "nombre": "Pabellón Quirúrgico",
       "id": "pabellon",
       "icon": "surgical",
-      "grupo": "hospitalizacion",
+      "grupo": "cerrada",
       "resumen": "Cuando reabra hará cirugía mayor ambulatoria: el paciente vuelve a su casa el mismo día.",
       "acciones": [],
       "descripcion": "El Pabellón Quirúrgico se encuentra cerrado por remodelación. Cuando reabra realizará cirugía mayor ambulatoria: intervenciones programadas en las que el paciente vuelve a su casa el mismo día.",
@@ -80,7 +75,7 @@
       "nombre": "Unidad de Salud de la Mujer",
       "id": "maternidad",
       "icon": "pregnant_woman",
-      "grupo": "especialidades",
+      "grupo": "abierta",
       "resumen": "Matronas, ginecología y salud sexual (UNACESS).",
       "acciones": [
         {
@@ -96,7 +91,7 @@
       "nombre": "COSAM Frutillar",
       "id": "cosam",
       "icon": "psychology",
-      "grupo": "especialidades",
+      "grupo": "abierta",
       "resumen": "Salud mental para todas las edades, incluido el tratamiento por consumo de alcohol y otras drogas.",
       "acciones": [],
       "descripcion": "El COSAM (Centro de Salud Mental Comunitaria) Frutillar es una unidad del hospital que atiende a personas de todas las edades con problemas de salud mental, con un equipo especializado para adultos, niños y adolescentes. Incluye el Programa Ambulatorio Intensivo (PAI) para el tratamiento del consumo de alcohol y otras drogas.",
@@ -108,7 +103,7 @@
       "nombre": "Servicio Dental",
       "id": "dental",
       "icon": "dentistry",
-      "grupo": "especialidades",
+      "grupo": "abierta",
       "resumen": "Urgencias dentales y especialidades odontológicas.",
       "acciones": [],
       "descripcion": "El Servicio Dental atiende urgencias odontológicas derivadas desde la Urgencia del hospital y a pacientes en control con hora programada. Cuenta con atención de especialidades como endodoncia, periodoncia, prótesis, ortodoncia, implantología y trastornos temporomandibulares (TTM).",
@@ -118,7 +113,7 @@
       "nombre": "Laboratorio",
       "id": "laboratorio",
       "icon": "biotech",
-      "grupo": "examenes",
+      "grupo": "apoyo",
       "resumen": "Exámenes de sangre y otros análisis, con orden médica.",
       "acciones": [
         {
@@ -135,7 +130,7 @@
       "nombre": "Imagenología",
       "id": "imagenologia",
       "icon": "radiology",
-      "grupo": "examenes",
+      "grupo": "apoyo",
       "resumen": "Radiografías y otros estudios de imágenes, con hora programada.",
       "acciones": [
         {
@@ -156,7 +151,7 @@
       "nombre": "Farmacia",
       "id": "farmacia",
       "icon": "medication",
-      "grupo": "examenes",
+      "grupo": "apoyo",
       "resumen": "Medicamentos para hospitalizados y para quienes tienen receta de un médico del hospital.",
       "acciones": [],
       "descripcion": "Farmacia entrega medicamentos a los pacientes hospitalizados y a quienes tienen receta de un médico del hospital. Químicos farmacéuticos y técnicos se encargan de la correcta dispensación y de orientar sobre el uso de los medicamentos.",

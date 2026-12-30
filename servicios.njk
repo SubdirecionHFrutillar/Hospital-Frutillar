@@ -31,45 +31,25 @@ permalink: servicios.html
 
 {% set visibles = servicios.servicios | rejectattr("oculto") %}
 {% call ui.unaColumna() %}
-  {#- Destacados (servicios.destacados): rotan solos y los nombres quedan siempre a la vista (assets/js/site.js) -#}
-  <section class="destacados" aria-label="Servicios destacados" data-destacados>
-    <div class="destacados__barra">
-      <div class="destacados__nombres" role="tablist" aria-label="Elegir servicio">
-        {% for id in servicios.destacados %}{% set s = servicios.servicios | buscar("id", id) %}
-        <button type="button" role="tab" id="tab-{{ id }}" aria-controls="{{ id if s.grupo == 'urgencia' else 'destacado-' + id }}" aria-selected="{{ 'true' if loop.first else 'false' }}"{% if not loop.first %} tabindex="-1"{% endif %} class="destacados__nombre">{{ s.nombre }}</button>
-        {% endfor %}
-      </div>
-      <button type="button" class="destacados__pausa" data-pausa aria-label="Pausar rotación" hidden><span aria-hidden="true" class="material-symbols-outlined">pause</span></button>
+  {% for s in visibles %}{% if s.grupo == "urgencia" %}
+  <section id="{{ s.id }}" aria-labelledby="t-{{ s.id }}" class="destacado">
+    <div class="destacado__texto">
+      <h2 id="t-{{ s.id }}" class="text-2xl md:text-3xl font-bold text-primary-deep leading-tight">{{ s.nombre }}</h2>
+      {% campo "servicios:servicios#" + s.id + ".resumen", s.resumen, "p", "text-base md:text-lg text-gray-700 leading-relaxed mt-2 max-w-prose" %}
+      <div class="mt-3">{{ dato(s) }}</div>
+      <details class="servicio__mas mt-2">
+        <summary>Más información<span class="sr-only"> sobre {{ s.nombre }}</span><span aria-hidden="true" class="material-symbols-outlined">keyboard_arrow_down</span></summary>
+        {% campo "servicios:servicios#" + s.id + ".descripcion", s.descripcion, "p", "text-sm text-gray-700 leading-relaxed whitespace-pre-line mt-2 max-w-prose" %}
+      </details>
     </div>
-    <div class="destacados__pista">
-      {% for id in servicios.destacados %}{% set s = servicios.servicios | buscar("id", id) %}
-      <div role="tabpanel" id="{{ id if s.grupo == 'urgencia' else 'destacado-' + id }}" aria-labelledby="tab-{{ id }}" class="destacado{% if loop.first %} activo{% endif %}"{% if not loop.first %} inert{% endif %}>
-        <div class="destacado__texto">
-          <h2 class="text-2xl md:text-3xl font-bold text-primary-deep leading-tight">{{ s.nombre }}</h2>
-          {% campo "servicios:servicios#" + id + ".resumen", s.resumen, "p", "text-base md:text-lg text-gray-700 leading-relaxed mt-2 max-w-prose" %}
-          <div class="mt-3">{{ dato(s) }}</div>
-          {% if s.grupo == "urgencia" %}{# No tiene tarjeta abajo: su texto completo va aquí #}
-          <details class="servicio__mas mt-2">
-            <summary>Más información<span class="sr-only"> sobre {{ s.nombre }}</span><span aria-hidden="true" class="material-symbols-outlined">keyboard_arrow_down</span></summary>
-            {% campo "servicios:servicios#" + id + ".descripcion", s.descripcion, "p", "text-sm text-gray-700 leading-relaxed whitespace-pre-line mt-2 max-w-prose" %}
-          </details>
-          {% endif %}
-        </div>
-        <div class="destacado__acciones">
-          {% if s.grupo == "urgencia" %}
-          <a href="tel:131" class="servicio__accion servicio__accion--131">Riesgo vital: llame al 131</a>
-          <a href="/donde-consultar.html" class="servicio__accion">¿Urgencia o CESFAM?</a>
-          <a href="{{ site.mapsUrl }}" target="_blank" rel="noopener" class="servicio__accion">Cómo llegar<span class="sr-only"> (abre en una pestaña nueva)</span></a>
-          {% else %}
-          {% for a in s.acciones %}<a href="{{ a.url }}" class="servicio__accion servicio__accion--principal">{{ a.texto }}</a>{% endfor %}
-          <a href="#{{ id }}" class="servicio__accion">Más sobre {{ s.nombre }}</a>
-          {% endif %}
-        </div>
-        {{ fotoEquipo(s, "destacado__foto") }}
-      </div>
-      {% endfor %}
+    <div class="destacado__acciones">
+      <a href="tel:131" class="servicio__accion servicio__accion--131">Riesgo vital: llame al 131</a>
+      <a href="/donde-consultar.html" class="servicio__accion">¿Urgencia o CESFAM?</a>
+      <a href="{{ site.mapsUrl }}" target="_blank" rel="noopener" class="servicio__accion">Cómo llegar<span class="sr-only"> (abre en una pestaña nueva)</span></a>
     </div>
+    {{ fotoEquipo(s, "destacado__foto") }}
   </section>
+  {% endif %}{% endfor %}
 
   {% for g in servicios.grupos %}
   {%- set delGrupo = [] %}

@@ -74,33 +74,18 @@
   .consulta__accion { font-size: 12.5px; font-weight: 600; color: var(--tono); line-height: 1.3; margin-top: 2px; }
   .consulta__punto { width: 6px; height: 6px; border-radius: 9999px; background: var(--tono); flex-shrink: 0; margin-top: .45rem; }
 
-  /* Servicios: destacados que rotan y una tarjeta por servicio. La foto del equipo es opcional. */
-  .destacados { background: #fff; border: 1px solid theme("colors.gray.200"); border-radius: 4px; overflow: hidden; }
-  .destacados__barra { display: flex; align-items: stretch; justify-content: space-between; border-bottom: 1px solid theme("colors.gray.200"); }
-  .destacados__nombres { display: flex; min-width: 0; }
-  .destacados__nombre { min-height: 48px; padding: .5rem .8rem; font-size: 14px; font-weight: 700; color: theme("colors.gray.600"); border-bottom: 3px solid transparent; }
-  .destacados__nombre:hover { color: theme("colors.primary.DEFAULT"); }
-  .destacados__nombre[aria-selected="true"] { color: theme("colors.primary.DEFAULT"); border-bottom-color: theme("colors.primary.DEFAULT"); }
-  .destacados__nombre:focus-visible, .destacados__pausa:focus-visible { outline: 3px solid theme("colors.primary.DEFAULT"); outline-offset: -3px; }
-  .destacados__pausa { width: 48px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; color: theme("colors.gray.600"); }
-  .destacados__pausa:hover { color: theme("colors.primary.DEFAULT"); }
-  /* Todos en la misma celda: el alto es el del más largo y la página no salta al rotar */
-  .destacados__pista { display: grid; }
-  .destacado { grid-area: 1 / 1; display: grid; align-content: start; visibility: hidden; opacity: 0; transition: opacity .4s ease, visibility 0s linear .4s; scroll-margin-top: 8rem; }
-  .destacado.activo { visibility: visible; opacity: 1; transition: opacity .4s ease; }
-  @media (prefers-reduced-motion: reduce) { .destacado, .destacado.activo { transition: none; } }
+  /* Servicios: Urgencia arriba, a todo el ancho, y una tarjeta por servicio. La foto del equipo es opcional. */
+  .destacado { display: grid; background: #fff; border: 1px solid theme("colors.gray.200"); border-radius: 4px; overflow: hidden; scroll-margin-top: 8rem; }
   .destacado__texto { padding: 1.4rem 1.25rem 0; }
   .destacado__acciones { display: flex; flex-wrap: wrap; gap: .6rem; padding: 1.1rem 1.25rem 1.4rem; }
   .destacado__foto { order: -1; }
   @media (min-width: 768px) {
-    .destacados__nombre { padding: .5rem 1.5rem; font-size: 15px; }
-    .destacado { grid-template: "texto acciones" 1fr / minmax(0, 1fr) auto; align-content: stretch; align-items: center; }
-    .destacado__texto { grid-area: texto; padding: 2rem; }
-    .destacado__acciones { grid-area: acciones; flex-direction: column; min-width: 250px; padding: 2rem; }
+    .destacado__texto { padding: 2rem 2rem 0; }
+    .destacado__acciones { padding: 1.25rem 2rem 2rem; }
     .destacado:has(.destacado__foto img) { grid-template: "texto foto" 1fr "acciones foto" auto / 1fr 1fr; min-height: 340px; }
-    .destacado:has(.destacado__foto img) .destacado__texto { align-self: end; padding-bottom: 0; }
-    .destacado:has(.destacado__foto img) .destacado__acciones { flex-direction: row; padding-top: 1.25rem; }
-    .destacado .destacado__foto { grid-area: foto; align-self: stretch; position: relative; aspect-ratio: auto; }
+    .destacado:has(.destacado__foto img) .destacado__texto { grid-area: texto; align-self: end; }
+    .destacado:has(.destacado__foto img) .destacado__acciones { grid-area: acciones; }
+    .destacado:has(.destacado__foto img) .destacado__foto { grid-area: foto; position: relative; aspect-ratio: auto; }
     .destacado .destacado__foto img { position: absolute; inset: 0; }
   }
   .servicio { display: flex; flex-direction: column; overflow: hidden; scroll-margin-top: 5rem; background: #fff; border: 1px solid theme("colors.gray.200"); border-radius: 4px; }

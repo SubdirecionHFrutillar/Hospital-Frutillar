@@ -176,60 +176,6 @@
     programar();
   }
 
-  // Destacados de Servicios: rotan cada 8 s. Al elegir uno se detienen; con el mouse o el foco encima, esperan.
-  document.querySelectorAll("[data-destacados]").forEach(function (caja) {
-    var tabs = [].slice.call(caja.querySelectorAll('[role="tab"]'));
-    var paneles = tabs.map(function (t) { return document.getElementById(t.getAttribute("aria-controls")); });
-    var pausa = caja.querySelector("[data-pausa]");
-    if (tabs.length < 2) return;
-    var actual = 0, timer = null, sobre = false, foco = false;
-    var pausado = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
-    function mostrar(i) {
-      actual = (i + tabs.length) % tabs.length;
-      tabs.forEach(function (t, j) {
-        t.setAttribute("aria-selected", String(j === actual));
-        t.tabIndex = j === actual ? 0 : -1;
-        paneles[j].classList.toggle("activo", j === actual);
-        paneles[j].toggleAttribute("inert", j !== actual);
-      });
-    }
-    function programar() {
-      clearInterval(timer);
-      if (!pausado && !sobre && !foco) timer = setInterval(function () { mostrar(actual + 1); }, 8000);
-    }
-    function pausar(si) {
-      pausado = si;
-      pausa.setAttribute("aria-label", si ? "Reanudar rotación" : "Pausar rotación");
-      pausa.querySelector("span").textContent = si ? "play_arrow" : "pause";
-      programar();
-    }
-    tabs.forEach(function (t, j) {
-      t.addEventListener("click", function () { mostrar(j); pausar(true); });
-      t.addEventListener("keydown", function (e) {
-        var ir = { ArrowRight: actual + 1, ArrowLeft: actual - 1, Home: 0, End: tabs.length - 1 }[e.key];
-        if (ir === undefined) return;
-        e.preventDefault();
-        mostrar(ir);
-        pausar(true);
-        tabs[actual].focus();
-      });
-    });
-    pausa.addEventListener("click", function () { pausar(!pausado); });
-    caja.addEventListener("mouseenter", function () { sobre = true; programar(); });
-    caja.addEventListener("mouseleave", function () { sobre = false; programar(); });
-    caja.addEventListener("focusin", function () { foco = true; programar(); });
-    caja.addEventListener("focusout", function (e) { if (!caja.contains(e.relatedTarget)) { foco = false; programar(); } });
-    // Un enlace a /servicios.html#urgencia muestra ese destacado
-    function desdeEnlace() {
-      var i = paneles.findIndex(function (p) { return "#" + p.id === location.hash; });
-      if (i >= 0) { mostrar(i); pausar(true); }
-    }
-    pausa.hidden = false;
-    pausar(pausado);
-    desdeEnlace();
-    addEventListener("hashchange", desdeEnlace);
-  });
-
   // Video de fondo de la portada: solo en pantallas anchas, sin ahorro de datos ni "reducir movimiento".
   // La foto queda debajo; el video aparece con un fundido cuando ya está reproduciéndose.
   var video = document.querySelector(".hero-video");
