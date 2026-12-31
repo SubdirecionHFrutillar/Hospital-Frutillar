@@ -12,7 +12,7 @@
 {#- Las vencidas o apagadas también van (ocultas): desde el portal se pueden encender sin regenerar el sitio -#}
 {%- for l in campanas.rotativo %}{% if (l | estadoCampana) in ["vencida", "apagada"] %}{% set laminas = (laminas.push(l), laminas) %}{% endif %}{% endfor %}
 {% if laminas.length %}
-<section class="rotativo" aria-roledescription="carrusel" aria-label="Campañas y avisos de salud" data-rotativo>
+<section class="rotativo" aria-roledescription="carrusel" aria-label="Campañas y avisos de salud" data-rotativo style="--laminas: {{ laminas.length }}">
   <div class="rotativo__pista">
     {% for l in laminas %}
     {%- set externo = l.url.startsWith("http") %}

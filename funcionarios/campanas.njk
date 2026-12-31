@@ -9,7 +9,7 @@ permalink: funcionarios/campanas.html
   {{ ui.aviso("Cada lámina sigue su calendario (<strong>Automática</strong>): se muestra solo en sus meses. <strong>Encendida</strong> la muestra aunque no sea su temporada, por ejemplo marea roja cuando la Seremi declara alerta; si le pone fecha, vuelve sola a automática después de ese día. <strong>Apagada</strong> la saca de la portada. El texto, el enlace y los meses de cada lámina se cambian en el CMS (Campañas de salud).") }}
   <p id="campanas-msg" role="status" class="hidden sticky top-2 lg:top-24 z-30 shadow text-sm rounded-custom px-4 py-2"></p>
   {% call ui.seccion("Láminas del banner", "view_carousel", padding="p-0") %}
-  <div id="lista-campanas" class="divide-y divide-gray-100"><p class="p-6 text-sm text-gray-400">Cargando…</p></div>
+  <div id="lista-campanas" class="divide-y divide-gray-100"><p class="p-6 text-sm text-gray-500">Cargando…</p></div>
   {% endcall %}
 </div>
 {#- Láminas tal como están en _data/campanas.json (el estado manual lo trae /api/campanas) -#}

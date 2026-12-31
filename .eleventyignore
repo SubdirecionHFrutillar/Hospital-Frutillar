@@ -2,3 +2,4 @@ README.md
 netlify/
 tests/
 node_modules/
+.claude/

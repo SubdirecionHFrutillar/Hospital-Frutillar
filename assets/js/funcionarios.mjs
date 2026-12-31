@@ -437,21 +437,21 @@ const paginas = {
     // Zona de imagen del mismo alto en todas las tarjetas: foto o primera página del PDF. Sin ellas, la tarjeta va solo con texto.
     const DOS_COLUMNAS = matchMedia("(min-width: 768px)"); // mismo corte que la grilla del muro (md)
     const tarjeta = (p) => {
-      const a = el("a", "news-card bg-white rounded-custom shadow-sm overflow-hidden flex flex-col hover:shadow-md transition-shadow");
+      const a = el("a", "news-card bg-white rounded-custom shadow-sm overflow-hidden flex flex-row-reverse hover:shadow-md transition-shadow");
       a.href = `/funcionarios/publicacion.html?id=${p.id}`;
       // En celular (1 columna) la tarjeta va sin zona de imagen: se lee más rápido al bajar.
-      // En computador (2 columnas) lleva foto o vista previa del PDF, si la publicación trae.
-      const media = el("div", "relative h-48 overflow-hidden bg-gray-100 border-b border-gray-100 hidden md:block");
+      // En computador (2 columnas) lleva al costado la foto o la vista previa del PDF: así todas miden parecido y no quedan huecos.
+      const media = el("div", "relative w-36 flex-shrink-0 overflow-hidden bg-gray-100 border-l border-gray-100 hidden md:block");
       if (p.imagen || p.pdf) {
-        // Vista previa: todo el ancho, alto fijo, mostrando la parte de arriba (afiches, boletines, documentos)
-        const img = el("img", "block w-full h-full object-cover object-top");
+        // La imagen llena el costado sin estirar la tarjeta; se muestra la parte de arriba (afiches, boletines, documentos)
+        const img = el("img", "absolute inset-0 w-full h-full object-cover object-top");
         img.decoding = "async";
         img.alt = "";
         img.loading = "lazy";
         media.append(img);
         if (p.imagen) img.src = `/api/intranet/archivos/${p.imagen}?tam=min`;
         else {
-          media.append(el("span", "absolute top-2 left-2 bg-white/95 border border-gray-200 text-[10px] font-bold text-gray-700 px-1.5 py-0.5 rounded", "PDF"));
+          media.append(el("span", "absolute top-2 left-2 bg-white/95 border border-gray-200 text-xs font-bold text-gray-700 px-1.5 py-0.5 rounded", "PDF"));
           // La vista previa del PDF se dibuja solo cuando la zona se ve (no gasta datos en el celular)
           const dibujar = () => vistaPdf(img, p.pdf, puedeGuardarVistas).catch(() => media.remove());
           if (DOS_COLUMNAS.matches) dibujar();
@@ -459,8 +459,8 @@ const paginas = {
         }
         a.append(media);
       }
-      const cuerpo = el("div", "p-4 flex flex-col gap-1.5 flex-1");
-      const meta = el("div", "flex flex-wrap items-center gap-2 text-[11px]");
+      const cuerpo = el("div", "p-4 flex flex-col gap-1.5 flex-1 min-w-0");
+      const meta = el("div", "flex flex-wrap items-center gap-2 text-xs");
       meta.append(el("span", "px-2 py-0.5 bg-primary-bg text-primary font-bold uppercase tracking-wide rounded", p.categoria));
       meta.append(el("span", "text-gray-500", fechaCorta(p.fecha)));
       // En celular, sin imagen, una etiqueta avisa que la publicación trae PDF o foto
@@ -488,14 +488,16 @@ const paginas = {
     };
 
     const pintarFiltros = (categorias) => {
+      const corrido = filtros.scrollLeft; // en celular es una fila que se desliza: no vuelve al inicio al elegir
       filtros.replaceChildren();
       for (const c of ["", ...categorias]) {
-        const b = el("button", `px-3 py-1.5 rounded-full text-xs font-bold border transition-colors ${c === categoria ? "bg-primary text-white border-primary" : "bg-white text-primary border-primary-pale hover:bg-primary-bg"}`, c || "Todas");
+        const b = el("button", `flex-shrink-0 whitespace-nowrap px-3 py-2.5 sm:py-1.5 rounded-full text-xs font-bold border transition-colors ${c === categoria ? "bg-primary text-white border-primary" : "bg-white text-primary border-primary-pale hover:bg-primary-bg"}`, c || "Todas");
         b.type = "button";
         b.setAttribute("aria-pressed", String(c === categoria));
         b.addEventListener("click", () => { categoria = c; pagina = 1; cargar(); });
         filtros.append(b);
       }
+      filtros.scrollLeft = corrido;
     };
 
     // Números de página con elipsis: 1 … 4 5 [6] 7 8 … 20
@@ -528,10 +530,10 @@ const paginas = {
       };
       paginas.append(boton(icono("chevron_left", "text-lg"), pagina - 1, { etiqueta: "Página anterior" }));
       for (const n of numerosPagina(pagina, totalPaginas)) {
-        paginas.append(n === "…" ? el("span", "px-1 text-gray-400", "…") : boton(String(n), n, { actual: n === pagina, etiqueta: `Página ${n}` }));
+        paginas.append(n === "…" ? el("span", "px-1 text-gray-500", "…") : boton(String(n), n, { actual: n === pagina, etiqueta: `Página ${n}` }));
       }
       paginas.append(boton(icono("chevron_right", "text-lg"), pagina + 1, { etiqueta: "Página siguiente" }));
-      paginas.append(el("span", "w-full text-center text-xs text-gray-400 mt-1", `Página ${pagina} de ${totalPaginas} · ${total} publicaciones`));
+      paginas.append(el("span", "w-full text-center text-xs text-gray-500 mt-1", `Página ${pagina} de ${totalPaginas} · ${total} publicaciones`));
     };
 
     const cargar = async () => {
@@ -547,11 +549,11 @@ const paginas = {
         }
         pintarFiltros(r.categorias);
         muro.replaceChildren(...r.publicaciones.map(tarjeta));
-        if (!r.total) muro.replaceChildren(el("p", "text-gray-400 text-sm col-span-full py-8 text-center", categoria ? "No hay publicaciones en esta categoría." : "Aún no hay publicaciones."));
+        if (!r.total) muro.replaceChildren(el("p", "text-gray-500 text-sm col-span-full py-8 text-center", categoria ? "No hay publicaciones en esta categoría." : "Aún no hay publicaciones."));
         pintarPaginas(r.total);
         actualizarUrl();
       } catch (e) {
-        muro.replaceChildren(el("p", "text-red-600 text-sm col-span-full", e.message));
+        muro.replaceChildren(el("p", "text-red-700 text-sm col-span-full", e.message));
       } finally {
         muro.removeAttribute("aria-busy");
       }
@@ -577,7 +579,7 @@ const paginas = {
 
     const caja = el("div", "p-6 md:p-8 flex flex-col gap-4");
     const meta = el("div", "flex flex-wrap items-center gap-2 text-xs text-gray-500");
-    meta.append(el("span", "px-2.5 py-1 bg-primary text-white text-[10px] font-bold uppercase tracking-wider rounded", p.categoria));
+    meta.append(el("span", "px-2.5 py-1 bg-primary text-white text-xs font-bold uppercase tracking-wider rounded", p.categoria));
     meta.append(el("span", "", fechaLarga(p.fecha)));
     if (firma(p.area, p.autor?.nombre)) meta.append(el("span", "", "· " + firma(p.area, p.autor?.nombre)));
     caja.append(meta, el("h1", "text-2xl md:text-3xl font-bold text-primary-deep leading-snug", p.titulo));
@@ -620,7 +622,7 @@ const paginas = {
         link.target = "_blank";
         link.append(icono(a.tipo === "application/pdf" ? "picture_as_pdf" : "description", "text-red-600 text-2xl"));
         const t = el("span", "flex-1 min-w-0");
-        t.append(el("span", "block text-sm font-semibold text-gray-800 truncate", a.nombre), el("span", "block text-xs text-gray-400", tamano(a.tamano)));
+        t.append(el("span", "block text-sm font-semibold text-gray-800 truncate", a.nombre), el("span", "block text-xs text-gray-500", tamano(a.tamano)));
         link.append(t, icono("open_in_new", "text-primary text-lg"));
         li.append(link);
         lista.append(li);
@@ -665,7 +667,7 @@ const paginas = {
         const li = el("li", "flex items-center gap-3 bg-gray-50 border border-gray-200 rounded-custom px-3 py-2 text-sm");
         li.append(icono(a.tipo?.startsWith("image/") ? "image" : "description", "text-primary"));
         const etiqueta = destino === "sitio" && a.id && a.id === adjuntos.find((x) => x.tipo?.startsWith("image/"))?.id ? " · foto principal" : "";
-        li.append(el("span", "flex-1 truncate", a.nombre + etiqueta), el("span", "text-xs text-gray-400", a.subiendo ? "Subiendo…" : tamano(a.tamano)));
+        li.append(el("span", "flex-1 truncate", a.nombre + etiqueta), el("span", "text-xs text-gray-500", a.subiendo ? "Subiendo…" : tamano(a.tamano)));
         if (!a.subiendo) {
           const b = el("button", "text-xs font-bold text-red-600 hover:underline", "Quitar");
           b.type = "button";
@@ -828,8 +830,8 @@ const paginas = {
         fila.append(img);
       } else fila.append(el("div", "w-20 h-14 rounded-custom bg-noticia flex-shrink-0"));
       const info = el("div", "flex-1 min-w-[200px]");
-      const meta = el("div", "flex flex-wrap items-center gap-2 text-[11px] mb-1");
-      meta.append(el("span", "px-2 py-0.5 bg-primary-bg text-primary font-bold uppercase tracking-wide rounded", n.categoria), el("span", "text-gray-400", fechaCorta(n.fecha)));
+      const meta = el("div", "flex flex-wrap items-center gap-2 text-xs mb-1");
+      meta.append(el("span", "px-2 py-0.5 bg-primary-bg text-primary font-bold uppercase tracking-wide rounded", n.categoria), el("span", "text-gray-500", fechaCorta(n.fecha)));
       if (n.destacada) meta.append(el("span", "px-2 py-0.5 bg-amber-100 text-amber-800 font-bold rounded", "Destacada"));
       info.append(meta, el("p", "font-bold text-primary-deep text-sm", n.titulo), el("p", "text-xs text-gray-500 line-clamp-1", n.resumen));
       const acciones = el("div", "flex gap-3 text-xs font-bold");
@@ -873,8 +875,7 @@ const paginas = {
         ...secciones.map((s) => {
           const b = el("button", `px-4 py-2 rounded-custom text-sm font-bold border ${s === actual ? "bg-primary text-white border-primary" : "bg-white text-primary border-gray-200 hover:bg-primary-bg"}`, s);
           b.type = "button";
-          b.setAttribute("role", "tab");
-          b.setAttribute("aria-selected", String(s === actual));
+          b.setAttribute("aria-pressed", String(s === actual));
           b.addEventListener("click", () => { actual = s; history.replaceState(null, "", `?seccion=${encodeURIComponent(s)}`); pintar(); });
           return b;
         }),
@@ -886,11 +887,15 @@ const paginas = {
       pestanas.append(ver);
     };
 
+    // Cambios sin guardar y tarjetas desplegadas, por grupo: se conservan al guardar otra tarjeta o cambiar de sección
+    const borradores = {};
+    const abiertos = new Set();
     const guardar = async (lote, boton) => {
       if (!Object.keys(lote).length) return mensaje(msg, "No hay cambios para guardar.");
       if (boton) boton.disabled = true;
       try {
         estado = await api("/api/contenido", { metodo: "PUT", datos: { cambios: lote } });
+        for (const b of Object.values(borradores)) for (const ruta of Object.keys(lote)) delete b[ruta];
         mensaje(msg, "Cambios guardados. Ya se ven en el sitio.", "ok");
         pintar();
         pintarHistorial();
@@ -902,7 +907,7 @@ const paginas = {
     };
 
     const campoFoto = (c, lote, alCambiar) => {
-      const v = vigente(c);
+      const v = c.ruta in lote ? lote[c.ruta] : vigente(c);
       const fila = el("div", "flex flex-wrap items-center gap-4");
       const marco = el("div", "w-24 h-24 rounded-custom border border-gray-200 bg-gray-50 overflow-hidden flex items-center justify-center flex-shrink-0");
       const pintarMarco = (url) => {
@@ -912,7 +917,9 @@ const paginas = {
           img.alt = "";
           marco.replaceChildren(img);
         } else marco.replaceChildren(icono("image", "text-3xl text-gray-300"));
+        quitar.classList.toggle("hidden", !url);
       };
+      const quitar = el("button", "self-start min-h-[24px] text-xs font-bold text-red-600 hover:underline", "Quitar foto");
       pintarMarco(v);
       const acciones = el("div", "flex flex-col gap-2");
       const entrada = el("input", "text-xs");
@@ -934,11 +941,10 @@ const paginas = {
           estadoSubida.textContent = err.message;
         }
       });
-      const quitar = el("button", "self-start text-xs font-bold text-red-600 hover:underline", "Quitar foto");
       quitar.type = "button";
-      quitar.addEventListener("click", () => { lote[c.ruta] = ""; pintarMarco(""); estadoSubida.textContent = "Se quitará al guardar."; alCambiar(); });
+      quitar.addEventListener("click", () => { if (vigente(c)) lote[c.ruta] = ""; else delete lote[c.ruta]; pintarMarco(""); entrada.value = ""; entrada.focus(); estadoSubida.textContent = vigente(c) ? "Se quitará al guardar." : ""; alCambiar(); });
       acciones.append(entrada, quitar, estadoSubida);
-      if (c.ayuda) acciones.append(el("span", "text-xs text-gray-400", c.ayuda));
+      if (c.ayuda) acciones.append(el("span", "text-xs text-gray-500", c.ayuda));
       fila.append(marco, acciones);
       return fila;
     };
@@ -952,17 +958,29 @@ const paginas = {
       }
       caja.replaceChildren();
       for (const [nombre, lista] of grupos) {
-        const tarjeta = el("section", "bg-white border border-gray-200 rounded-custom shadow-sm");
-        const cab = el("div", "px-5 py-3 border-b border-gray-100 flex items-center gap-2");
+        // Plegadas: se ve la lista completa y se abre solo lo que se va a editar
+        const clave = `${actual}|${nombre}`;
+        const lote = (borradores[clave] ||= {});
+        const tarjeta = el("details", "editor-grupo");
+        tarjeta.open = grupos.size === 1 || abiertos.has(clave);
+        tarjeta.addEventListener("toggle", () => (tarjeta.open ? abiertos.add(clave) : abiertos.delete(clave)));
+        const cab = el("summary", "px-5 py-3.5 flex flex-wrap items-center gap-2");
         cab.append(el("h2", "font-bold text-primary-deep", nombre));
         const editados = lista.filter((c) => estado.cambios[c.ruta]);
-        if (editados.length) cab.append(el("span", "text-[11px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800", `${editados.length} editado${editados.length > 1 ? "s" : ""}`));
-        const cuerpo = el("div", "px-5 py-4 grid grid-cols-1 md:grid-cols-2 gap-4");
-        const lote = {};
+        if (editados.length) cab.append(el("span", "text-xs font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800", `${editados.length} editado${editados.length > 1 ? "s" : ""}`));
+        const sinGuardar = el("span", "text-xs font-bold px-2 py-0.5 rounded bg-primary text-white", "Sin guardar");
+        const derecha = el("span", "ml-auto flex items-center gap-2 text-xs text-gray-500");
+        if (lista.some((c) => c.tipo === "foto" && !vigente(c))) derecha.append("Sin foto");
+        derecha.append(icono("keyboard_arrow_down", "expand-icon text-xl text-primary transition-transform"));
+        cab.append(sinGuardar, derecha);
+        const cuerpo = el("div", "px-5 py-4 border-t border-gray-100 grid grid-cols-1 md:grid-cols-2 gap-4");
         const boton = el("button", "bg-primary hover:bg-primary-dark disabled:opacity-50 text-white font-bold text-sm px-5 py-2 rounded-custom", "Guardar cambios");
         boton.type = "button";
-        boton.disabled = true;
-        const alCambiar = () => (boton.disabled = !Object.keys(lote).length);
+        const alCambiar = () => {
+          boton.disabled = !Object.keys(lote).length;
+          sinGuardar.classList.toggle("hidden", boton.disabled);
+        };
+        alCambiar();
         for (const c of lista) {
           const largo = c.tipo === "largo" || c.tipo === "markdown";
           const ancho = largo || c.tipo === "foto";
@@ -975,18 +993,18 @@ const paginas = {
           else {
             const entrada = el(largo ? "textarea" : "input", "w-full rounded-custom border-gray-300 text-sm focus:border-primary focus:ring-primary");
             entrada.id = id;
-            if (largo) entrada.rows = c.tipo === "markdown" ? 6 : 4;
+            if (largo) entrada.rows = c.tipo === "markdown" ? 6 : c.max <= 200 ? 2 : 4;
             if (c.max) entrada.maxLength = c.max;
-            entrada.value = vigente(c);
+            entrada.value = c.ruta in lote ? lote[c.ruta] : vigente(c);
             entrada.addEventListener("input", () => {
               if (entrada.value.trim() === String(vigente(c)).trim()) delete lote[c.ruta];
               else lote[c.ruta] = entrada.value;
               alCambiar();
             });
             bloque.append(entrada);
-            if (c.ayuda) bloque.append(el("p", "text-[11px] text-gray-400 mt-1", c.ayuda));
+            if (c.ayuda) bloque.append(el("p", "text-xs text-gray-500 mt-1", c.ayuda));
           }
-          const pie = el("div", "flex flex-wrap items-center gap-3 mt-1 text-[11px] text-gray-500");
+          const pie = el("div", "flex flex-wrap items-center gap-3 mt-1 text-xs text-gray-500");
           const cambio = estado.cambios[c.ruta];
           if (cambio) {
             pie.append(el("span", "", `Editado por ${cambio.autor} · ${fecha(cambio.editado)}`));
@@ -1017,7 +1035,7 @@ const paginas = {
         li.append(
           el("span", "font-semibold text-gray-800", etiquetaRuta[h.ruta] || h.ruta),
           el("span", "text-gray-500", h.despues === null ? "volvió al original" : /foto/.test(h.ruta) ? (h.despues ? "nueva foto" : "foto quitada") : `«${h.despues.length > 80 ? h.despues.slice(0, 80) + "…" : h.despues}»`),
-          el("span", "text-xs text-gray-400 ml-auto", `${h.autor} · ${fecha(h.fecha)}`),
+          el("span", "text-xs text-gray-500 ml-auto", `${h.autor} · ${fecha(h.fecha)}`),
         );
         ol.append(li);
       }
@@ -1090,15 +1108,15 @@ const paginas = {
           const cuerpo = el("span", "flex-1 min-w-0");
           cuerpo.append(el("span", "block", d.titulo));
           const extra = [d.version && `v${d.version}`, d.archivo && peso(d.archivo.tamano), !d.archivo && "Drive"].filter(Boolean).join(" · ");
-          if (extra) cuerpo.append(el("span", "block text-[11px] text-gray-500", extra));
-          if (d.instrucciones) cuerpo.append(el("span", "block text-[11px] text-gray-500 leading-snug mt-0.5", d.instrucciones));
+          if (extra) cuerpo.append(el("span", "block text-xs text-gray-500", extra));
+          if (d.instrucciones) cuerpo.append(el("span", "block text-xs text-gray-500 leading-snug mt-0.5", d.instrucciones));
           link.append(cuerpo); // sin ícono por fila: la línea de abajo ya dice si es archivo o Drive
           const est = estadoVigencia(d);
-          if (est) link.append(el("span", `text-[10px] font-bold uppercase rounded px-1.5 py-0.5 ${est[1]}`, est[0]));
-          if (d.codigo) link.append(el("span", "text-[11px] text-gray-500", d.codigo));
+          if (est) link.append(el("span", `text-xs font-bold uppercase rounded px-1.5 py-0.5 ${est[1]}`, est[0]));
+          if (d.codigo) link.append(el("span", "text-xs text-gray-500", d.codigo));
           li.append(link);
           if (datos.puedeEditar) {
-            const ed = el("button", "text-gray-300 hover:text-primary w-8 h-8 inline-flex items-center justify-center flex-shrink-0");
+            const ed = el("button", "text-gray-500 hover:text-primary w-8 h-8 inline-flex items-center justify-center flex-shrink-0");
             ed.type = "button";
             ed.title = `Editar o reemplazar: ${d.titulo}`;
             ed.setAttribute("aria-label", ed.title);
@@ -1276,31 +1294,34 @@ const paginas = {
         grupos.get(clave).filas.push(f);
       }
       for (const { unidad, filas: delGrupo } of [...grupos.values()].sort((a, b) => a.unidad.localeCompare(b.unidad, "es"))) {
-        const art = el("article", "bg-white border border-gray-200 rounded-custom overflow-hidden");
+        const art = el("article", "directorio-unidad bg-white border border-gray-200 rounded-custom overflow-hidden");
         art.append(el("h2", "px-4 py-2.5 bg-primary-bg font-bold text-primary-deep text-sm", unidad));
         const ul = el("ul", "divide-y divide-gray-100");
         for (const f of delGrupo) {
-          const li = el("li", "px-4 py-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm");
+          const li = el("li", "px-4 py-2.5 flex items-center gap-x-3 text-sm");
           if (f.autor && f.actualizado) li.title = ultimaMod(f);
-          const quien = el("div", "flex-1 min-w-[180px]");
-          quien.append(celdaTexto("p", "font-semibold text-gray-800", f.nombre || f.cargo));
+          // El anexo va primero, junto al nombre. Sin nombre ni cargo se repite la unidad, para no dejar la fila en blanco.
+          li.append(el("span", "w-28 flex-shrink-0 font-bold text-primary-deep tabular-nums", f.anexo ? `Anexo ${f.anexo}` : "Sin anexo"));
+          const quien = el("div", "flex-1 min-w-0");
+          quien.append(celdaTexto("p", "font-semibold text-gray-800", f.nombre || f.cargo || f.unidad));
           if (f.nombre && f.cargo) quien.append(el("p", "text-xs text-gray-500", f.cargo));
-          li.append(quien);
-          if (f.anexo) li.append(el("span", "inline-flex items-center gap-1 font-bold text-primary-deep", `Anexo ${f.anexo}`));
+          const contacto = el("div", "flex flex-wrap gap-x-4 gap-y-1 mt-0.5");
           if (f.telefono) {
             const a = el("a", "inline-flex items-center gap-1 text-primary hover:underline");
             a.href = `tel:${f.telefono.replace(/[^\d+]/g, "")}`;
             a.append(icono("call", "text-base"), document.createTextNode(f.telefono));
-            li.append(a);
+            contacto.append(a);
           }
           if (f.correo) {
             const a = el("a", "inline-flex items-center gap-1 text-primary hover:underline break-all");
             a.href = `mailto:${f.correo}`;
             a.append(icono("mail", "text-base"), document.createTextNode(f.correo));
-            li.append(a);
+            contacto.append(a);
           }
+          if (contacto.childNodes.length) quien.append(contacto);
+          li.append(quien);
           if (datos.puedeEditar) {
-            const ed = el("button", "text-gray-400 hover:text-primary w-8 h-8 inline-flex items-center justify-center flex-shrink-0");
+            const ed = el("button", "text-gray-500 hover:text-primary w-8 h-8 inline-flex items-center justify-center flex-shrink-0");
             ed.type = "button";
             ed.title = `Editar: ${f.nombre || f.cargo || f.unidad}`;
             ed.setAttribute("aria-label", ed.title);
@@ -1465,7 +1486,7 @@ const paginas = {
         const a = el("a", "calidad-tarjeta group");
         a.href = `/funcionarios/publicacion.html?id=${p.id}`;
         a.append(
-          el("span", "text-[10px] font-bold uppercase tracking-widest text-primary", fechaCorta(p.fecha)),
+          el("span", "text-xs font-bold uppercase tracking-widest text-primary", fechaCorta(p.fecha)),
           el("strong", "block text-[15px] text-primary-deep leading-snug group-hover:underline", p.titulo),
         );
         if (p.extracto) a.append(el("span", "block text-[13px] text-gray-600 leading-snug line-clamp-2", p.extracto));
@@ -1754,7 +1775,7 @@ const paginas = {
       b.textContent = txt;
       b.dataset.accion = accion;
       b.dataset.rut = rut;
-      b.className = `text-xs font-bold hover:underline ${peligro ? "text-red-600" : "text-primary"}`;
+      b.className = `min-h-[24px] text-xs font-bold hover:underline ${peligro ? "text-red-600" : "text-primary"}`;
       return b;
     };
 
@@ -1839,7 +1860,7 @@ const paginas = {
         a.href = `mailto:${u.correo}`;
         datos.append(a);
       }
-      fila.append(avatar(u, "w-8 h-8 text-[11px]"), datos);
+      fila.append(avatar(u, "w-8 h-8 text-xs"), datos);
       td.append(fila);
       return td;
     };
@@ -1852,13 +1873,13 @@ const paginas = {
       tabla.replaceChildren();
       if (!lista.length) {
         const tr = document.createElement("tr");
-        tr.append(celda(usuarios.length ? "Sin resultados." : "Aún no hay cuentas.", "text-center text-gray-400"));
+        tr.append(celda(usuarios.length ? "Sin resultados." : "Aún no hay cuentas.", "text-center text-gray-500"));
         tr.firstChild.colSpan = 7;
         return tabla.append(tr);
       }
       for (const u of lista) {
         const tr = document.createElement("tr");
-        if (!u.activo) tr.className = "bg-gray-50 text-gray-400";
+        if (!u.activo) tr.className = "bg-gray-50 text-gray-500";
         let estadoTxt = u.activo ? "Activa" : "Desactivada";
         let estadoClase = "";
         if (u.activo && u.debeCambiarClave) {
@@ -1887,6 +1908,8 @@ const paginas = {
           celda(fecha(u.ultimoAcceso), "whitespace-nowrap"),
           acciones
         );
+        // En pantallas chicas cada cuenta es una tarjeta: el rótulo de cada dato sale de aquí
+        ["", "RUT", "Cargo", "Rol", "Estado", "Último acceso", ""].forEach((r, i) => r && (tr.children[i].dataset.rotulo = r));
         tabla.append(tr);
       }
     };

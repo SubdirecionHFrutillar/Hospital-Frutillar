@@ -31,6 +31,27 @@
     });
   }
 
+  // Escape cierra el menú: en celular vuelve al botón; en computador, al enlace del que cuelga el submenú
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    if (boton && menu && !menu.classList.contains("hidden") && boton.offsetParent) {
+      boton.click();
+      boton.focus();
+      return;
+    }
+    document.querySelectorAll("[data-submenu]").forEach(function (li) {
+      if (!li.matches(":hover, :focus-within")) return;
+      if (li.contains(document.activeElement)) li.querySelector("a").focus();
+      li.classList.add("submenu-cerrado");
+    });
+  });
+  document.querySelectorAll("[data-submenu]").forEach(function (li) {
+    // Al salir del ítem, el submenú vuelve a funcionar como siempre
+    li.addEventListener("mouseleave", function () { if (!li.contains(document.activeElement)) li.classList.remove("submenu-cerrado"); });
+    li.addEventListener("focusout", function (e) { if (!li.contains(e.relatedTarget)) li.classList.remove("submenu-cerrado"); });
+    li.addEventListener("mouseenter", function () { li.classList.remove("submenu-cerrado"); });
+  });
+
   // Submenús del menú móvil
   document.querySelectorAll(".mobile-submenu-btn").forEach(function (b) {
     b.addEventListener("click", function () {

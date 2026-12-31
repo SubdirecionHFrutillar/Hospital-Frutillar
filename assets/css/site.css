@@ -14,6 +14,8 @@
   /* El atributo hidden manda sobre las clases de display de Tailwind (grid, flex…) */
   [hidden] { display: none !important; }
   .material-symbols-outlined { font-variation-settings: "FILL" 1, "wght" 400, "GRAD" 0, "opsz" 24; display: inline-block; width: 1em; overflow: hidden; white-space: nowrap; }
+  /* Submenú del menú principal cerrado con Escape (assets/js/site.js) */
+  .submenu-cerrado > div { display: none !important; }
   [x-cloak] { display: none !important; }
 }
 
@@ -72,10 +74,46 @@
   .consulta__accion { font-size: 12.5px; font-weight: 600; color: var(--tono); line-height: 1.3; margin-top: 2px; }
   .consulta__punto { width: 6px; height: 6px; border-radius: 9999px; background: var(--tono); flex-shrink: 0; margin-top: .45rem; }
 
+  /* Servicios: Urgencia arriba, a todo el ancho, y una tarjeta por servicio. La foto del equipo es opcional. */
+  .destacado { display: grid; background: #fff; border: 1px solid theme("colors.gray.200"); border-radius: 4px; overflow: hidden; scroll-margin-top: 8rem; }
+  .destacado__texto { padding: 1.4rem 1.25rem 0; }
+  .destacado__acciones { display: flex; flex-wrap: wrap; gap: .6rem; padding: 1.1rem 1.25rem 1.4rem; }
+  .destacado__foto { order: -1; }
+  @media (min-width: 768px) {
+    .destacado__texto { padding: 1.5rem 2rem 0; }
+    .destacado__acciones { padding: 1rem 2rem 1.5rem; }
+    .destacado:has(.destacado__foto img) { grid-template: "texto foto" 1fr "acciones foto" auto / 1fr 1fr; min-height: 340px; }
+    .destacado:has(.destacado__foto img) .destacado__texto { grid-area: texto; align-self: end; }
+    .destacado:has(.destacado__foto img) .destacado__acciones { grid-area: acciones; }
+    .destacado:has(.destacado__foto img) .destacado__foto { grid-area: foto; position: relative; aspect-ratio: auto; }
+    .destacado .destacado__foto img { position: absolute; inset: 0; }
+  }
+  .servicio { display: flex; flex-direction: column; overflow: hidden; scroll-margin-top: 5rem; background: #fff; border: 1px solid theme("colors.gray.200"); border-radius: 4px; }
+  .servicio:target { outline: 3px solid theme("colors.primary.light"); outline-offset: 2px; }
+  .servicio__foto { aspect-ratio: 3 / 2; background: theme("colors.primary.bg"); }
+  .servicio__foto img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+  .servicio__cuerpo { flex: 1; display: flex; flex-direction: column; gap: .8rem; padding: 1.15rem 1.25rem 1rem; }
+  .servicio__dato { display: flex; align-items: flex-start; gap: .5rem; font-size: 14px; font-weight: 600; line-height: 1.4; color: theme("colors.primary.dark"); }
+  .servicio__dato .material-symbols-outlined { font-size: 19px; flex-shrink: 0; }
+  .servicio__dato--cerrado { padding: .55rem .7rem; border-radius: 4px; background: #FFF4D6; color: #5C3D00; }
+  .servicio__accion { display: inline-flex; align-items: center; justify-content: center; gap: .35rem; min-height: 40px; padding: .4rem .9rem; border-radius: 4px; font-size: 14px; font-weight: 700; color: theme("colors.primary.DEFAULT"); border: 1px solid theme("colors.primary.pale"); }
+  .servicio__accion:hover { background: theme("colors.primary.bg"); }
+  .servicio__accion--principal { color: #fff; background: theme("colors.primary.DEFAULT"); border-color: theme("colors.primary.DEFAULT"); }
+  .servicio__accion--principal:hover { background: theme("colors.primary.dark"); }
+  .servicio__accion--131 { color: #fff; background: #B71C1C; border-color: #B71C1C; }
+  .servicio__accion--131:hover { background: #8E1414; }
+  .servicio__accion .material-symbols-outlined { font-size: 17px; }
+  .servicio__mas > summary { display: inline-flex; align-items: center; gap: .15rem; min-height: 32px; cursor: pointer; list-style: none; font-size: 14px; font-weight: 600; color: theme("colors.gray.700"); }
+  .servicio__mas > summary::-webkit-details-marker { display: none; }
+  .servicio__mas > summary:hover { text-decoration: underline; }
+  .servicio__mas > summary .material-symbols-outlined { font-size: 19px; }
+  .servicio__mas[open] > summary .material-symbols-outlined { transform: rotate(180deg); }
+
   /* Niveles de categorización en Urgencia */
   .triage { display: flex; align-items: center; gap: .9rem; padding: .6rem .8rem; border-radius: 4px; background: #F8FAFC; border: 1px solid theme("colors.gray.100"); }
   .triage__nivel { width: 44px; height: 44px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 4px; font-family: theme("fontFamily.cartel"); font-weight: 800; font-size: 1.35rem; color: #fff; background: var(--nivel); }
   .triage--c1 { --nivel: #B71C1C; } .triage--c2 { --nivel: #E65100; } .triage--c3 { --nivel: #F2A900; }
+  .triage--c3 .triage__nivel { color: #1F2937; }
   .triage--c4 { --nivel: #2E7D32; } .triage--c5 { --nivel: #1D5DB4; }
 
   /* Portal: acceso a sistemas del Servicio de Salud (SICONGES) */
@@ -92,7 +130,7 @@
   .calidad-tarjeta:hover { box-shadow: 0 6px 18px rgba(0,0,0,.08); }
   .calidad-ambito { break-inside: avoid; margin-bottom: 1rem; display: flex; flex-direction: column; background: #fff; border: 1px solid theme("colors.gray.200"); border-radius: 4px; padding: 1rem 1.1rem; }
   .protocolo-area { display: flex; flex-direction: column; background: #fff; border: 1px solid theme("colors.gray.200"); border-top: 4px solid theme("colors.primary.DEFAULT"); border-radius: 4px; padding: 1rem 1.1rem; }
-  .calidad-ambito__sigla { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: .04em; color: theme("colors.primary.DEFAULT"); background: theme("colors.primary.bg"); border-radius: 3px; padding: 1px 6px; vertical-align: 2px; }
+  .calidad-ambito__sigla { display: inline-block; font-size: 12px; font-weight: 800; letter-spacing: .04em; color: theme("colors.primary.DEFAULT"); background: theme("colors.primary.bg"); border-radius: 3px; padding: 1px 6px; vertical-align: 2px; }
 
   /* Ítems de menú lateral */
   /* Ítems de menú lateral: la barra azul marca la página actual (y el ítem bajo el mouse).
@@ -232,7 +270,8 @@
   .rotativo .lamina__arte { width: 6rem; height: 6rem; right: -.25rem; bottom: -.25rem; }
   .rotativo .lamina__titulo { font-size: 1.5rem; line-height: 1.05; }
   .rotativo .lamina__texto { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: .35rem; }
-  .rotativo .lamina__boton { padding: .5rem 1.25rem; padding-right: 13rem; }
+  /* Deja libre el ancho de los controles: 1.5rem por punto más las flechas y la pausa */
+  .rotativo .lamina__boton { justify-content: flex-start; padding: .5rem 1.25rem; padding-right: calc(var(--laminas, 6) * 1.5rem + 8rem); }
   .rotativo__flecha, .rotativo__pausa { width: 2rem; height: 2rem; display: inline-flex; align-items: center; justify-content: center; border-radius: 9999px; color: inherit; }
   .rotativo__flecha:hover, .rotativo__pausa:hover { background: rgba(0,0,0,.12); }
   .rotativo__puntos { display: flex; gap: 0; padding: 0 .25rem; }
@@ -256,6 +295,21 @@
   details > summary::-webkit-details-marker { display: none; }
   details[open] { background: theme("colors.primary.bg"); }
   details[open] > summary .expand-icon { transform: rotate(180deg); }
+  /* Intranet: contenido del sitio (tarjetas plegables), directorio en columnas y cuentas en tarjetas */
+  .editor-grupo, .editor-grupo[open] { background: #fff; border: 1px solid theme("colors.gray.200"); border-radius: theme("borderRadius.custom"); box-shadow: theme("boxShadow.sm"); }
+  .editor-grupo > summary:hover { background: theme("colors.primary.bg"); }
+  .directorio-unidad { break-inside: avoid; margin-bottom: 1rem; }
+  @media (max-width: 1023px) {
+    .tabla-cuentas, .tabla-cuentas tbody, .tabla-cuentas tr, .tabla-cuentas td { display: block; }
+    .tabla-cuentas thead { display: none; }
+    .tabla-cuentas tr { padding: .875rem 1.25rem; }
+    .tabla-cuentas td { padding: .2rem 0; white-space: normal; }
+    .tabla-cuentas td[data-rotulo] { display: grid; grid-template-columns: 7rem 1fr; gap: .5rem; }
+    .tabla-cuentas td[data-rotulo]::before { content: attr(data-rotulo); font-size: 12px; line-height: 20px; color: theme("colors.gray.500"); }
+    .tabla-cuentas td:last-child:not(:first-child) { display: flex; flex-wrap: wrap; gap: 0 1.25rem; text-align: left; }
+    .tabla-cuentas td:last-child > button { min-height: 44px; margin: 0; font-size: 13px; }
+  }
+  @media (min-width: 640px) and (max-width: 1023px) { .tabla-cuentas tbody { display: grid; grid-template-columns: 1fr 1fr; } }
   /* Menús del encabezado de la intranet: el botón abierto conserva el texto blanco sobre azul */
   details[data-menu][open] { background: transparent; }
   details[data-menu][open] > summary { background: rgb(255 255 255 / .2); color: #fff; }

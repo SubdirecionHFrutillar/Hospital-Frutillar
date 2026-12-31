@@ -6,46 +6,79 @@ permalink: servicios.html
 ---
 {% import "componentes.njk" as ui with context %}
 
-{{ ui.banner("Servicios Clínicos y de Apoyo", "Conozca la oferta de servicios del Hospital de Frutillar", "medical_services", [{ label: "Servicios" }]) }}
+{#- Foto del equipo: se sube desde la intranet (Contenido del sitio → Servicios). Sin foto, el espacio no se muestra. -#}
+{% macro fotoEquipo(s, clases) %}
+{%- set ruta = "servicios:servicios#" + s.id + ".foto_equipo" %}
+{%- set foto = s.foto_equipo | cv(ruta) %}
+<div class="servicio__foto {{ clases }}" data-c-foto="{{ ruta }}" data-c-foto-ocultar data-c-ancho="800" data-c-lazy data-c-alt="Equipo de {{ s.nombre }}"{% if foto != (s.foto_equipo or "") %} data-c-base="{{ s.foto_equipo or '' }}"{% endif %}{% if not foto %} hidden{% endif %}>
+  {%- if foto %}<img src="{{ foto | imagenCdn(800) }}" onerror="this.onerror=null;this.src='{{ foto }}'" data-original="{{ foto }}" alt="Equipo de {{ s.nombre }}" loading="lazy">{% endif -%}
+</div>
+{% endmacro %}
 
-{% call ui.dosColumnas() %}
-  <div class="min-w-0 flex flex-col gap-7">
-    <nav aria-label="Ir a un servicio" class="lg:hidden -mb-2">
-      <ul class="flex flex-wrap gap-2">
-        {% for s in servicios.servicios | rejectattr('oculto') %}
-        <li><a href="#{{ s.id }}" class="inline-flex items-center gap-1.5 bg-white border border-gray-200 rounded-full px-3 py-1.5 text-xs font-semibold text-primary hover:border-primary">{{ s.nombre }}</a></li>
-        {% endfor %}
-      </ul>
-    </nav>
-    {% for s in servicios.servicios | rejectattr('oculto') %}
-      {% call ui.seccion(s.nombre, s.icon, s.id, padding="px-6 py-5") %}
-        {%- set r = "servicios:servicios#" + s.id %}
-        {%- set foto = s.foto_equipo | cv(r + ".foto_equipo") %}
-        <div class="flex flex-col sm:flex-row gap-5">
-          {#- Foto del equipo (editable desde la intranet). Sin foto, el recuadro no se muestra (data-c-foto-ocultar). #}
-          <div class="w-28 sm:w-40 aspect-square flex-shrink-0" data-c-foto="{{ r }}.foto_equipo" data-c-foto-ocultar data-c-alt="Equipo de {{ s.nombre }}" data-c-img="w-full h-full object-cover rounded-custom border border-gray-200"{% if foto != (s.foto_equipo or "") %} data-c-base="{{ s.foto_equipo or '' }}"{% endif %}{% if not foto %} hidden{% endif %}>
-            {% if foto %}
-            <img src="{{ foto | imagenCdn(400) }}" onerror="this.onerror=null;this.src='{{ foto }}'" alt="Equipo de {{ s.nombre }}" loading="lazy" class="w-full h-full object-cover rounded-custom border border-gray-200">
-            {% endif %}
+{#- Horario o, si no hay, ubicación. En amarillo si dice que está cerrado. -#}
+{% macro dato(s) %}
+{%- set usaUbicacion = s.ubicacion and not s.horario %}
+{%- set ruta = "servicios:servicios#" + s.id + (".ubicacion" if usaUbicacion else ".horario") %}
+{%- set base = s.ubicacion if usaUbicacion else s.horario %}
+{%- set valor = base | cv(ruta) %}
+<div data-c-ocultar-vacio class="servicio__dato{% if "cerrado" in (valor | lower) %} servicio__dato--cerrado{% endif %}"{% if not valor %} hidden{% endif %}>
+  <span aria-hidden="true" class="material-symbols-outlined">{{ s.horario_icon or ("location_on" if usaUbicacion else "schedule") }}</span>
+  {% campo ruta, base, "span" %}
+</div>
+{% endmacro %}
+
+{{ ui.banner("Servicios Clínicos y de Apoyo", "Qué hace cada servicio, cuándo atiende y cómo pedir hora", "medical_services", [{ label: "Servicios" }]) }}
+
+{% set visibles = servicios.servicios | rejectattr("oculto") %}
+{% call ui.unaColumna() %}
+  {% for s in visibles %}{% if s.grupo == "urgencia" %}
+  <section id="{{ s.id }}" aria-labelledby="t-{{ s.id }}" class="destacado">
+    <div class="destacado__texto">
+      <h2 id="t-{{ s.id }}" class="text-2xl md:text-3xl font-bold text-primary-deep leading-tight">{{ s.nombre }}</h2>
+      {% campo "servicios:servicios#" + s.id + ".resumen", s.resumen, "p", "text-base md:text-lg text-gray-700 leading-relaxed mt-2 max-w-prose" %}
+      <div class="mt-3">{{ dato(s) }}</div>
+      <details class="servicio__mas mt-2">
+        <summary>Más información<span class="sr-only"> sobre {{ s.nombre }}</span><span aria-hidden="true" class="material-symbols-outlined">keyboard_arrow_down</span></summary>
+        {% campo "servicios:servicios#" + s.id + ".descripcion", s.descripcion, "p", "text-sm text-gray-700 leading-relaxed whitespace-pre-line mt-2 max-w-prose" %}
+      </details>
+    </div>
+    <div class="destacado__acciones">
+      <a href="tel:131" class="servicio__accion servicio__accion--131">Riesgo vital: llame al 131</a>
+      <a href="/donde-consultar.html" class="servicio__accion">¿Urgencia o CESFAM?</a>
+      <a href="{{ site.mapsUrl }}" target="_blank" rel="noopener" class="servicio__accion">Cómo llegar<span class="sr-only"> (abre en una pestaña nueva)</span></a>
+    </div>
+    {{ fotoEquipo(s, "destacado__foto") }}
+  </section>
+  {% endif %}{% endfor %}
+
+  {% for g in servicios.grupos %}
+  {%- set delGrupo = [] %}
+  {%- for s in visibles %}{% if (s.grupo or "") == g.id %}{% set delGrupo = (delGrupo.push(s), delGrupo) %}{% endif %}{% endfor %}
+  {% if delGrupo.length %}
+  <section class="mt-10" aria-labelledby="g-{{ g.id or 'otros' }}">
+    <h2 id="g-{{ g.id or 'otros' }}" class="text-xl md:text-2xl font-bold text-primary-deep mb-4">{{ g.titulo }}</h2>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5">
+      {% for s in delGrupo %}
+      <article id="{{ s.id }}" class="servicio">
+        {{ fotoEquipo(s, "") }}
+        <div class="servicio__cuerpo">
+          <h3 class="font-bold text-lg text-gray-900 leading-tight">{{ s.nombre }}</h3>
+          {% campo "servicios:servicios#" + s.id + ".resumen", s.resumen, "p", "text-[15px] text-gray-700 leading-snug" %}
+          {{ dato(s) }}
+          {% if s.acciones and s.acciones.length %}
+          <div class="flex flex-wrap gap-2">
+            {% for a in s.acciones %}<a href="{{ a.url }}"{% if a.url.startsWith("http") %} target="_blank" rel="noopener"{% endif %} class="servicio__accion{% if loop.first %} servicio__accion--principal{% endif %}">{{ a.texto }}{% if a.url.startsWith("http") %}<span aria-hidden="true" class="material-symbols-outlined">open_in_new</span><span class="sr-only"> (abre en una pestaña nueva)</span>{% endif %}</a>{% endfor %}
           </div>
-          <div class="flex-1 min-w-0 flex flex-col gap-3">
-            {% campo r + ".descripcion", s.descripcion, "p", "text-sm text-gray-700 leading-relaxed whitespace-pre-line" %}
-            {%- set campoDetalle = (r + ".ubicacion") if (s.ubicacion and not s.horario) else (r + ".horario") %}
-            {%- set baseDetalle = s.ubicacion if (s.ubicacion and not s.horario) else s.horario %}
-            <div data-c-ocultar-vacio class="flex items-start gap-2 text-sm text-primary bg-primary-bg border border-primary-pale rounded-custom px-4 py-3"{% if not (baseDetalle | cv(campoDetalle)) %} hidden{% endif %}>
-              <span aria-hidden="true" class="material-symbols-outlined text-primary-light mt-0.5 text-base">{{ s.horario_icon or ("location_on" if (s.ubicacion and not s.horario) else "schedule") }}</span>
-              {% campo campoDetalle, baseDetalle, "span" %}
-            </div>
-          </div>
+          {% endif %}
+          <details class="servicio__mas mt-auto">
+            <summary>Más información<span class="sr-only"> sobre {{ s.nombre }}</span><span aria-hidden="true" class="material-symbols-outlined">keyboard_arrow_down</span></summary>
+            {% campo "servicios:servicios#" + s.id + ".descripcion", s.descripcion, "p", "text-sm text-gray-700 leading-relaxed whitespace-pre-line mt-2" %}
+          </details>
         </div>
-      {% endcall %}
-    {% endfor %}
-  </div>
-
-  {# Única página con barra: lista de servicios que acompaña al bajar. En celular la reemplaza la lista de arriba. #}
-  <aside class="hidden lg:block lg:sticky lg:top-20">
-    {% set menuServicios = [] %}
-    {% for s in servicios.servicios | rejectattr('oculto') %}{% set menuServicios = (menuServicios.push({ label: s.nombre, url: "#" + s.id, icon: s.icon }), menuServicios) %}{% endfor %}
-    {{ ui.menuLateral("Servicios", menuServicios) }}
-  </aside>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+  {% endfor %}
 {% endcall %}

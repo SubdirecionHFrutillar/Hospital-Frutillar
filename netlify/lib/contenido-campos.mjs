@@ -8,6 +8,7 @@
 
 export const PATRONES = [
   { re: /^servicios:servicios#[a-z0-9-]+\.descripcion$/, tipo: "largo", max: 1200 },
+  { re: /^servicios:servicios#[a-z0-9-]+\.resumen$/, tipo: "largo", max: 160 },
   { re: /^servicios:servicios#[a-z0-9-]+\.(horario|ubicacion)$/, tipo: "texto", max: 200 },
   { re: /^servicios:servicios#[a-z0-9-]+\.foto_equipo$/, tipo: "foto" },
   { re: /^horarios:intro$/, tipo: "largo", max: 500 },
@@ -65,11 +66,12 @@ export function listarCampos(datos) {
   };
   for (const s of servicios.servicios.filter((x) => !x.oculto)) {
     const r = `servicios:servicios#${s.id}`;
-    add("Servicios", s.nombre, `${r}.descripcion`, "Descripción");
+    add("Servicios", s.nombre, `${r}.resumen`, "Resumen", "Una o dos líneas: es lo primero que se lee en la tarjeta.");
+    add("Servicios", s.nombre, `${r}.descripcion`, "Descripción", "Se lee al abrir \"Más información\".");
     // La página muestra el horario o, si no hay, la ubicación
     if (s.ubicacion && !s.horario) add("Servicios", s.nombre, `${r}.ubicacion`, "Ubicación o cobertura");
     else add("Servicios", s.nombre, `${r}.horario`, "Horario o dato destacado");
-    add("Servicios", s.nombre, `${r}.foto_equipo`, "Foto del equipo", "Cuadrada o apaisada; se recorta al centro.");
+    add("Servicios", s.nombre, `${r}.foto_equipo`, "Foto del equipo", "Horizontal (apaisada), con el equipo al centro y espacio sobre las cabezas. Sin pacientes ni fichas o pantallas a la vista. Todos deben autorizar su publicación.");
   }
   add("Horarios", "Nota de la página", "horarios:intro", "Texto introductorio");
   add("Horarios", "Nota de la página", "horarios:revisado", "Última revisión", AYUDA_REVISADO);
