@@ -69,7 +69,7 @@
           {#- El nombre del hospital es el título solo en la portada; en las demás páginas lo es el de cada una -#}
           {%- set tagNombre = "h1" if portada else "p" %}
           <{{ tagNombre }} class="hdr-title text-2xl md:text-[2rem] font-bold tracking-tight leading-tight group-hover:text-primary-pale transition-colors">Hospital de <span class="text-primary-light">Frutillar</span></{{ tagNombre }}>
-          <p class="hdr-shrink text-[11px] tracking-widest uppercase text-white/65 mt-0.5">{{ site.servicio }}</p>
+          <p class="hdr-shrink text-sm md:text-[15px] leading-5 text-white/90">{{ site.servicio }}</p>
         </div>
       </a>
       <div class="hdr-shrink hidden md:flex flex-col items-end gap-2">
