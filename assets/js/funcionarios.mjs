@@ -264,6 +264,26 @@ async function primeraPagina(datos, ancho = 640) {
   }
 }
 
+/** Achica la imagen al tamaño exacto en que se ve, con suavizado de buena calidad. Al reducir mucho una miniatura
+ *  de 640 px, el navegador deja bordes dentados en los afiches con letra chica. Si algo falla, queda la original. */
+function suavizar(img) {
+  img.addEventListener("load", async () => {
+    const { clientWidth: w, clientHeight: h, naturalWidth: nw, naturalHeight: nh } = img;
+    const escala = Math.max(w / nw, h / nh) * (window.devicePixelRatio || 1); // object-cover
+    if (!w || !h || escala > 0.4) return; // con reducciones menores el navegador ya lo hace bien
+    try {
+      const bmp = await createImageBitmap(img, { resizeWidth: Math.round(nw * escala), resizeHeight: Math.round(nh * escala), resizeQuality: "high" });
+      const lienzo = document.createElement("canvas");
+      lienzo.width = bmp.width;
+      lienzo.height = bmp.height;
+      lienzo.getContext("2d").drawImage(bmp, 0, 0);
+      bmp.close?.();
+      const blob = await new Promise((r) => lienzo.toBlob(r));
+      if (blob) img.src = URL.createObjectURL(blob);
+    } catch { /* queda la imagen original */ }
+  }, { once: true });
+}
+
 /** Pone en `img` la vista previa de un PDF adjunto. Usa la miniatura guardada; si no existe (PDF subido antes),
  *  la dibuja desde el PDF y, si quien mira puede publicar, la guarda para los demás. */
 async function vistaPdf(img, id, guardar) {
@@ -448,6 +468,7 @@ const paginas = {
         img.decoding = "async";
         img.alt = "";
         img.loading = "lazy";
+        suavizar(img);
         media.append(img);
         if (p.imagen) img.src = `/api/intranet/archivos/${p.imagen}?tam=min`;
         else {

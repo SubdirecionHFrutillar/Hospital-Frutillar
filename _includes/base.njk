@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 {%- set tituloPagina = (title + " - " + site.name) if title else site.name %}
 <title>{{ tituloPagina }}</title>
-<meta name="description" content="{{ description or site.description }}">
+<meta name="description" content="{{ description or resumen or site.description }}">
 {% if noindex %}<meta name="robots" content="noindex, nofollow">{% endif %}
 <meta property="og:type" content="website">
 <meta property="og:locale" content="es_CL">
 <meta property="og:site_name" content="{{ site.name }}">
 <meta property="og:title" content="{{ tituloPagina }}">
-<meta property="og:description" content="{{ description or site.description }}">
+<meta property="og:description" content="{{ description or resumen or site.description }}">
 {%- set urlCanonica = site.url + page.url %}
 {%- set imagenSocial = imagen or "/img/hero-hospital.jpg" %}
 {%- if not (imagenSocial.startsWith("http")) %}{% set imagenSocial = site.url + imagenSocial %}{% endif %}
@@ -38,11 +38,17 @@
   "sameAs": [site.instagram],
   "openingHours": "Mo-Su 00:00-23:59"
 } | dump | safe }}</script>{% endif %}
+<link rel="preload" href="/assets/fonts/gobcl-400.woff2" as="font" type="font/woff2" crossorigin>
+{#- Íconos: fuente propia con solo los que usa el sitio (npm run iconos). Si alguien agrega un ícono que aún no está en
+    ella, se piden a Google Fonts hasta regenerarla (_data/iconos.js). "block": que no se vea el nombre mientras carga -#}
+{%- if iconos.local %}
+<link rel="preload" href="{{ iconos.fuente }}" as="font" type="font/woff2" crossorigin>
+<style>@font-face{font-family:"Material Symbols Outlined";font-style:normal;font-weight:400;font-display:block;src:url("{{ iconos.fuente }}") format("woff2")}</style>
+{%- else %}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" href="/assets/fonts/gobcl-400.woff2" as="font" type="font/woff2" crossorigin>
-{#- Íconos: solo los que usa el sitio (_data/iconos.js) y display=block, para que no se vea el nombre del ícono mientras carga -#}
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,1,0&icon_names={{ iconos.parametro }}&display=block">
+{%- endif %}
 <link rel="stylesheet" href="/assets/css/site.css?v={{ build.version }}">
 </head>
 
@@ -63,13 +69,13 @@
     <div class="flex flex-row items-center justify-between gap-5">
       <a href="/" class="flex items-center gap-4 md:gap-5 group">
         <div class="hdr-logo w-14 h-14 md:w-16 md:h-16 rounded-custom flex-shrink-0 overflow-hidden shadow-lg border-2 border-white/30">
-          <img src="/img/logo-hospital.png" alt="" width="80" height="80" class="w-full h-full object-cover">
+          <img src="/img/logo-hospital-160.webp" alt="" width="80" height="80" class="w-full h-full object-cover">
         </div>
         <div>
           {#- El nombre del hospital es el título solo en la portada; en las demás páginas lo es el de cada una -#}
           {%- set tagNombre = "h1" if portada else "p" %}
           <{{ tagNombre }} class="hdr-title text-2xl md:text-[2rem] font-bold tracking-tight leading-tight group-hover:text-primary-pale transition-colors">Hospital de <span class="text-primary-light">Frutillar</span></{{ tagNombre }}>
-          <p class="hdr-shrink text-[11px] tracking-widest uppercase text-white/65 mt-0.5">{{ site.servicio }}</p>
+          <p class="hdr-shrink text-sm md:text-[15px] leading-5 text-white/90">{{ site.servicio }}</p>
         </div>
       </a>
       <div class="hdr-shrink hidden md:flex flex-col items-end gap-2">
@@ -205,7 +211,7 @@
     <div class="flex flex-col gap-2">
       <div class="flex items-center gap-2 mb-1">
         <span aria-hidden="true" class="material-symbols-outlined text-primary-light text-xl">location_on</span>
-        <h3 class="font-bold text-sm uppercase tracking-widest text-white/70">Dirección</h3>
+        <h2 class="font-bold text-sm uppercase tracking-widest text-white/70">Dirección</h2>
       </div>
       <p class="text-white font-semibold leading-snug">{{ site.direccion }}<br>{{ site.region }}, Chile</p>
       <a href="{{ site.mapsUrl }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 text-primary-light hover:text-white text-sm font-semibold transition-colors mt-1">
@@ -215,7 +221,7 @@
     <div class="flex flex-col gap-2">
       <div class="flex items-center gap-2 mb-1">
         <span aria-hidden="true" class="material-symbols-outlined text-primary-light text-xl">call</span>
-        <h3 class="font-bold text-sm uppercase tracking-widest text-white/70">Teléfonos</h3>
+        <h2 class="font-bold text-sm uppercase tracking-widest text-white/70">Teléfonos</h2>
       </div>
       <div>
         <p class="text-[10px] text-white/55 uppercase tracking-widest">Central del hospital</p>
@@ -229,7 +235,7 @@
     <div class="flex flex-col gap-2">
       <div class="flex items-center gap-2 mb-1">
         <span aria-hidden="true" class="material-symbols-outlined text-primary-light text-xl">schedule</span>
-        <h3 class="font-bold text-sm uppercase tracking-widest text-white/70">Horarios</h3>
+        <h2 class="font-bold text-sm uppercase tracking-widest text-white/70">Horarios</h2>
       </div>
       <ul class="flex flex-col gap-1.5 text-sm">
         <li class="flex items-center gap-2"><span aria-hidden="true" class="w-2 h-2 bg-red-400 rounded-full flex-shrink-0"></span><span><strong>Urgencias</strong> <span class="text-white/70">— 24/7</span></span></li>
@@ -241,7 +247,7 @@
     <div class="flex flex-col gap-2">
       <div class="flex items-center gap-2 mb-1">
         <span aria-hidden="true" class="material-symbols-outlined text-primary-light text-xl">mail</span>
-        <h3 class="font-bold text-sm uppercase tracking-widest text-white/70">Contacto</h3>
+        <h2 class="font-bold text-sm uppercase tracking-widest text-white/70">Contacto</h2>
       </div>
       <p class="text-sm text-white/75 leading-snug">¿Tienes dudas, sugerencias o reclamos? Escríbenos o visita nuestra Oficina de Información.</p>
       <a href="/contacto.html" class="mt-2 inline-flex items-center justify-center bg-white text-primary-dark font-bold text-sm px-5 py-2.5 rounded-custom hover:bg-primary-pale transition-colors shadow">Ir a Contacto</a>
@@ -267,7 +273,7 @@
       <div class="md:col-span-2">
         <div class="flex items-center gap-3 mb-4">
           <div class="w-10 h-10 rounded-custom flex-shrink-0 overflow-hidden border border-white/20">
-            <img src="/img/logo-hospital.png" alt="" width="40" height="40" class="w-full h-full object-cover">
+            <img src="/img/logo-hospital-160.webp" alt="" width="40" height="40" class="w-full h-full object-cover">
           </div>
           <p class="text-white font-bold text-base leading-tight">{{ site.name }}<br><span class="text-primary-light font-normal text-sm">{{ site.servicio }}</span></p>
         </div>

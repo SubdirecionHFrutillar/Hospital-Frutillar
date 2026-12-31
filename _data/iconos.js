@@ -1,4 +1,4 @@
-// Íconos de Material Symbols que usa el sitio, para pedirle a Google Fonts solo esos (icon_names=…).
+// Íconos de Material Symbols que usa el sitio, para servir una fuente propia con solo esos.
 // La fuente completa pesa varios cientos de KB; con solo los íconos usados queda en una fracción.
 // Se calcula en cada build: busca nombres entre comillas o como texto de una etiqueta en plantillas,
 // datos y JavaScript, y se queda con los que existen en Material Symbols
@@ -21,6 +21,7 @@ function archivos() {
     if (!fs.existsSync(dir)) continue;
     for (const f of fs.readdirSync(dir)) {
       const ruta = path.join(dir, f);
+      if (/^package(-lock)?\.json$/.test(f)) continue; // ahí hay nombres de dependencias, no íconos
       if (EXT.test(f) && fs.statSync(ruta).isFile()) out.push(ruta);
     }
   }
@@ -37,5 +38,10 @@ module.exports = function () {
   }
   // Google exige la lista en orden alfabético
   const lista = [...usados].sort();
-  return { lista, parametro: lista.join(",") };
+  // Fuente propia (npm run iconos). Si falta algún ícono usado, local = false y base.njk vuelve a Google Fonts.
+  const { iconos, version } = JSON.parse(fs.readFileSync(path.join(RAIZ, "assets/fonts/iconos.json"), "utf8"));
+  const incluidos = new Set(iconos);
+  const faltan = lista.filter((i) => !incluidos.has(i));
+  if (faltan.length) console.warn(`[iconos] No están en la fuente propia: ${faltan.join(", ")}. Se usa Google Fonts; ejecute "npm run iconos".`);
+  return { lista, parametro: lista.join(","), local: !faltan.length, fuente: `/assets/fonts/iconos.woff2?v=${version}` };
 };

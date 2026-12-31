@@ -48,7 +48,7 @@ export const config = {
     "/funcionarios", "/funcionarios/*", // el portal tiene su propio ingreso
     "/api/*", "/.netlify/*",            // funciones y CDN de imágenes
     "/assets/*",                        // estilos, scripts y fuentes (los usa también el portal)
-    "/img/logo-hospital.png", "/img/favicon-32.png", "/img/apple-touch-icon.png",
+    "/img/logo-hospital.png", "/img/logo-hospital-160.webp", "/img/favicon-32.png", "/img/apple-touch-icon.png",
     "/robots.txt",
   ],
 };

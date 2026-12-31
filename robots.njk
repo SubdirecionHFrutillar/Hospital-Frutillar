@@ -1,0 +1,11 @@
+---
+permalink: /robots.txt
+eleventyExcludeFromCollections: true
+---
+{#- Mientras el sitio esté con clave, ningún buscador. Al lanzar (se borra netlify/edge-functions/sitio-con-clave.js) se abre solo. -#}
+User-agent: *
+{% if lanzamiento.conClave %}Disallow: /
+{% else %}Disallow:
+
+Sitemap: {{ site.url }}/sitemap.xml
+{% endif %}

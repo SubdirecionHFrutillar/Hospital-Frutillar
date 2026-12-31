@@ -12,6 +12,7 @@ permalink: donde-consultar.html
 {% call ui.unaColumna() %}
   <div class="min-w-0 flex flex-col gap-6">
     {{ ui.aviso(d.intro) }}
+    <h2 class="sr-only">Dónde acudir según su situación</h2>
     {% include "donde-consultar-tarjetas.njk" %}
 
     {% call ui.seccion("¿Cómo se prioriza la atención en Urgencia?", "format_list_numbered", id="categorizacion") %}

@@ -579,3 +579,15 @@ test("Banner de campañas: encender y apagar láminas desde el portal; sale por 
   // Pasada su fecha, una lámina encendida vuelve sola a automática
   assert.deepEqual(await C.vigentes("3000-01-01"), {});
 });
+
+test("Íconos: la fuente propia incluye todos los que usa el sitio (si falla, ejecutar npm run iconos)", async () => {
+  const fs = await import("node:fs");
+  const { createHash } = await import("node:crypto");
+  const { createRequire } = await import("node:module");
+  const { lista, local, fuente } = createRequire(import.meta.url)("../_data/iconos.js")();
+  const leer = (f) => fs.readFileSync(new URL(`../assets/fonts/${f}`, import.meta.url));
+  const incluidos = new Set(JSON.parse(leer("iconos.json")).iconos);
+  assert.deepEqual(lista.filter((i) => !incluidos.has(i)), []);
+  assert.equal(local, true);
+  assert.ok(fuente.endsWith(createHash("sha256").update(leer("iconos.woff2")).digest("hex").slice(0, 8)), "iconos.json y iconos.woff2 van juntos");
+});
