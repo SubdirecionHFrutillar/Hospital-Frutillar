@@ -24,7 +24,7 @@
     <a href="/funcionarios/" class="flex items-center gap-3 mr-auto min-w-0">
       <img src="/img/logo-hospital.png" alt="" width="40" height="40" class="w-10 h-10 rounded-custom border border-white/30 flex-shrink-0">
       <span class="leading-none min-w-0">
-        <span class="block text-[10px] font-bold uppercase tracking-widest text-white/60 truncate">{{ site.name }}</span>
+        <span class="block text-xs font-bold uppercase tracking-widest text-white/60 truncate">{{ site.name }}</span>
         <span class="block font-cartel font-bold text-lg sm:text-xl whitespace-nowrap">Intranet<span class="hidden min-[360px]:inline"> Funcionarios</span></span>
       </span>
     </a>
@@ -52,10 +52,11 @@
     </div>
 
     <div data-sesion class="hidden items-center gap-3">
-      <a href="/funcionarios/cambiar-clave.html" class="group hidden sm:flex items-center gap-2.5" title="Mi cuenta: foto y contraseña" aria-label="Mi cuenta">
+      <a href="/funcionarios/cambiar-clave.html" class="group hidden sm:flex items-center gap-2.5" title="Mi cuenta: foto y contraseña">
+        <span class="sr-only">Mi cuenta</span>
         <span class="text-right leading-tight hidden 2xl:block">
           <span class="block text-sm font-bold group-hover:underline" data-cab="nombre"></span>
-          <span class="block text-[11px] text-white/60" data-cab="cargo"></span>
+          <span class="block text-xs text-white/60" data-cab="cargo"></span>
         </span>
         <span data-cab="foto" class="flex-shrink-0"></span>
       </a>
@@ -76,7 +77,7 @@
             {%- endfor %}
           </ul>
           <div data-solo-editor class="hidden border-t border-gray-200 bg-gray-50">
-            <p class="px-5 pt-3 pb-1 text-[11px] font-bold uppercase tracking-widest text-gray-500">Administrar</p>
+            <p class="px-5 pt-3 pb-1 text-xs font-bold uppercase tracking-widest text-gray-500">Administrar</p>
             <ul class="grid grid-cols-2">
               {%- for t in tareasPortal %}
               <li {{ t.attr }} class="hidden"><a href="{{ t.url }}" class="acceso-item block px-5 py-3 text-sm text-primary-deep"{% if t.url == page.url %} aria-current="page"{% endif %}>{{ t.label }}</a></li>

@@ -130,7 +130,7 @@
   .calidad-tarjeta:hover { box-shadow: 0 6px 18px rgba(0,0,0,.08); }
   .calidad-ambito { break-inside: avoid; margin-bottom: 1rem; display: flex; flex-direction: column; background: #fff; border: 1px solid theme("colors.gray.200"); border-radius: 4px; padding: 1rem 1.1rem; }
   .protocolo-area { display: flex; flex-direction: column; background: #fff; border: 1px solid theme("colors.gray.200"); border-top: 4px solid theme("colors.primary.DEFAULT"); border-radius: 4px; padding: 1rem 1.1rem; }
-  .calidad-ambito__sigla { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: .04em; color: theme("colors.primary.DEFAULT"); background: theme("colors.primary.bg"); border-radius: 3px; padding: 1px 6px; vertical-align: 2px; }
+  .calidad-ambito__sigla { display: inline-block; font-size: 12px; font-weight: 800; letter-spacing: .04em; color: theme("colors.primary.DEFAULT"); background: theme("colors.primary.bg"); border-radius: 3px; padding: 1px 6px; vertical-align: 2px; }
 
   /* Ítems de menú lateral */
   /* Ítems de menú lateral: la barra azul marca la página actual (y el ítem bajo el mouse).
@@ -295,6 +295,21 @@
   details > summary::-webkit-details-marker { display: none; }
   details[open] { background: theme("colors.primary.bg"); }
   details[open] > summary .expand-icon { transform: rotate(180deg); }
+  /* Intranet: contenido del sitio (tarjetas plegables), directorio en columnas y cuentas en tarjetas */
+  .editor-grupo, .editor-grupo[open] { background: #fff; border: 1px solid theme("colors.gray.200"); border-radius: theme("borderRadius.custom"); box-shadow: theme("boxShadow.sm"); }
+  .editor-grupo > summary:hover { background: theme("colors.primary.bg"); }
+  .directorio-unidad { break-inside: avoid; margin-bottom: 1rem; }
+  @media (max-width: 1023px) {
+    .tabla-cuentas, .tabla-cuentas tbody, .tabla-cuentas tr, .tabla-cuentas td { display: block; }
+    .tabla-cuentas thead { display: none; }
+    .tabla-cuentas tr { padding: .875rem 1.25rem; }
+    .tabla-cuentas td { padding: .2rem 0; white-space: normal; }
+    .tabla-cuentas td[data-rotulo] { display: grid; grid-template-columns: 7rem 1fr; gap: .5rem; }
+    .tabla-cuentas td[data-rotulo]::before { content: attr(data-rotulo); font-size: 12px; line-height: 20px; color: theme("colors.gray.500"); }
+    .tabla-cuentas td:last-child:not(:first-child) { display: flex; flex-wrap: wrap; gap: 0 1.25rem; text-align: left; }
+    .tabla-cuentas td:last-child > button { min-height: 44px; margin: 0; font-size: 13px; }
+  }
+  @media (min-width: 640px) and (max-width: 1023px) { .tabla-cuentas tbody { display: grid; grid-template-columns: 1fr 1fr; } }
   /* Menús del encabezado de la intranet: el botón abierto conserva el texto blanco sobre azul */
   details[data-menu][open] { background: transparent; }
   details[data-menu][open] > summary { background: rgb(255 255 255 / .2); color: #fff; }
