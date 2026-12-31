@@ -9,9 +9,9 @@ accesosUsuarios:
   - { titulo: "Horarios", texto: "Admisión (SOME), Farmacia, Laboratorio y más", url: "/horarios.html", icono: "schedule" }
   - { titulo: "Visitas a hospitalizados", texto: "Todos los días, 10:00 a 19:00 hrs", url: "/visitas.html", icono: "groups" }
   - { titulo: "Imágenes de exámenes", texto: "Radiografías y ecografías en línea", url: "https://examenes.ssdr.gob.cl/login", externo: true, icono: "radiology" }
-  - { titulo: "Reclamos y sugerencias", texto: "Oficina de Información (OIRS): consultas, reclamos o felicitaciones", url: "/contacto.html", icono: "campaign" }
-  - { titulo: "Actualiza tus datos", texto: "Cambio de dirección, teléfono o Fonasa/Isapre", url: "/actualiza-tus-datos.html", icono: "person_edit" }
-  - { titulo: "Preguntas frecuentes", texto: "Documentos, exámenes, informes médicos y Fonasa", url: "/faq.html", icono: "help" }
+  - { titulo: "Reclamos y sugerencias", texto: "Oficina de Informaciones (OIRS): consultas, reclamos o felicitaciones", url: "/contacto.html", icono: "campaign" }
+  - { titulo: "Actualiza tus datos", texto: "Cambio de dirección, teléfono o FONASA o ISAPRE", url: "/actualiza-tus-datos.html", icono: "person_edit" }
+  - { titulo: "Preguntas frecuentes", texto: "Documentos, exámenes, informes médicos y FONASA", url: "/faq.html", icono: "help" }
 ---
 {% import "componentes.njk" as ui with context %}
 {% from "campana-arte.njk" import arte %}
@@ -81,13 +81,13 @@ accesosUsuarios:
             <div class="bg-noticia relative h-52 md:h-60 overflow-hidden">
               <img src="{{ n.data.imagen | imagenCdn(1000) }}" onerror="this.onerror=null;this.src='{{ n.data.imagen }}'" alt="" decoding="async" class="w-full h-full object-cover">
               <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>
-              <span class="absolute top-3 left-3 px-2.5 py-1 bg-primary text-white text-[10px] font-bold uppercase tracking-wider rounded shadow-md">{{ n.data.categoria }}</span>
+              <span class="absolute top-3 left-3 px-2.5 py-1 bg-primary text-white text-xs font-bold rounded shadow-md">{{ n.data.categoria }}</span>
               <time datetime="{{ n.date | fechaISO }}" class="absolute bottom-3 left-4 text-white/85 text-xs">{{ n.date | fechaES }}</time>
             </div>
             {% endif %}
             <div class="p-5">
               {% if not n.data.imagen %}
-              <div class="flex items-center gap-3 mb-2"><span class="px-2 py-0.5 bg-primary-bg text-primary text-[10px] font-bold uppercase tracking-wide rounded">{{ n.data.categoria }}</span><time datetime="{{ n.date | fechaISO }}" class="text-xs text-gray-500">{{ n.date | fechaES }}</time></div>
+              <div class="flex items-center gap-3 mb-2"><span class="px-2 py-0.5 bg-primary-bg text-primary text-xs font-bold rounded">{{ n.data.categoria }}</span><time datetime="{{ n.date | fechaISO }}" class="text-xs text-gray-500">{{ n.date | fechaES }}</time></div>
               {% endif %}
               <h3 class="text-xl md:text-2xl font-bold text-gray-900 leading-snug mb-2">{{ n.data.title }}</h3>
               <p class="text-sm text-gray-500 leading-relaxed mb-4">{{ n.data.resumen }}</p>
@@ -104,7 +104,7 @@ accesosUsuarios:
             </div>
             {% endif %}
             <div class="flex flex-col justify-center gap-1">
-              <span class="px-2 py-0.5 bg-primary-bg text-primary text-[10px] font-bold uppercase tracking-wide rounded w-fit">{{ n.data.categoria }}</span>
+              <span class="px-2 py-0.5 bg-primary-bg text-primary text-xs font-bold rounded w-fit">{{ n.data.categoria }}</span>
               <h3 class="font-bold text-gray-800 text-sm leading-snug">{{ n.data.title }}</h3>
               <div class="flex items-center gap-3">
                 <time datetime="{{ n.date | fechaISO }}" class="text-xs text-gray-500">{{ n.date | fechaES }}</time>

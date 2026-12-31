@@ -242,7 +242,11 @@ las páginas `noindex` no se indexan. No necesita servidor ni gasta funciones. L
 
 ## Íconos
 
-Las fuentes de texto (Public Sans y Barlow Condensed) están en `assets/fonts/` (copiadas de @fontsource 5.1, subconjunto latino), sin depender de Google Fonts. Los íconos son de Material Symbols (licencia Apache 2.0) y también se sirven desde el sitio:
+Las fuentes de texto (Public Sans y Barlow Condensed) están en `assets/fonts/` (copiadas de @fontsource 5.1, subconjunto latino), sin depender de Google Fonts. La letra gob CL se sirve **sin instrucciones de ajuste a píxeles** (*hinting*): con ellas, Windows aplanaba las tildes en
+tamaños chicos ("Reloncavī"). Si se reemplazan esos archivos, repetirlo (`pyftsubset … --no-hinting`) y subir el `?v=`. Por lo mismo,
+las etiquetas chicas van en minúscula normal, no en mayúsculas.
+
+Los íconos son de Material Symbols (licencia Apache 2.0) y también se sirven desde el sitio:
 `assets/fonts/iconos.woff2` trae **solo los que se usan** (lista calculada en `_data/iconos.js`). Al agregar un ícono nuevo,
 ejecutar `npm run iconos` y guardar los dos archivos que cambia; mientras no se haga, el sitio vuelve solo a Google Fonts. Usar siempre el nombre canónico (p. ej.
 `keyboard_arrow_down`, no `expand_more`): si una página usa un nombre que no está en

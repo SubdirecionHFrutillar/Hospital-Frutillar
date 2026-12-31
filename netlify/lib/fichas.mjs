@@ -64,8 +64,8 @@ export const FORMULARIOS = {
     copia: {
       titulo: "Recibimos su requerimiento",
       intro: (e) =>
-        `Gracias por escribirnos. Su ${e.etiqueta.toLowerCase()} quedó registrada con el folio ${e.folio}. ` +
-        "La Oficina de Informaciones, Reclamos y Sugerencias (OIRS) del Hospital de Frutillar la revisará y le responderá a este correo o por teléfono.",
+        `Gracias por escribirnos. Recibimos su mensaje (${e.etiqueta.toLowerCase()}), que quedó registrado con el folio ${e.folio}. ` +
+        "La Oficina de Informaciones, Reclamos y Sugerencias (OIRS) del Hospital de Frutillar lo revisará y le responderá a este correo o por teléfono.",
     },
     columnas: 4,
   },

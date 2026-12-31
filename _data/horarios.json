@@ -5,11 +5,11 @@
     {
       "id": "some",
       "nombre": "SOME",
-      "descripcion": "Servicio de Orientación Médico Estadístico: admisión, horas y trámites",
+      "descripcion": "Servicio de Orientación Médica y Estadística: admisión, horas y trámites",
       "icon": "medical_information",
       "horarios": [
         {
-          "dias": "Lunes a Jueves",
+          "dias": "Lunes a jueves",
           "horario": "08:00 – 17:00 hrs"
         },
         {
@@ -17,7 +17,7 @@
           "horario": "08:00 – 16:00 hrs"
         }
       ],
-      "notas": "Atención horario continuado",
+      "notas": "Atención en horario continuado",
       "span2": false
     },
     {
@@ -27,7 +27,7 @@
       "icon": "chat",
       "horarios": [
         {
-          "dias": "Lunes a Jueves",
+          "dias": "Lunes a jueves",
           "horario": "08:00 – 13:00 y 14:00 – 17:00 hrs"
         },
         {
@@ -45,7 +45,7 @@
       "icon": "medication",
       "horarios": [
         {
-          "dias": "Lunes a Jueves",
+          "dias": "Lunes a jueves",
           "horario": "08:30 – 16:30 hrs"
         },
         {
@@ -53,7 +53,7 @@
           "horario": "08:30 – 15:30 hrs"
         }
       ],
-      "notas": "Atención horario continuado",
+      "notas": "Atención en horario continuado",
       "span2": false
     },
     {
@@ -77,7 +77,7 @@
       "icon": "radiology",
       "horarios": [
         {
-          "dias": "Lunes a Viernes",
+          "dias": "Lunes a viernes",
           "horario": "Con hora programada"
         }
       ],

@@ -64,9 +64,9 @@
       "id": "pabellon",
       "icon": "surgical",
       "grupo": "cerrada",
-      "resumen": "Cuando reabra hará cirugía mayor ambulatoria: el paciente vuelve a su casa el mismo día.",
+      "resumen": "Cuando reabra, hará cirugía mayor ambulatoria: el paciente vuelve a su casa el mismo día.",
       "acciones": [],
-      "descripcion": "El Pabellón Quirúrgico se encuentra cerrado por remodelación. Cuando reabra realizará cirugía mayor ambulatoria: intervenciones programadas en las que el paciente vuelve a su casa el mismo día.",
+      "descripcion": "El Pabellón Quirúrgico se encuentra cerrado por remodelación. Cuando reabra, realizará cirugía mayor ambulatoria: intervenciones programadas en las que el paciente vuelve a su casa el mismo día.",
       "horario": "Cerrado por remodelación · sin fecha de reapertura definida",
       "horario_icon": "construction",
       "ubicacion": ""
@@ -155,7 +155,7 @@
       "resumen": "Medicamentos para hospitalizados y para quienes tienen receta de un médico del hospital.",
       "acciones": [],
       "descripcion": "Farmacia entrega medicamentos a los pacientes hospitalizados y a quienes tienen receta de un médico del hospital. Químicos farmacéuticos y técnicos se encargan de la correcta dispensación y de orientar sobre el uso de los medicamentos.",
-      "horario": "Lunes a Jueves: 08:30–16:30 hrs · Viernes: 08:30–15:30 hrs ",
+      "horario": "Lunes a jueves: 08:30–16:30 hrs · Viernes: 08:30–15:30 hrs",
       "horario_icon": "schedule",
       "ubicacion": ""
     }

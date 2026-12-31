@@ -81,7 +81,7 @@ export function articuloHTML(n) {
   const img = n.imagen ? urlArchivo(n.imagen) : "";
   const adjuntos = (n.adjuntos || []).filter((a) => a.id !== n.imagen);
   // Con foto: se muestra completa (alto según la imagen, sin pasar el ancho). Sin foto: franja de color.
-  const meta = `<span class="px-2.5 py-1 bg-primary text-white text-[10px] font-bold uppercase tracking-wider rounded">${esc(n.categoria)}</span>
+  const meta = `<span class="px-2.5 py-1 bg-primary text-white text-xs font-bold rounded">${esc(n.categoria)}</span>
         <span class="flex items-center gap-1.5 text-xs text-gray-500"><span aria-hidden="true" class="material-symbols-outlined text-sm">calendar_today</span><time datetime="${esc(fechaISO(n.fecha))}">${esc(fechaES(n.fecha))}</time></span>`;
   const cabecera = img
     ? `<img src="${esc(imagenCdn(img, 1400))}" onerror="this.onerror=null;this.src='${esc(img)}'" alt="" fetchpriority="high" class="block w-full h-auto bg-gray-100">

@@ -43,7 +43,7 @@
 {% macro seccion(titulo, icono, id="", oscuro=false, padding="px-6 py-6") %}
 <div{% if id %} id="{{ id }}"{% endif %} class="bg-white border border-gray-200 rounded-custom shadow-sm overflow-hidden scroll-mt-24">
   <div class="px-5 py-3.5 flex items-center gap-2.5 border-b border-gray-100 border-l-4 {{ 'border-l-primary-deep' if oscuro else 'border-l-primary' }}">
-    <h2 class="text-primary-deep font-bold text-base tracking-wide uppercase">{{ titulo }}</h2>
+    <h2 class="text-primary-deep font-bold text-lg leading-6">{{ titulo }}</h2>
   </div>
   <div class="{{ padding }}">{{ caller() }}</div>
 </div>
@@ -62,7 +62,7 @@
    y los títulos de sección). Un campo "icon" en los datos se ignora. #}
 {% macro menuLateral(titulo, items) %}
 <div class="bg-white border border-gray-200 rounded-custom shadow-sm overflow-hidden">
-  <div class="bg-primary-dark text-white text-xs font-bold uppercase tracking-widest px-4 py-2.5">{{ titulo }}</div>
+  <div class="bg-primary-dark text-white text-[13px] font-bold px-4 py-2.5">{{ titulo }}</div>
   <div class="flex flex-col divide-y divide-gray-100">
     {% for it in items %}
     <a href="{{ it.url }}" class="acceso-item block px-4 py-3 text-sm"{% if it.url == page.url %} aria-current="page"{% endif %}>
@@ -76,7 +76,7 @@
 {# Lista de enlaces externos en la barra lateral. items: { label, url } #}
 {% macro enlacesExternos(titulo, items) %}
 <div class="bg-white border border-gray-200 rounded-custom shadow-sm overflow-hidden">
-  <div class="bg-primary-dark text-white text-xs font-bold uppercase tracking-widest px-4 py-2.5">{{ titulo }}</div>
+  <div class="bg-primary-dark text-white text-[13px] font-bold px-4 py-2.5">{{ titulo }}</div>
   <div class="px-4 py-4 flex flex-col gap-3">
     {% for it in items %}
     <a href="{{ it.url }}" target="_blank" rel="noopener" class="flex items-center gap-2 text-primary text-sm font-semibold hover:underline">
@@ -90,7 +90,7 @@
 {# Botón-tarjeta con franja institucional. #}
 {% macro botonTarjeta(url, texto) %}
 <a href="{{ url }}" class="gob-stripe bg-gray-50 border border-gray-200 rounded-custom px-5 py-4 shadow-sm hover:shadow-md transition-all flex items-center justify-center min-h-[56px] text-center">
-  <span class="text-primary text-sm font-extrabold uppercase tracking-tight leading-tight">{{ texto }}</span>
+  <span class="text-primary text-sm font-extrabold tracking-tight leading-tight">{{ texto }}</span>
 </a>
 {% endmacro %}
 
@@ -130,7 +130,7 @@
         <span class="material-symbols-outlined text-white/10 text-[80px] leading-none">article</span>
       </div>
     {% endif %}
-    <span class="absolute top-2 left-2 px-2 py-0.5 bg-primary text-white text-[9px] font-bold uppercase tracking-wider rounded">{{ n.data.categoria }}</span>
+    <span class="absolute top-2 left-2 px-2 py-0.5 bg-primary text-white text-xs font-bold rounded">{{ n.data.categoria }}</span>
   </div>
   <div class="p-4 flex flex-col flex-1">
     <p class="text-xs text-gray-500 mb-1"><time datetime="{{ n.date | fechaISO }}">{{ n.date | fechaES }}</time></p>

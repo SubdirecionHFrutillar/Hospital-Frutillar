@@ -16,7 +16,7 @@ permalink: funcionarios/calidad.html
     <div id="novedades-calidad" class="grid grid-cols-1 md:grid-cols-3 gap-4">
       {% for d in c.destacados %}
       <a href="{{ d.url }}"{% if d.url.startsWith("http") %} target="_blank" rel="noopener"{% endif %} class="calidad-tarjeta group">
-        <span class="text-xs font-bold uppercase tracking-widest text-primary">Destacado</span>
+        <span class="text-[13px] font-bold text-primary">Destacado</span>
         <strong class="block text-[15px] text-primary-deep leading-snug group-hover:underline">{{ d.titulo }}</strong>
         <span class="block text-[13px] text-gray-600 leading-snug">{{ d.descripcion }}</span>
       </a>

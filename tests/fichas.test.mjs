@@ -115,7 +115,7 @@ test("Copia a quien envió: confirmación con folio, comprobante sin uso interno
   assert.equal(copia.subject, "Recibimos su requerimiento — Hospital de Frutillar [CON-2026-00012]");
   assert.match(copia.html, /Recibimos su requerimiento/);
   assert.doesNotMatch(copia.html, /le llega a/);
-  assert.match(copia.text, /quedó registrada con el folio CON-2026-00012/);
+  assert.match(copia.text, /quedó registrado con el folio CON-2026-00012/);
   assert.equal(r.copia, "id-2");
   const comp = await PDFDocument.load(copia.attachments[0].content);
   assert.match(comp.getTitle(), /^Comprobante/);

@@ -8,6 +8,6 @@ resumen: Una hermosa expresión de respeto, identidad y orgullo por nuestras
 imagen: /img/uploads/post3_fiestas_patrias.jpg
 destacada: false
 ---
-En el marco de las celebraciones de Fiestas Patrias, funcionarios y funcionarias del Hospital de Frutillar quisieron rendir un especial homenaje a la Bandera Nacional a través del tradicional baile a la bandera. También realizaron una pequeña, pero muy significativa presentación que pudieron compartir con los usuarios presentes
+En el marco de las celebraciones de Fiestas Patrias, funcionarios y funcionarias del Hospital de Frutillar quisieron rendir un especial homenaje a la Bandera Nacional a través del tradicional baile a la bandera. También realizaron una pequeña pero muy significativa presentación que pudieron compartir con los usuarios presentes.
 
 ¡Felices Fiestas Patrias!

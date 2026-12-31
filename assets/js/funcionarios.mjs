@@ -482,7 +482,7 @@ const paginas = {
       }
       const cuerpo = el("div", "p-4 flex flex-col gap-1.5 flex-1 min-w-0");
       const meta = el("div", "flex flex-wrap items-center gap-2 text-xs");
-      meta.append(el("span", "px-2 py-0.5 bg-primary-bg text-primary font-bold uppercase tracking-wide rounded", p.categoria));
+      meta.append(el("span", "px-2 py-0.5 bg-primary-bg text-primary font-bold rounded", p.categoria));
       meta.append(el("span", "text-gray-500", fechaCorta(p.fecha)));
       // En celular, sin imagen, una etiqueta avisa que la publicación trae PDF o foto
       if (p.pdf || p.imagen) meta.append(el("span", "md:hidden px-1.5 py-0.5 border border-gray-300 text-gray-700 font-bold rounded", p.pdf ? "PDF" : "Foto"));
@@ -600,7 +600,7 @@ const paginas = {
 
     const caja = el("div", "p-6 md:p-8 flex flex-col gap-4");
     const meta = el("div", "flex flex-wrap items-center gap-2 text-xs text-gray-500");
-    meta.append(el("span", "px-2.5 py-1 bg-primary text-white text-xs font-bold uppercase tracking-wider rounded", p.categoria));
+    meta.append(el("span", "px-2.5 py-1 bg-primary text-white text-[13px] font-bold rounded", p.categoria));
     meta.append(el("span", "", fechaLarga(p.fecha)));
     if (firma(p.area, p.autor?.nombre)) meta.append(el("span", "", "· " + firma(p.area, p.autor?.nombre)));
     caja.append(meta, el("h1", "text-2xl md:text-3xl font-bold text-primary-deep leading-snug", p.titulo));
@@ -852,7 +852,7 @@ const paginas = {
       } else fila.append(el("div", "w-20 h-14 rounded-custom bg-noticia flex-shrink-0"));
       const info = el("div", "flex-1 min-w-[200px]");
       const meta = el("div", "flex flex-wrap items-center gap-2 text-xs mb-1");
-      meta.append(el("span", "px-2 py-0.5 bg-primary-bg text-primary font-bold uppercase tracking-wide rounded", n.categoria), el("span", "text-gray-500", fechaCorta(n.fecha)));
+      meta.append(el("span", "px-2 py-0.5 bg-primary-bg text-primary font-bold rounded", n.categoria), el("span", "text-gray-500", fechaCorta(n.fecha)));
       if (n.destacada) meta.append(el("span", "px-2 py-0.5 bg-amber-100 text-amber-800 font-bold rounded", "Destacada"));
       info.append(meta, el("p", "font-bold text-primary-deep text-sm", n.titulo), el("p", "text-xs text-gray-500 line-clamp-1", n.resumen));
       const acciones = el("div", "flex gap-3 text-xs font-bold");
@@ -1133,7 +1133,7 @@ const paginas = {
           if (d.instrucciones) cuerpo.append(el("span", "block text-xs text-gray-500 leading-snug mt-0.5", d.instrucciones));
           link.append(cuerpo); // sin ícono por fila: la línea de abajo ya dice si es archivo o Drive
           const est = estadoVigencia(d);
-          if (est) link.append(el("span", `text-xs font-bold uppercase rounded px-1.5 py-0.5 ${est[1]}`, est[0]));
+          if (est) link.append(el("span", `text-[13px] font-bold rounded px-1.5 py-0.5 ${est[1]}`, est[0]));
           if (d.codigo) link.append(el("span", "text-xs text-gray-500", d.codigo));
           li.append(link);
           if (datos.puedeEditar) {
@@ -1507,7 +1507,7 @@ const paginas = {
         const a = el("a", "calidad-tarjeta group");
         a.href = `/funcionarios/publicacion.html?id=${p.id}`;
         a.append(
-          el("span", "text-xs font-bold uppercase tracking-widest text-primary", fechaCorta(p.fecha)),
+          el("span", "text-[13px] font-bold text-primary", fechaCorta(p.fecha)),
           el("strong", "block text-[15px] text-primary-deep leading-snug group-hover:underline", p.titulo),
         );
         if (p.extracto) a.append(el("span", "block text-[13px] text-gray-600 leading-snug line-clamp-2", p.extracto));
