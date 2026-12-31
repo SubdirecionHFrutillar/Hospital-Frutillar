@@ -21,6 +21,7 @@ function archivos() {
     if (!fs.existsSync(dir)) continue;
     for (const f of fs.readdirSync(dir)) {
       const ruta = path.join(dir, f);
+      if (/^package(-lock)?\.json$/.test(f)) continue; // ahí hay nombres de dependencias, no íconos
       if (EXT.test(f) && fs.statSync(ruta).isFile()) out.push(ruta);
     }
   }
