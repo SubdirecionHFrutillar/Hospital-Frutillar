@@ -48,7 +48,6 @@ module.exports = function (eleventyConfig) {
     "node_modules/pdfjs-dist/legacy/build/pdf.min.mjs": "assets/vendor/pdfjs/pdf.min.mjs",
     "node_modules/pdfjs-dist/legacy/build/pdf.worker.min.mjs": "assets/vendor/pdfjs/pdf.worker.min.mjs",
   });
-  eleventyConfig.addPassthroughCopy("robots.txt");
   // Validación de RUT: el mismo módulo que usan las funciones del servidor
   eleventyConfig.addPassthroughCopy({ "netlify/lib/rut.mjs": "assets/js/rut.mjs" });
 
@@ -57,8 +56,8 @@ module.exports = function (eleventyConfig) {
 
   eleventyConfig.on("eleventy.before", async () => { contenidoBuild = await cargarContenido(); });
 
-  // Los íconos se piden a Google Fonts solo por nombre (_data/iconos.js). Si una página usa uno que no quedó
-  // en la lista, se vería como texto: en ese caso el build falla (Netlify mantiene la versión anterior).
+  // La fuente de íconos trae solo los de la lista (_data/iconos.js). Si una página usa uno que no quedó
+  // en ella, se vería como texto: en ese caso el build falla (Netlify mantiene la versión anterior).
   eleventyConfig.on("eleventy.after", ({ results }) => {
     const { lista } = require("./_data/iconos.js")();
     const pedidos = new Set(lista);

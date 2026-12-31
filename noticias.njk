@@ -11,6 +11,7 @@ permalink: noticias.html
 <div class="container mx-auto px-4 py-10">
   {# Copia del último build; sitio-vivo.js la reemplaza con las noticias vigentes del portal #}
   <script type="application/json" id="noticias-estaticas">{{ collections.noticias | noticiasEstaticasJSON | safe }}</script>
+  <h2 class="sr-only">Todas las noticias</h2>
   <div data-noticias-lista>
   {% if collections.noticias.length %}
   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">

@@ -3,3 +3,4 @@ netlify/
 tests/
 node_modules/
 .claude/
+docs/

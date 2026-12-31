@@ -11,6 +11,7 @@
     "dev:html": "eleventy --serve",
     "dev:css": "tailwindcss -i assets/css/site.css -o _site/assets/css/site.css --watch",
     "test": "node --test tests/*.test.mjs",
+    "iconos": "node scripts/iconos.mjs",
     "build:buscador": "pagefind --site _site --silent"
   },
   "dependencies": {
