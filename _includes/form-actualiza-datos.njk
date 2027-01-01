@@ -4,7 +4,7 @@
 {%- set inp = "w-full border-gray-300 rounded-custom px-3 py-2 text-sm focus:border-primary focus:ring-primary-pale" %}
 {%- set lbl = "block text-xs font-bold text-gray-600 mb-1" %}
 {%- set req = '<span class="text-red-500" aria-hidden="true">*</span>' %}
-{%- set legend = "flex items-center gap-2 text-sm font-bold text-primary-deep uppercase tracking-wide mb-3" %}
+{%- set legend = "flex items-center gap-2 text-sm font-bold text-primary-deep mb-3" %}
 {%- set num = "w-6 h-6 rounded-full bg-primary text-white text-xs flex items-center justify-center flex-shrink-0" %}
 
 <form name="actualizacion-datos" method="POST" action="/actualiza-tus-datos.html?enviado=1" data-netlify="true" netlify-honeypot="bot-field" data-formulario class="flex flex-col gap-7" novalidate>
@@ -101,7 +101,7 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
       <div class="sm:col-span-2">
         <label for="ad-direccion" class="{{ lbl }}">Calle y número {{ req | safe }}</label>
-        <input id="ad-direccion" name="direccion" type="text" required autocomplete="address-line1" placeholder="Ej: Av. Philippi 1234" class="{{ inp }}">
+        <input id="ad-direccion" name="direccion" type="text" required autocomplete="address-line1" placeholder="Ej.: Av. Philippi 1234" class="{{ inp }}">
       </div>
       <div>
         <label for="ad-depto" class="{{ lbl }}">Depto., block o casa</label>
@@ -109,7 +109,7 @@
       </div>
       <div>
         <label for="ad-sector" class="{{ lbl }}">Villa, población o sector {{ req | safe }}</label>
-        <input id="ad-sector" name="sector" type="text" required placeholder="Ej: Frutillar Alto, Casma, Paraguay Chico" class="{{ inp }}">
+        <input id="ad-sector" name="sector" type="text" required placeholder="Ej.: Frutillar Alto, Casma, Paraguay Chico" class="{{ inp }}">
       </div>
       <div>
         <label for="ad-comuna" class="{{ lbl }}">Comuna {{ req | safe }}</label>
@@ -127,7 +127,7 @@
       </div>
       <div class="sm:col-span-2 lg:col-span-3">
         <label for="ad-referencia" class="{{ lbl }}">Referencia para llegar <span class="font-normal text-gray-500">(útil en sectores rurales y para Hospitalización Domiciliaria)</span></label>
-        <input id="ad-referencia" name="referencia_domicilio" type="text" placeholder="Ej: casa verde frente a la escuela, km 4 camino a Casma" class="{{ inp }}">
+        <input id="ad-referencia" name="referencia_domicilio" type="text" placeholder="Ej.: casa verde frente a la escuela, km 4 camino a Casma" class="{{ inp }}">
       </div>
     </div>
   </fieldset>
@@ -178,7 +178,7 @@
       </div>
       <div>
         <label for="ad-em-parentesco" class="{{ lbl }}">Parentesco</label>
-        <input id="ad-em-parentesco" name="emergencia_parentesco" type="text" placeholder="Ej: hija, vecino" class="{{ inp }}">
+        <input id="ad-em-parentesco" name="emergencia_parentesco" type="text" placeholder="Ej.: hija, vecino" class="{{ inp }}">
       </div>
       <div>
         <label for="ad-em-telefono" class="{{ lbl }}">Teléfono</label>
@@ -196,7 +196,7 @@
       {% endfor %}
     </div>
     <label for="ad-obs" class="{{ lbl }}">Observaciones</label>
-    <textarea id="ad-obs" name="observaciones" rows="3" placeholder="Ej: me cambié de casa en septiembre; prefiero que me llamen en la tarde" class="{{ inp }} resize-none"></textarea>
+    <textarea id="ad-obs" name="observaciones" rows="3" placeholder="Ej.: me cambié de casa en septiembre; prefiero que me llamen en la tarde" class="{{ inp }} resize-none"></textarea>
   </fieldset>
 
   <div class="flex flex-col gap-3 border-t border-gray-100 pt-5">

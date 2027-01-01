@@ -20,7 +20,7 @@ layout: base.njk
     </div>
     {% endif %}
     <div class="px-6 md:px-8 pt-5 flex flex-wrap items-center gap-3">
-      <span class="px-2.5 py-1 bg-primary text-white text-[10px] font-bold uppercase tracking-wider rounded">{{ categoria }}</span>
+      <span class="px-2.5 py-1 bg-primary text-white text-xs font-bold rounded">{{ categoria }}</span>
       <span class="flex items-center gap-1.5 text-xs text-gray-500"><span aria-hidden="true" class="material-symbols-outlined text-sm">calendar_today</span><time datetime="{{ fechaN | fechaISO }}">{{ fechaN | fechaES }}</time></span>
     </div>
     <div class="px-6 md:px-8 pt-4 pb-6 md:pb-8">

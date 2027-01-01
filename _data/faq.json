@@ -33,12 +33,12 @@
         {
           "id": "donde-retirar-resultados-examenes-laboratorio",
           "pregunta": "¿Dónde puedo retirar resultados de exámenes de laboratorio?",
-          "respuesta": "Los resultados de laboratorio se retiran directamente en la ventanilla del Laboratorio Comunal, presentando su cédula de identidad. Los plazos habituales son:\n\n- Exámenes básicos (hemograma, glicemia, orina): mismo día o al día siguiente\n- Cultivos y exámenes especiales: 3 a 7 días hábiles\n\nHorario de la ventanilla: lunes a sábado, 07:30 a 12:00 hrs. La toma de muestras es con hora programada."
+          "respuesta": "Los resultados de laboratorio se retiran directamente en la ventanilla del Laboratorio Comunal, presentando su cédula de identidad. Los plazos habituales son:\n\n- Exámenes básicos (hemograma, glicemia, orina): el mismo día o al día siguiente\n- Cultivos y exámenes especiales: 3 a 7 días hábiles\n\nHorario de la ventanilla: lunes a sábado, 07:30 a 12:00 hrs. La toma de muestras es con hora programada."
         },
         {
           "id": "solicitar-informe-medico-licencia",
           "pregunta": "¿Cómo puedo solicitar un informe médico o licencia?",
-          "respuesta": "Los informes médicos y licencias médicas se solicitan directamente con el médico tratante durante la consulta. Para tramitar una licencia posterior a la consulta:\n\n- Diríjase a la Oficina de Admisión y SOME\n- Presente su cédula y el número de atención\n- El médico debe haber registrado la licencia en el sistema"
+          "respuesta": "Los informes médicos y licencias médicas se solicitan directamente con el médico tratante durante la consulta. Para tramitar una licencia posterior a la consulta:\n\n- Diríjase a Admisión (SOME)\n- Presente su cédula y el número de atención\n- El médico debe haber registrado la licencia en el sistema"
         }
       ]
     },
@@ -54,7 +54,7 @@
         {
           "id": "saber-tramo-fonasa-pertenezco",
           "pregunta": "¿Cómo saber a qué tramo FONASA pertenezco?",
-          "respuesta": "Puede consultar su tramo en:\n\n- La página web de FONASA: www.fonasa.cl\n- La app FONASA para móviles\n- Llamando al 600 360 3000 (FONASA)\n- En la Oficina de Admisión del hospital"
+          "respuesta": "Puede consultar su tramo en:\n\n- La página web de FONASA: www.fonasa.cl\n- La app FONASA para móviles\n- Llamando al 600 360 3000 (FONASA)\n- En Admisión (SOME) del hospital"
         },
         {
           "id": "ley-ricarte-soto",

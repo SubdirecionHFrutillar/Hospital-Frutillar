@@ -77,6 +77,6 @@ ${error ? '<div class="error" role="alert">La clave no es correcta.</div>' : ""}
 <input id="clave" name="clave" type="password" autocomplete="current-password" required autofocus>
 <button type="submit">Entrar</button>
 </form>
-<div class="urg">Urgencias: acude directamente al hospital, Av. Las Piedras S/N, Frutillar. Central: <a href="tel:+56652326900">(65) 232 6900</a> · Emergencias: <a href="tel:131">131</a>.<br>Funcionarios: <a href="/funcionarios/ingresar.html">ingresar al portal</a>.</div>
+<div class="urg">Urgencias: acuda directamente al hospital, Av. Las Piedras S/N, Frutillar. Central: <a href="tel:+56652326900">(65) 232 6900</a> · Emergencias: <a href="tel:131">131</a>.<br>Funcionarios: <a href="/funcionarios/ingresar.html">ingresar al portal</a>.</div>
 </main></body></html>`;
 }

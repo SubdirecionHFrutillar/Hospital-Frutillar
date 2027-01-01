@@ -1,10 +1,10 @@
 /* Fuentes de texto alojadas en el propio sitio (@fontsource 5.1, subconjunto latino: incluye tildes y ñ).
    Antes venían de Google Fonts; así no hay una hoja de estilos externa que bloquee la primera pintura. */
 /* gob CL: tipografía oficial del Gobierno de Chile (uso de instituciones públicas). Archivos entregados por el hospital. */
-@font-face { font-family: "gobCL"; font-style: normal; font-weight: 300; font-display: swap; src: url("/assets/fonts/gobcl-300.woff2") format("woff2"); }
-@font-face { font-family: "gobCL"; font-style: normal; font-weight: 400 500; font-display: swap; src: url("/assets/fonts/gobcl-400.woff2") format("woff2"); }
-@font-face { font-family: "gobCL"; font-style: normal; font-weight: 600 700; font-display: swap; src: url("/assets/fonts/gobcl-700.woff2") format("woff2"); }
-@font-face { font-family: "gobCL"; font-style: normal; font-weight: 800 900; font-display: swap; src: url("/assets/fonts/gobcl-900.woff2") format("woff2"); }
+@font-face { font-family: "gobCL"; font-style: normal; font-weight: 300; font-display: swap; src: url("/assets/fonts/gobcl-300.woff2?v=2") format("woff2"); }
+@font-face { font-family: "gobCL"; font-style: normal; font-weight: 400 500; font-display: swap; src: url("/assets/fonts/gobcl-400.woff2?v=2") format("woff2"); }
+@font-face { font-family: "gobCL"; font-style: normal; font-weight: 600 700; font-display: swap; src: url("/assets/fonts/gobcl-700.woff2?v=2") format("woff2"); }
+@font-face { font-family: "gobCL"; font-style: normal; font-weight: 800 900; font-display: swap; src: url("/assets/fonts/gobcl-900.woff2?v=2") format("woff2"); }
 
 @tailwind base;
 @tailwind components;

@@ -30,8 +30,8 @@ permalink: visitas.html
       {% set maxV = d.maximoVisitas | cv("visitas:maximoVisitas") %}
       {% set infM = d.informeMedico | cv("visitas:informeMedico") %}
       <dl data-c-grupo-vacio{% if not (maxV or infM) %} hidden{% endif %} class="grid sm:grid-cols-2 gap-4 mt-5 pt-5 border-t border-gray-100 text-sm">
-        <div data-c-ocultar-vacio{% if not maxV %} hidden{% endif %}><dt class="text-xs font-bold text-gray-500 uppercase tracking-wide">Visitas por paciente</dt>{% campo "visitas:maximoVisitas", d.maximoVisitas, "dd", "text-gray-800 mt-1" %}</div>
-        <div data-c-ocultar-vacio{% if not infM %} hidden{% endif %}><dt class="text-xs font-bold text-gray-500 uppercase tracking-wide">Información médica a familiares</dt>{% campo "visitas:informeMedico", d.informeMedico, "dd", "text-gray-800 mt-1" %}</div>
+        <div data-c-ocultar-vacio{% if not maxV %} hidden{% endif %}><dt class="text-[13px] font-bold text-gray-500">Visitas por paciente</dt>{% campo "visitas:maximoVisitas", d.maximoVisitas, "dd", "text-gray-800 mt-1" %}</div>
+        <div data-c-ocultar-vacio{% if not infM %} hidden{% endif %}><dt class="text-[13px] font-bold text-gray-500">Información médica a familiares</dt>{% campo "visitas:informeMedico", d.informeMedico, "dd", "text-gray-800 mt-1" %}</div>
       </dl>
     {% endcall %}
 

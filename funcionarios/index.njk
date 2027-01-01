@@ -10,7 +10,7 @@ permalink: funcionarios/index.html
   { url: "/funcionarios/directorio.html", icono: "call", titulo: "Directorio", corto: "Directorio", texto: "Anexos y correos por unidad" }
 ] %}
 {%- set sistemas = [
-  { url: portal.siconges, icono: "monitoring", titulo: "SICONGES", corto: "SICONGES", texto: "Servicio de Salud Reloncaví" },
+  { url: portal.siconges, icono: "monitoring", titulo: "SICONGES", corto: "SICONGES", texto: "Servicio de Salud del Reloncaví" },
   { url: portal.autoconsulta, icono: "desktop_windows", titulo: "Módulo de autoconsulta", texto: "Solo funciona conectado a la red del hospital" }
 ] %}
 <h1 class="sr-only">Portal Funcionarios</h1>
@@ -60,13 +60,13 @@ permalink: funcionarios/index.html
           Protocolos, Directorio, Formularios y Calidad están en el menú de arriba.
           "areas" y "sistemas" también arman la fila de accesos rápidos del celular, arriba del muro. -#}
       <nav aria-label="Sistemas y carpetas" class="gob-stripe bg-white border border-gray-200 rounded-custom shadow-sm overflow-hidden">
-        <h2 class="px-4 pt-3 pb-1 text-xs font-bold uppercase tracking-widest text-gray-500">Sistemas</h2>
+        <h2 class="px-4 pt-3 pb-1 text-[13px] font-bold text-gray-500">Sistemas</h2>
         <ul class="flex flex-col divide-y divide-gray-100 border-b border-gray-100">
           {%- for a in sistemas %}
           <li>{{ filaExterna(a.url, a.icono, a.titulo, a.texto) }}</li>
           {%- endfor %}
         </ul>
-        <h2 class="px-4 pt-3 pb-1 text-xs font-bold uppercase tracking-widest text-gray-500">Carpetas y sitios</h2>
+        <h2 class="px-4 pt-3 pb-1 text-[13px] font-bold text-gray-500">Carpetas y sitios</h2>
         <ul class="flex flex-col divide-y divide-gray-100">
           {%- for t in portal.accesos %}
           <li{% if t.soloAdmin %} data-solo-admin class="hidden"{% endif %}>{{ filaExterna(t.url, t.icono, t.titulo, t.descripcion) }}</li>

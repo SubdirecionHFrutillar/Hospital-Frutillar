@@ -1,6 +1,6 @@
 {
   "titulo": "Carta de Derechos y Deberes de los Pacientes",
-  "intro": "La Ley N° 20.584 regula los derechos y deberes que tienen las personas en relación a las acciones vinculadas a su atención de salud.",
+  "intro": "La Ley N° 20.584 regula los derechos y deberes que tienen las personas en relación con las acciones vinculadas a su atención de salud.",
   "derechos": [
     {
       "titulo": "Dignidad e igualdad de trato",
@@ -16,11 +16,11 @@
     },
     {
       "titulo": "Reserva de la información",
-      "descripcion": "La información contenida en su ficha clínica es reservada. Solo puede ser accedida por usted, su representante legal o el equipo de salud tratante."
+      "descripcion": "La información contenida en su ficha clínica es reservada. Solo pueden acceder a ella usted, su representante legal o el equipo de salud tratante."
     },
     {
       "titulo": "Acompañamiento",
-      "descripcion": "Ser acompañado por una persona de su confianza durante la atención, en la medida que las condiciones clínicas lo permitan."
+      "descripcion": "Ser acompañado por una persona de su confianza durante la atención, en la medida en que las condiciones clínicas lo permitan."
     },
     {
       "titulo": "Atención espiritual y religiosa",
@@ -32,7 +32,7 @@
     },
     {
       "titulo": "No ser objeto de investigación sin consentimiento",
-      "descripcion": "No participar en investigación científica o ser sometido a procedimientos experimentales sin su consentimiento expreso y escrito."
+      "descripcion": "No participar en investigación científica ni ser sometido a procedimientos experimentales sin su consentimiento expreso y escrito."
     },
     {
       "titulo": "Atención de urgencia",

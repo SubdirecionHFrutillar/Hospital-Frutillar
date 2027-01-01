@@ -13,7 +13,7 @@
       "hasta": "2027-12-31",
       "estilo": "amarillo",
       "temporada": "Primavera y verano · Ministerio de Salud",
-      "titulo": "Prevengamos el virus Hanta",
+      "titulo": "Prevengamos el virus hanta",
       "texto": "El ratón de cola larga vive en zonas rurales y de camping del Lago Llanquihue. Ante fiebre y dolores musculares después de estar en esos lugares, consulte de inmediato.",
       "consejos": [
         {
@@ -44,7 +44,7 @@
       "hasta": "2027-12-31",
       "estilo": "naranjo",
       "temporada": "Verano · Ministerio de Salud",
-      "titulo": "Protégete del calor y del sol",
+      "titulo": "Protéjase del calor y del sol",
       "texto": "Las altas temperaturas y la radiación UV afectan sobre todo a niños, personas mayores y enfermos crónicos. Ante mareo, dolor de cabeza intenso o confusión, consulte.",
       "consejos": [
         {
@@ -61,7 +61,7 @@
         }
       ],
       "url": "https://www.minsal.cl/",
-      "boton": "Más información en el Minsal",
+      "boton": "Más información en el MINSAL",
       "arte": "sol"
     },
     {
@@ -120,7 +120,7 @@
         },
         {
           "arte": "olla",
-          "texto": "Cocinar, el limón o el vinagre no eliminan la toxina."
+          "texto": "Ni la cocción, ni el limón, ni el vinagre eliminan la toxina."
         },
         {
           "arte": "telefono",
@@ -159,7 +159,7 @@
         }
       ],
       "url": "https://www.minsal.cl/consume-mariscos-cocidos/",
-      "boton": "Ver recomendaciones del Minsal",
+      "boton": "Ver recomendaciones del MINSAL",
       "arte": "olla"
     },
     {

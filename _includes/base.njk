@@ -38,7 +38,7 @@
   "sameAs": [site.instagram],
   "openingHours": "Mo-Su 00:00-23:59"
 } | dump | safe }}</script>{% endif %}
-<link rel="preload" href="/assets/fonts/gobcl-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/gobcl-400.woff2?v=2" as="font" type="font/woff2" crossorigin>
 {#- Íconos: fuente propia con solo los que usa el sitio (npm run iconos). Si alguien agrega un ícono que aún no está en
     ella, se piden a Google Fonts hasta regenerarla (_data/iconos.js). "block": que no se vea el nombre mientras carga -#}
 {%- if iconos.local %}
@@ -211,7 +211,7 @@
     <div class="flex flex-col gap-2">
       <div class="flex items-center gap-2 mb-1">
         <span aria-hidden="true" class="material-symbols-outlined text-primary-light text-xl">location_on</span>
-        <h2 class="font-bold text-sm uppercase tracking-widest text-white/70">Dirección</h2>
+        <h2 class="font-bold text-sm text-white/70">Dirección</h2>
       </div>
       <p class="text-white font-semibold leading-snug">{{ site.direccion }}<br>{{ site.region }}, Chile</p>
       <a href="{{ site.mapsUrl }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 text-primary-light hover:text-white text-sm font-semibold transition-colors mt-1">
@@ -221,21 +221,21 @@
     <div class="flex flex-col gap-2">
       <div class="flex items-center gap-2 mb-1">
         <span aria-hidden="true" class="material-symbols-outlined text-primary-light text-xl">call</span>
-        <h2 class="font-bold text-sm uppercase tracking-widest text-white/70">Teléfonos</h2>
+        <h2 class="font-bold text-sm text-white/70">Teléfonos</h2>
       </div>
       <div>
-        <p class="text-[10px] text-white/55 uppercase tracking-widest">Central del hospital</p>
+        <p class="text-xs text-white/55">Central del hospital</p>
         <a href="{{ site.telefonoCentralHref }}" class="text-white font-black text-2xl leading-tight hover:text-primary-light transition-colors">{{ site.telefonoCentral }}</a>
       </div>
       <div class="mt-1">
-        <p class="text-[10px] text-white/55 uppercase tracking-widest">{{ site.telefonoLabel }} · 24 horas</p>
+        <p class="text-xs text-white/55">{{ site.telefonoLabel }} · 24 horas</p>
         <a href="{{ site.telefonoHref }}" class="text-white font-semibold hover:text-primary-light transition-colors">{{ site.telefono }}</a>
       </div>
     </div>
     <div class="flex flex-col gap-2">
       <div class="flex items-center gap-2 mb-1">
         <span aria-hidden="true" class="material-symbols-outlined text-primary-light text-xl">schedule</span>
-        <h2 class="font-bold text-sm uppercase tracking-widest text-white/70">Horarios</h2>
+        <h2 class="font-bold text-sm text-white/70">Horarios</h2>
       </div>
       <ul class="flex flex-col gap-1.5 text-sm">
         <li class="flex items-center gap-2"><span aria-hidden="true" class="w-2 h-2 bg-red-400 rounded-full flex-shrink-0"></span><span><strong>Urgencias</strong> <span class="text-white/70">— 24/7</span></span></li>
@@ -247,9 +247,9 @@
     <div class="flex flex-col gap-2">
       <div class="flex items-center gap-2 mb-1">
         <span aria-hidden="true" class="material-symbols-outlined text-primary-light text-xl">mail</span>
-        <h2 class="font-bold text-sm uppercase tracking-widest text-white/70">Contacto</h2>
+        <h2 class="font-bold text-sm text-white/70">Contacto</h2>
       </div>
-      <p class="text-sm text-white/75 leading-snug">¿Tienes dudas, sugerencias o reclamos? Escríbenos o visita nuestra Oficina de Información.</p>
+      <p class="text-sm text-white/75 leading-snug">¿Tiene dudas, sugerencias o reclamos? Escríbanos o visite nuestra Oficina de Informaciones (OIRS).</p>
       <a href="/contacto.html" class="mt-2 inline-flex items-center justify-center bg-white text-primary-dark font-bold text-sm px-5 py-2.5 rounded-custom hover:bg-primary-pale transition-colors shadow">Ir a Contacto</a>
     </div>
   </div>
@@ -280,7 +280,7 @@
         <p class="text-sm leading-relaxed mb-4 text-gray-400">Cuidado de excelencia en el corazón de la cuenca del Lago Llanquihue. Comprometidos con la salud y bienestar de nuestra comunidad.</p>
       </div>
       <div>
-        <h2 class="text-white font-bold text-sm mb-4 uppercase tracking-wide">Información</h2>
+        <h2 class="text-white font-bold text-sm mb-4">Información</h2>
         <ul class="space-y-2 text-sm">
           <li><a href="/carta-derechos.html" class="hover:text-white transition-colors">Carta de Derechos y Deberes</a></li>
           <li><a href="/transparencia.html#activa" class="hover:text-white transition-colors">Transparencia Activa</a></li>
@@ -291,7 +291,7 @@
         </ul>
       </div>
       <div>
-        <h2 class="text-white font-bold text-sm mb-4 uppercase tracking-wide">Institucional</h2>
+        <h2 class="text-white font-bold text-sm mb-4">Institucional</h2>
         <ul class="space-y-2 text-sm">
           <li><a href="/quienes-somos.html" class="hover:text-white transition-colors">Quiénes Somos</a></li>
           <li><a href="/trabaja-con-nosotros.html" class="hover:text-white transition-colors">Trabaja con Nosotros</a></li>
